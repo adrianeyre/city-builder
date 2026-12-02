@@ -16,8 +16,33 @@ async function viewport(page: Page, x: number, y: number): Promise<{ px: number;
   return page.evaluate(([tx, ty]) => window.__cityBuilder!.tileToViewport(tx!, ty!), [x, y]);
 }
 
+/** The tile's point on screen, checked to be on the map rather than under a panel. */
+async function onMap(page: Page, x: number, y: number): Promise<{ px: number; py: number }> {
+  const p = await viewport(page, x, y);
+  const target = await page.evaluate(
+    ([px, py]) => document.elementFromPoint(px!, py!)?.getAttribute('data-testid'),
+    [p.px, p.py],
+  );
+  expect(target, `tile ${x}, ${y} is on the map, not under a panel`).toBe('world-canvas');
+  return p;
+}
+
+/** Centres the view on a tile and waits for it to settle. */
+async function centre(page: Page, x: number, y: number): Promise<void> {
+  await page.evaluate(([tx, ty]) => window.__cityBuilder!.centreOn(tx!, ty!), [x, y]);
+  let last = '';
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await viewport(page, x, y));
+      const settled = now === last;
+      last = now;
+      return settled;
+    })
+    .toBe(true);
+}
+
 async function clickTile(page: Page, x: number, y: number): Promise<void> {
-  const { px, py } = await viewport(page, x, y);
+  const { px, py } = await onMap(page, x, y);
   await page.mouse.click(px, py);
 }
 
@@ -28,8 +53,8 @@ async function drag(
   to: [number, number],
   release = true,
 ): Promise<void> {
-  const a = await viewport(page, ...from);
-  const b = await viewport(page, ...to);
+  const a = await onMap(page, ...from);
+  const b = await onMap(page, ...to);
   await page.mouse.move(a.px, a.py);
   await page.mouse.down();
   await page.mouse.move(b.px, b.py, { steps: 8 });
@@ -53,6 +78,8 @@ const layer = (page: Page, name: string, x: number, y: number) =>
 test('rail, stations, motorways, junctions and bridges are built from the palette', async ({
   page,
 }) => {
+  // A long walk through the palette: on CI's software-drawn map it takes minutes.
+  test.slow();
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./?seed=459&size=64');
@@ -114,7 +141,8 @@ test('rail, stations, motorways, junctions and bridges are built from the palett
   await clickTile(page, 42, 38);
   await expect.poll(() => layer(page, 'building', 42, 38)).toBe(22);
 
-  // A motorway, two tiles wide.
+  // A motorway, two tiles wide, in the north: bring it down from under the top bar.
+  await centre(page, 41, 28);
   await page.keyboard.press('Shift+M');
   await expect(page.getByTestId('tool-motorway')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('bridge-concreteViaduct')).toBeChecked();

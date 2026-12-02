@@ -44,6 +44,8 @@ const ITEMS: [testId: string, starts: string][] = [
 ];
 
 test('hovering any top-bar or view-options item names it in a tooltip', async ({ page }) => {
+  // Every hover waits for the map to redraw: on CI's software-drawn map it takes minutes.
+  test.slow();
   await page.setViewportSize({ width: 1600, height: 900 });
   await page.goto('./?seed=1665&size=64');
   await waitForGame(page);

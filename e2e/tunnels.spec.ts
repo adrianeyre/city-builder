@@ -32,6 +32,8 @@ const WALL_X = 34;
 const ROAD_Y = 27;
 
 test('a rock face, a tunnel entrance on each side and a road tunnel under it', async ({ page }) => {
+  // Many drags, each redrawing the map: on CI's software-drawn map it takes minutes.
+  test.slow();
   await page.evaluate(([x, y]) => window.__cityBuilder!.centreOn(x!, y!), [WALL_X, ROAD_Y]);
 
   // Three clicks of the rock face tool raise a wall three steps high: more than one step above
