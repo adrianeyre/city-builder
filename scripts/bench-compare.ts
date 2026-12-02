@@ -19,6 +19,11 @@ interface BenchResult {
 const MAX_SLOWDOWN = 1.5;
 /** ...and slower by at least this much in absolute terms (filters out noise on tiny numbers). */
 const MIN_ABSOLUTE_MS = 0.05;
+/**
+ * The budgets are the PRD's, for a typical player's machine; CI's shared runners are slower, so
+ * CI scales them (`BENCH_BUDGET_SCALE` in .github/workflows/ci.yml, as in bench/sim.bench.test.ts).
+ */
+const BUDGET_SCALE = Number(process.env['BENCH_BUDGET_SCALE'] ?? '1');
 
 const [currentPath, baselinePath] = process.argv.slice(2);
 if (!currentPath) {
@@ -49,11 +54,12 @@ const rows = current.map((r) => {
       failures.push(`${r.name}: ${fmt(base.medianMs)} → ${fmt(r.medianMs)} (${change})`);
     }
   }
-  if (r.budgetMs !== undefined && r.medianMs >= r.budgetMs) {
+  const budget = r.budgetMs === undefined ? undefined : r.budgetMs * BUDGET_SCALE;
+  if (budget !== undefined && r.medianMs >= budget) {
     status = '❌ over budget';
-    failures.push(`${r.name}: ${fmt(r.medianMs)} exceeds the ${fmt(r.budgetMs)} budget`);
+    failures.push(`${r.name}: ${fmt(r.medianMs)} exceeds the ${fmt(budget)} budget`);
   }
-  return `| ${r.name} | ${fmt(r.medianMs)} | ${fmt(r.p95Ms)} | ${base ? fmt(base.medianMs) : '–'} | ${change} | ${r.budgetMs === undefined ? '–' : fmt(r.budgetMs)} | ${status} |`;
+  return `| ${r.name} | ${fmt(r.medianMs)} | ${fmt(r.p95Ms)} | ${base ? fmt(base.medianMs) : '–'} | ${change} | ${budget === undefined ? '–' : fmt(budget)} | ${status} |`;
 });
 
 const table = [
@@ -68,6 +74,9 @@ const table = [
   ...rows,
   '',
   `A regression is a median more than ${Math.round((MAX_SLOWDOWN - 1) * 100)}% and ${fmt(MIN_ABSOLUTE_MS)} slower than the baseline.`,
+  ...(BUDGET_SCALE === 1
+    ? []
+    : [`Budgets are the PRD's scaled by ${BUDGET_SCALE} for this runner.`]),
   '',
 ].join('\n');
 

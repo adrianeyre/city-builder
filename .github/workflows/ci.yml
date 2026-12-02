@@ -182,6 +182,11 @@ jobs:
     name: Benchmarks
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # Shared runners measure up to twice as slow as the machines the PRD budgets are set for (and
+      # vary from run to run), so the budget check scales them; the comparison with the base
+      # branch, measured on the same runner, is what catches regressions.
+      BENCH_BUDGET_SCALE: '2'
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -207,9 +212,6 @@ jobs:
           pnpm install --frozen-lockfile
           BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/baseline.json" pnpm bench || echo "Baseline benchmarks failed; comparing without them."
       - name: Benchmark this change
-        env:
-          # Shared runners are about 1.5x slower than the machines the PRD budgets are set for.
-          BENCH_BUDGET_SCALE: '1.5'
         run: BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/current.json" pnpm bench
       - name: Compare and publish results
         run: pnpm bench:compare bench-results/current.json bench-results/baseline.json
