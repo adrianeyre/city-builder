@@ -1,0 +1,79 @@
+# A release on every merge to main: semantic-release reads the Conventional Commits since the last
+# tag and picks the next version and its notes; then CHANGELOG.md (the notes go under
+# [Unreleased], taking its entries with them) and package.json (the version the footer shows) are
+# updated, committed back with `[skip ci]`, tagged and published as a GitHub release. Nothing is
+# published to npm.
+#
+# Two jobs, so no dependency code ever runs beside a write token: `plan` installs the dependencies
+# and runs semantic-release, in dry-run, with no token (scripts/release/plan.ts, configured in
+# .releaserc.json); `publish`, the only job that can write, installs nothing and runs only
+# scripts/release/publish.ts, which imports nothing but Node's own modules and checks what `plan`
+# hands it before using any of it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time, never cancelled half-way through a tag and commit.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      git-head: ${{ steps.plan.outputs.git-head }}
+      notes: ${{ steps.plan.outputs.notes }}
+    steps:
+      # The whole history and its tags, which semantic-release reads to find the last release. The
+      # token is not kept in git's config.
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # No GITHUB_TOKEN in its environment: it pushes nothing.
+      - name: Plan
+        id: plan
+        run: node scripts/release/plan.ts
+
+  publish:
+    name: Publish the release
+    needs: plan
+    if: needs.plan.outputs.version != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # Pushes the release commit and tag, and creates the GitHub release.
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Node only, to run the script: nothing is installed.
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+      # What `plan` worked out reaches the script through its environment, never through the
+      # command, and is checked before it is used.
+      - name: Publish
+        run: node scripts/release/publish.ts
+        env:
+          RELEASE_VERSION: ${{ needs.plan.outputs.version }}
+          RELEASE_GIT_HEAD: ${{ needs.plan.outputs.git-head }}
+          RELEASE_NOTES: ${{ needs.plan.outputs.notes }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

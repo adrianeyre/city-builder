@@ -1,0 +1,62 @@
+# Publishes the gh-pages branch to GitHub Pages, at the custom domain in the repository's Pages
+# settings. CI's deploy job (production, at the root) and the PR preview workflow (pr-preview/)
+# write the branch; their pushes use GITHUB_TOKEN and so start no workflow themselves, so this runs
+# when either finishes, or by hand.
+name: Pages
+
+on:
+  workflow_run:
+    workflows: [CI, PR preview]
+    types: [completed]
+  workflow_dispatch:
+
+# Read-only for every job; only `deploy` is given the Pages scopes.
+permissions:
+  contents: read
+
+# One deployment at a time; a newer run waits rather than cancelling one that is publishing.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Package the gh-pages branch
+    # CI changes the branch only on a push to main; a PR preview on every run that succeeds.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       (github.event.workflow_run.name == 'PR preview' ||
+        (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # Configure Pages reads the site's settings; it writes nothing.
+      pages: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: gh-pages
+          persist-credentials: false
+      - uses: actions/configure-pages@v6.0.0
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: .
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # Publishing the artifact needs both, and only this job has them.
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1

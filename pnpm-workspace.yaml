@@ -4,3 +4,7 @@ minimumReleaseAgeExclude:
 permissions:
   pixi.js:
     skills: false
+overrides:
+  # semantic-release's notes generator still asks for writer 8, which cannot render the
+  # conventionalcommits preset (10.x) the release notes use.
+  conventional-changelog-writer: 9.3.0

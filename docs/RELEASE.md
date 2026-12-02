@@ -1,8 +1,11 @@
 # Release checklist
 
-The steps for a public release of City Builder, such as v1.0 (PRD §8 M6). Work through them in
-order on a release branch; every box must be ticked before the tag is pushed. A release is only
-"done" when it is live at https://city-builder.adrianeyre.co.uk and the checks below pass there.
+The steps for a public release of City Builder, such as v1.0 (PRD §8 M6). Every merge to `main`
+with a `feat` or `fix` commit is released automatically by the Release workflow
+([`.github/workflows/release.yml`](../.github/workflows/release.yml), section 5), so for a
+milestone release work through these in order on a release branch, and tick every box before it
+merges. A release is only "done" when it is live at https://city-builder.adrianeyre.co.uk and the
+checks below pass there.
 
 ## 1. Blocking gate: final art review
 
@@ -33,10 +36,11 @@ after it (PRD §8 M6 and M7, decision 34).
 
 ## 3. Version and changelog
 
-- [ ] Bump `version` in `package.json` (Semantic Versioning: a public v1.0 is `1.0.0`). The footer
-      shows this version.
-- [ ] In `CHANGELOG.md`, rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD`, add a fresh empty
-      `## [Unreleased]` above it, and read every entry as a player would: plain words, no internal
+- [ ] Leave `version` in `package.json` and the `## [Unreleased]` heading in `CHANGELOG.md` alone:
+      the Release workflow sets the version (Semantic Versioning, from the Conventional Commits
+      since the last tag) and puts the release's heading and notes under `[Unreleased]`, so the
+      entries written there become the release's. The footer shows this version.
+- [ ] Read every `[Unreleased]` entry in `CHANGELOG.md` as a player would: plain words, no internal
       names.
 - [ ] Open a pull request titled `release: vX.Y.Z` and let CI pass: lint, typecheck, unit and
       golden-seed tests, build, Playwright e2e, the 30-minute soak test and the benchmarks.
@@ -80,18 +84,20 @@ desktop, on `/` and `/about/`:
 
 ## 5. Tag and GitHub release
 
-- [ ] Merge the release pull request into `main`.
-- [ ] Tag the merge commit and push the tag:
-      `git tag -a vX.Y.Z -m "City Builder vX.Y.Z"` then `git push origin vX.Y.Z`.
-- [ ] Create the GitHub release from the tag, with the changelog section as its notes:
-      `gh release create vX.Y.Z --title "City Builder vX.Y.Z" --notes-file <changelog-section>`.
-      Link to the live game and the landing page.
+- [ ] Merge the release pull request into `main`. The Release workflow plans the release with
+      semantic-release (in a job with no write token), then commits the version and changelog to
+      `main` as `chore(release): X.Y.Z [skip ci]`, tags it `vX.Y.Z` and creates the GitHub release
+      with the generated notes.
+- [ ] Check the Release run succeeded and the release is on the
+      [releases page](https://github.com/adrianeyre/city-builder/releases); add links to the live
+      game and the landing page to its notes.
 
 ## 6. Deploy check
 
-The `Deploy to GitHub Pages` job in CI publishes `main` to the `gh-pages` branch.
+The `Deploy to GitHub Pages` job in CI publishes `main` to the `gh-pages` branch, and the Pages
+workflow then publishes that branch to GitHub Pages.
 
-- [ ] The deploy job for the merge commit succeeded.
+- [ ] The deploy job for the merge commit, and the Pages run after it, succeeded.
 - [ ] https://city-builder.adrianeyre.co.uk/ loads the new version (the footer shows it) with no
       console errors, and a new city can be built, saved, reloaded and run at 4x.
 - [ ] https://city-builder.adrianeyre.co.uk/about/ loads, its "Play now" link opens the game,

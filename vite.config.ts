@@ -48,5 +48,11 @@ export default defineConfig({
     environment: 'node',
     include: bench ? ['bench/**/*.bench.test.ts'] : ['tests/**/*.test.ts'],
     testTimeout: bench ? 120_000 : 20_000,
+    // With `--coverage` (CI's unit-test shards, which send it to Codecov).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,svelte}', 'scripts/**/*.ts'],
+      reporter: ['text-summary', 'lcov'],
+    },
   },
 });

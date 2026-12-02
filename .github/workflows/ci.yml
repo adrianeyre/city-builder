@@ -53,7 +53,19 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Test
-        run: pnpm test --shard=${{ matrix.shard }}/3
+        run: pnpm test --shard=${{ matrix.shard }}/3 --coverage
+      # Each shard sends its coverage to Codecov, which merges them. The upload needs the
+      # CODECOV_TOKEN secret; a failed upload never fails the run.
+      - name: Upload coverage
+        if: ${{ !cancelled() }}
+        uses: codecov/codecov-action@v7.1.1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/lcov.info
+          disable_search: true
+          flags: unit
+          name: test-${{ matrix.shard }}
+          fail_ci_if_error: false
 
   build:
     name: Build and check load budgets
