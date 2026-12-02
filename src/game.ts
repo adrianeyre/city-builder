@@ -1529,6 +1529,7 @@ export class Game implements InputTarget {
         look: loadLook(),
         base: `${import.meta.env.BASE_URL}explore/`,
         lowQuality: navigator.webdriver === true,
+        keepTime: navigator.webdriver === true,
         disasters: this.store.get().disasters,
         audio: {
           footstep: (surface, loudness) => this.audio.footstep(surface, loudness),

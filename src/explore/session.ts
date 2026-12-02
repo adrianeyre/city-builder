@@ -136,6 +136,15 @@ import { MONSTER_FRAMES } from '../render/frames';
 
 const M = METRES_PER_TILE;
 
+/** The most game time one frame advances: after a stall the city pauses rather than jumps. */
+const MAX_FRAME = 0.1;
+
+/**
+ * With `keepTime`, the most game time one frame catches up (seconds), in slices of `MAX_FRAME`:
+ * the software-rendered CI runners draw a frame every second or two.
+ */
+const KEEP_TIME_MAX = 3;
+
 /**
  * Quality tiers, best first: render resolution (as a device pixel ratio cap), shadow map size, and
  * the distances (metres) of full detail and of the fog's edge. A visit starts at the first (tests
@@ -228,6 +237,11 @@ export interface ExploreOptions {
   readonly host: ExploreHost;
   /** Lower quality for tests and slow devices: smaller shadows and draw distance. */
   readonly lowQuality?: boolean;
+  /**
+   * Game time keeps up with the clock however slowly frames are drawn (automated tests, which wait
+   * in real time), instead of slowing down once a frame takes longer than `MAX_FRAME`.
+   */
+  readonly keepTime?: boolean;
   /** Disasters under way when Explore opened (the chaos monster's tile). */
   readonly disasters?: readonly ExploreDisaster[];
   /** True while motion should be reduced (the player's setting, or else the system's). */
@@ -1188,12 +1202,19 @@ export class ExploreSession {
   private readonly loop = (now: number): void => {
     if (!this.running || this.disposed) return;
     requestAnimationFrame(this.loop);
-    const dt = Math.min((now - this.lastTime) / 1000, 0.1);
+    const elapsed = (now - this.lastTime) / 1000;
+    const dt = Math.min(elapsed, MAX_FRAME);
     this.lastTime = now;
     this.frameTimes.push(dt);
     if (this.frameTimes.length > 120) this.frameTimes.shift();
     if (this.frozen) return;
-    this.update(dt);
+    // Every update sees at most MAX_FRAME; with `keepTime` a slow frame runs several of them.
+    let left = this.options.keepTime ? Math.min(elapsed, KEEP_TIME_MAX) : dt;
+    do {
+      const slice = Math.min(left, MAX_FRAME);
+      this.update(slice);
+      left -= slice;
+    } while (left > 1e-6 && this.running && !this.disposed && !this.frozen);
     if (this.grass) {
       const g = GRASS[this.tier];
       this.grass.mesh.visible = !!g;
