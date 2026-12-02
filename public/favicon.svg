@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>City Builder</title>
+  <rect width="64" height="64" rx="14" fill="#1f3340"/>
+  <polygon points="6,42 32,55 32,59 6,46" fill="#3f7a46"/>
+  <polygon points="32,55 58,42 58,46 32,59" fill="#2d5c35"/>
+  <polygon points="6,42 32,29 58,42 32,55" fill="#6dbb6a"/>
+  <polygon points="26,12 36,17 36,41 26,36" fill="#6cbbe9"/>
+  <polygon points="36,17 46,12 46,36 36,41" fill="#3a7fb0"/>
+  <polygon points="26,12 36,7 46,12 36,17" fill="#cdeafb"/>
+  <polygon points="14,33 22,37 22,47 14,43" fill="#f1e6d6"/>
+  <polygon points="22,37 30,33 30,43 22,47" fill="#c9b9a3"/>
+  <polygon points="14,33 22,29 30,33 22,37" fill="#e2674f"/>
+</svg>

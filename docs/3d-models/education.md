@@ -1,0 +1,19 @@
+# Education
+
+[← All 3D models](README.md) · [← Health](health.md) · [Leisure venues →](leisure-venues.md)
+
+Education services raise land value. Pick them from the **Health** menu, which holds health and education (`K` places the school).
+
+| Map | Explore | Description |
+| :---: | :---: | --- |
+| <img src="../images/models/school_l1_3x3_a.webp" alt="School" width="560" height="358"> | <img src="../images/explore-models/school_l1_3x3_a.webp" alt="School in Explore" width="420"> | **School**<br>A red-roofed brick school with a bell cupola and a games court.<br><sub>3×3 · £4,000 to build · £200 a month · range 18 tiles · serves 2,000 residents</sub> |
+| <img src="../images/models/nursery_l1_2x1_a.webp" alt="Nursery" width="560" height="332"> | <img src="../images/explore-models/nursery_l1_2x1_a.webp" alt="Nursery in Explore" width="420"> | **Nursery**<br>A low, colourful nursery with a play area and a slide.<br><sub>2×1 · £1,000 to build · £45 a month · range 8 tiles · serves 600 residents</sub> |
+| <img src="../images/models/library_l1_2x2_a.webp" alt="Library" width="560" height="407"> | <img src="../images/explore-models/library_l1_2x2_a.webp" alt="Library in Explore" width="420"> | **Library**<br>A modern library with long windows, a planted roof and a reading garden.<br><sub>2×2 · £2,200 to build · £90 a month · range 14 tiles · serves 1,500 residents</sub> |
+| <img src="../images/models/secondaryschool_l1_4x3_a.webp" alt="Secondary school" width="560" height="347"> | <img src="../images/explore-models/secondaryschool_l1_4x3_a.webp" alt="Secondary school in Explore" width="420"> | **Secondary school**<br>Teaching blocks, a sports hall, a playing field and a yellow school bus.<br><sub>4×3 · £6,000 to build · £280 a month · range 22 tiles · serves 3,000 residents</sub> |
+| <img src="../images/models/college_l1_3x3_a.webp" alt="College" width="560" height="364"> | <img src="../images/explore-models/college_l1_3x3_a.webp" alt="College in Explore" width="420"> | **College**<br>A brick college with a glass atrium, a curved-roof hall and a car park.<br><sub>3×3 · £7,000 to build · £300 a month · range 22 tiles · serves 3,500 residents</sub> |
+| <img src="../images/models/artschool_l1_2x2_a.webp" alt="Art school" width="541" height="420"> | <img src="../images/explore-models/artschool_l1_2x2_a.webp" alt="Art school in Explore" width="420"> | **Art school**<br>A sawtooth-roofed brick studio with a pink entrance block and sculptures outside.<br><sub>2×2 · £2,500 to build · £110 a month · range 12 tiles · serves 900 residents</sub> |
+| <img src="../images/models/conservatoire_l1_3x2_a.webp" alt="Music conservatoire" width="560" height="375"> | <img src="../images/explore-models/conservatoire_l1_3x2_a.webp" alt="Music conservatoire in Explore" width="420"> | **Music conservatoire**<br>A classical hall with a green copper roof beside a modern practice wing.<br><sub>3×2 · £5,500 to build · £220 a month · range 16 tiles · serves 1,500 residents</sub> |
+| <img src="../images/models/university_l1_5x5_a.webp" alt="University" width="560" height="420"> | <img src="../images/explore-models/university_l1_5x5_a.webp" alt="University in Explore" width="420"> | **University**<br>A campus of stone halls round a quad, a clock tower and a domed lecture theatre.<br><sub>5×5 · £20,000 to build · £700 a month · range 34 tiles · serves 9,000 residents</sub> |
+| <img src="../images/models/research_l1_3x3_a.webp" alt="Research institute" width="552" height="420"> | <img src="../images/explore-models/research_l1_3x3_a.webp" alt="Research institute in Explore" width="420"> | **Research institute**<br>Glass laboratory blocks with a rooftop observatory dome and a pond.<br><sub>3×3 · £14,000 to build · £520 a month · range 28 tiles · serves 6,000 residents</sub> |
+
+[← All 3D models](README.md) · [← Health](health.md) · [Leisure venues →](leisure-venues.md)

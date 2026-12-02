@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`seeded PRNG > is pinned to known values so engine or refactor drift is caught 1`] = `
+[
+  3825871779,
+  1851418855,
+  1383259262,
+  890322987,
+  2796912455,
+]
+`;
