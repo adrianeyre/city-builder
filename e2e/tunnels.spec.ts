@@ -1,12 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.getByTestId('edge-scroll').uncheck();
 });

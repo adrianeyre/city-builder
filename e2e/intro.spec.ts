@@ -1,11 +1,12 @@
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 

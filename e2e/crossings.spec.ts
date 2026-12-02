@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CROSSINGS, crossingCity, ROW } from './fixtures/crossingCity';
+import { CI_SLOWDOWN } from './tools';
 
 /**
  * British crossings, a central reservation and street lights (ADR-0018): they load from a save and
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 async function openCity(page: Page, traffic?: number): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -69,14 +70,14 @@ test(
   "Explore finds the crossings' lamps and shows them",
   { tag: '@explore' },
   async ({ page }, info) => {
-    test.setTimeout(240_000);
+    test.setTimeout(240_000 * CI_SLOWDOWN);
     await openCity(page, 5);
     await page.evaluate(
       ([x, y]) => window.__cityBuilder!.exploreAt(x!, y!),
       [CROSSINGS.zebra.x - 2, ROW],
     );
     await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-      timeout: 120_000,
+      timeout: 120_000 * CI_SLOWDOWN,
     });
     const controls = await page.evaluate(() => window.__cityBuilder!.explore()!.controls);
     info.annotations.push({ type: 'lamps', description: String(controls.lamps) });

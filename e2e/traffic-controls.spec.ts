@@ -8,6 +8,7 @@ import {
   trafficCity,
   VAN,
 } from './fixtures/trafficCity';
+import { CI_SLOWDOWN } from './tools';
 
 /**
  * Traffic lights, roundabouts, speed cameras and camera vans (ADR-0017): they load from a save,
@@ -22,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 async function openCity(page: Page, traffic?: number): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -77,12 +78,12 @@ test(
   'Explore finds the lamps and the cameras, and shows them',
   { tag: '@explore' },
   async ({ page }, info) => {
-    test.setTimeout(180_000);
+    test.setTimeout(180_000 * CI_SLOWDOWN);
     // Light traffic, so the controls are not hidden behind parked cars.
     await openCity(page, 30);
     await page.evaluate(([x, y]) => window.__cityBuilder!.exploreAt(x!, y!), [CAMERA.x - 3, ROW]);
     await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-      timeout: 120_000,
+      timeout: 120_000 * CI_SLOWDOWN,
     });
     const controls = await page.evaluate(() => window.__cityBuilder!.explore()!.controls);
     // Four approaches with three lamps each at the lights; a camera tile and a van tile.

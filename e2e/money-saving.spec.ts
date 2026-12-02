@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -28,7 +28,7 @@ async function expectNoViolations(page: Page, include?: string): Promise<void> {
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -143,7 +143,7 @@ test('high-density zones are painted with their own tint and price', async ({ pa
 });
 
 test('a city saved to a slot loads back after a reload', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(90_000 * CI_SLOWDOWN);
   await buildVillage(page);
   await page.keyboard.press('ControlOrMeta+s');
   await expect(page.getByRole('dialog', { name: 'Save and load' })).toBeVisible();
@@ -165,7 +165,7 @@ test('a city saved to a slot loads back after a reload', async ({ page }) => {
 });
 
 test('an exported file imports into another city', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(90_000 * CI_SLOWDOWN);
   await buildVillage(page);
   await page.getByTestId('open-saves').click();
   const download = page.waitForEvent('download');
@@ -202,10 +202,12 @@ test('an exported file imports into another city', async ({ page }) => {
 });
 
 test('the city autosaves, and the game offers to continue it', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(90_000 * CI_SLOWDOWN);
   await buildVillage(page);
   await page.getByTestId('speed-4x').click();
-  await expect(page.getByTestId('save-status')).toHaveText(/Autosaved/, { timeout: 40_000 });
+  await expect(page.getByTestId('save-status')).toHaveText(/Autosaved/, {
+    timeout: 40_000 * CI_SLOWDOWN,
+  });
   await page.getByTestId('speed-paused').click();
 
   await page.goto('./?size=64');
@@ -219,11 +221,13 @@ test('the city autosaves, and the game offers to continue it', async ({ page }) 
 });
 
 test('a notification says what went wrong, and Show me jumps to it', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(90_000 * CI_SLOWDOWN);
   await buildVillage(page);
   await page.getByTestId('speed-4x').click();
   await expect
-    .poll(() => page.evaluate(() => window.__cityBuilder!.buildingCount()), { timeout: 30_000 })
+    .poll(() => page.evaluate(() => window.__cityBuilder!.buildingCount()), {
+      timeout: 30_000 * CI_SLOWDOWN,
+    })
     .toBeGreaterThan(3);
   await page.getByTestId('speed-paused').click();
   // Losing the power plant leaves the Buildings unpowered.
@@ -231,7 +235,7 @@ test('a notification says what went wrong, and Show me jumps to it', async ({ pa
   await drag(page, [AX + 11, AY + 1], [AX + 12, AY + 2]);
   await page.getByTestId('speed-4x').click();
   const note = page.getByTestId('notification').filter({ hasText: 'no power' });
-  await expect(note).toBeVisible({ timeout: 30_000 });
+  await expect(note).toBeVisible({ timeout: 30_000 * CI_SLOWDOWN });
   await page.getByTestId('speed-paused').click();
   const tile = await page.evaluate(
     () => window.__cityBuilder!.state.notifications.find((n) => n.key === 'power')!.tile!,

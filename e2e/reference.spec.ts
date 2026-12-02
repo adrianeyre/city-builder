@@ -11,15 +11,18 @@
  *     bash scripts/update-reference-screenshots.sh
  */
 import { expect, test } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 test.skip(process.platform !== 'linux', 'Reference baselines are rendered on Linux, as in CI');
 
 test('the reference city looks the same as its baseline', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./?scene=reference');
-  await page.getByTestId('reference-ready').waitFor({ state: 'attached', timeout: 90_000 });
+  await page
+    .getByTestId('reference-ready')
+    .waitFor({ state: 'attached', timeout: 90_000 * CI_SLOWDOWN });
   const map = page.locator('#world canvas');
   await expect(map).toHaveScreenshot('reference-city.png', { maxDiffPixelRatio: 0.002 });
   // A second view: the hill road's ramps and the water, west of the town.

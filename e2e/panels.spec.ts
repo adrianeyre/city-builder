@@ -1,13 +1,13 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { AxeBuilder } from './axe';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // A returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.getByTestId('edge-scroll').uncheck();
 });

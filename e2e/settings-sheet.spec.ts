@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 // A returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 });
 

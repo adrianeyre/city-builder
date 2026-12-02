@@ -1,5 +1,6 @@
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -91,7 +92,7 @@ test('Play now goes to the game', async ({ page }) => {
   await page.getByTestId('play-now').click();
   await expect(page).toHaveURL(/\/$/);
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await expect(page.getByTestId('world-canvas')).toBeVisible();
 });
@@ -99,7 +100,7 @@ test('Play now goes to the game', async ({ page }) => {
 test('the game footer links to the landing page', async ({ page }) => {
   await page.goto('./?seed=12345&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.getByTestId('footer-about').click();
   await expect(page).toHaveURL(/\/about\/$/);

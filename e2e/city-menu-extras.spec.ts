@@ -1,5 +1,6 @@
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 /**
  * The City menu's Explorer tab (dress the Explorer from the map), Random's Keep and Discard, and
@@ -10,7 +11,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 });
 
@@ -50,7 +51,7 @@ test('Random tries a look on: Discard goes back, Keep saves it', async ({ page }
   await page.getByTestId('open-overview').click();
   await page.getByTestId('sheet-tab-explorer').click();
   const random = page.getByTestId('explorer-random');
-  await expect(random).toBeEnabled({ timeout: 30_000 });
+  await expect(random).toBeEnabled({ timeout: 30_000 * CI_SLOWDOWN });
   await page.getByTestId('explorer-figure-ana').check();
   const before = await savedLook(page);
 

@@ -1,5 +1,6 @@
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -23,7 +24,7 @@ const FOOTER_ITEMS = [
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -71,7 +72,7 @@ test('the footer lists the source link and every information item', async ({ pag
 
 test('every footer item opens an accessible modal and returns focus', async ({ page }) => {
   // One page load for all six: each load boots the WebGL map, which is slow in CI.
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   for (const item of FOOTER_ITEMS) {
     await test.step(item.title, async () => {
       const opener = page.getByTestId(`footer-${item.key}`);

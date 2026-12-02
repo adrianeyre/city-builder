@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // A returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -30,7 +30,7 @@ const AY = 31;
 test('the map turns all the way round, and every view draws and picks the same city', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {

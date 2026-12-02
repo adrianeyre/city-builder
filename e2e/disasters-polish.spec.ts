@@ -6,7 +6,7 @@
  */
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -23,7 +23,7 @@ async function expectNoViolations(page: Page, include?: string): Promise<void> {
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -118,13 +118,15 @@ test.describe('as a returning player', () => {
   test('the disasters menu starts a fire that warns, strikes and is announced', async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(120_000 * CI_SLOWDOWN);
     await page.goto('./?seed=1665&size=64&disasters=0');
     await waitForGame(page);
     await page.getByTestId('edge-scroll').uncheck();
     await buildVillage(page);
     await page.getByTestId('speed-4x').click();
-    await expect.poll(() => state(page, 'population'), { timeout: 60_000 }).toBeGreaterThan(0);
+    await expect
+      .poll(() => state(page, 'population'), { timeout: 60_000 * CI_SLOWDOWN })
+      .toBeGreaterThan(0);
     await page.getByTestId('speed-paused').click();
     await page.getByTestId('open-disasters').click();
     await expect(page.getByRole('dialog', { name: 'Disasters' })).toBeVisible();
@@ -133,7 +135,9 @@ test.describe('as a returning player', () => {
     await page.getByTestId('start-fire').click();
     await expect(page.getByTestId('disaster-alert')).toContainText('Fire warning');
     await page.getByTestId('speed-4x').click();
-    await expect(page.getByTestId('disaster-alert')).toContainText('Fire!', { timeout: 30_000 });
+    await expect(page.getByTestId('disaster-alert')).toContainText('Fire!', {
+      timeout: 30_000 * CI_SLOWDOWN,
+    });
     await expect(page.getByTestId('notifications')).toContainText(/Fire!/);
     await expect.poll(() => count(page, 'fire', 0).then((n) => n < 64 * 64)).toBe(true);
   });
@@ -151,14 +155,16 @@ test.describe('as a returning player', () => {
   });
 
   test('advice can be dismissed with its cross', async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(120_000 * CI_SLOWDOWN);
     await page.goto('./?seed=1665&size=64&disasters=0');
     await waitForGame(page);
     await page.getByTestId('edge-scroll').uncheck();
     await buildVillage(page);
     await page.getByTestId('speed-4x').click();
     await expect
-      .poll(() => state(page, 'advice').then((a) => (a as unknown[]).length), { timeout: 60_000 })
+      .poll(() => state(page, 'advice').then((a) => (a as unknown[]).length), {
+        timeout: 60_000 * CI_SLOWDOWN,
+      })
       .toBeGreaterThan(0);
     await page.getByTestId('speed-paused').click();
     await page.getByTestId('open-advisors').click();
@@ -220,7 +226,7 @@ test.describe('as a returning player', () => {
   });
 
   test('a city file dropped on the page imports after a confirmation', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(90_000 * CI_SLOWDOWN);
     await page.goto('./?seed=1665&size=64');
     await waitForGame(page);
     await page.getByTestId('edge-scroll').uncheck();

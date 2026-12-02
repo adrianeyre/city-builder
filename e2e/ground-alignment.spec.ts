@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import sharp from 'sharp';
+import { CI_SLOWDOWN } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -14,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 test('ground tiles are drawn under their own centre', async ({ page }) => {
   await page.goto('./?seed=12345&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   // Moving the pointer out of the way must not edge-scroll the map while the pixel is sampled.
   await page.getByTestId('edge-scroll').uncheck();

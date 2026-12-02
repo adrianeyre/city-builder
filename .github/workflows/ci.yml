@@ -97,7 +97,8 @@ jobs:
     name: Playwright (${{ matrix.shard }}/16)
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Room for a slow test and its retry, so a timeout reports the test rather than the job.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

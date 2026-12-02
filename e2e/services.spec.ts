@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -62,7 +62,7 @@ test('service buildings need a road, and the query tool shows their capacity use
   // A month later its Coverage is in the Layers, and its upkeep has been paid: £100,000, less 9
   // road tiles at £10 and the £2,500 station, then £120 upkeep and £9 road maintenance.
   await page.getByTestId('speed-4x').click();
-  await expect(page.getByTestId('date')).toHaveText(/Jul/, { timeout: 20_000 });
+  await expect(page.getByTestId('date')).toHaveText(/Jul/, { timeout: 20_000 * CI_SLOWDOWN });
   await page.getByTestId('speed-paused').click();
   expect(
     await page.evaluate(([x, y]) => window.__cityBuilder!.layerAt('fireCover', x!, y!), [X, Y + 3]),

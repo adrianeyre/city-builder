@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 
 async function waitForGame(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
@@ -31,7 +31,7 @@ const AX = 25;
 const AY = 31;
 
 test('zoned areas develop only once connected to roads, power and water', async ({ page }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(90_000 * CI_SLOWDOWN);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('./?seed=1665&size=64');
@@ -70,7 +70,7 @@ test('zoned areas develop only once connected to roads, power and water', async 
   await page.keyboard.press('/');
 
   await page.getByTestId('speed-4x').click();
-  await expect(page.getByTestId('date')).toHaveText(/Jul/, { timeout: 15_000 });
+  await expect(page.getByTestId('date')).toHaveText(/Jul/, { timeout: 15_000 * CI_SLOWDOWN });
   expect(await page.evaluate(() => window.__cityBuilder!.buildingCount())).toBe(0);
   await expect(page.getByTestId('population')).toHaveText(/\b0$/);
   await page.getByTestId('speed-paused').click();
@@ -91,7 +91,9 @@ test('zoned areas develop only once connected to roads, power and water', async 
   // Now the zones develop, and the counters and demand bars update live.
   await page.getByTestId('speed-4x').click();
   await expect
-    .poll(() => page.evaluate(() => window.__cityBuilder!.state.population), { timeout: 30_000 })
+    .poll(() => page.evaluate(() => window.__cityBuilder!.state.population), {
+      timeout: 30_000 * CI_SLOWDOWN,
+    })
     .toBeGreaterThan(0);
   await expect
     .poll(() => page.evaluate(() => window.__cityBuilder!.buildingCount()))
@@ -113,7 +115,7 @@ test('zoned areas develop only once connected to roads, power and water', async 
   await expect
     .poll(
       () => page.evaluate(() => window.__cityBuilder!.indicators().filter((i) => i.power).length),
-      { timeout: 15_000 },
+      { timeout: 15_000 * CI_SLOWDOWN },
     )
     .toBeGreaterThan(0);
   await page.getByTestId('speed-paused').click();

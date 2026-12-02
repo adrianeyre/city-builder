@@ -1,13 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AxeBuilder } from './axe';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 // These tests play as a returning player: the first-city guide was already finished.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.getByTestId('edge-scroll').uncheck();
 });
@@ -101,7 +101,7 @@ test('a click that builds nothing says why and how to fix it', async ({ page }) 
 test('underground pipes and cables serve a town, and Show me points at what lost power', async ({
   page,
 }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   // A pipe from the shore to the town's road, with the pump on it: no road reaches the pump.
   await pickTool(page, 'waterPipe');
   await expect(page.getByTestId('underground-toggle')).toHaveAttribute('aria-pressed', 'true');
@@ -133,7 +133,9 @@ test('underground pipes and cables serve a town, and Show me points at what lost
 
   await page.getByTestId('speed-4x').click();
   await expect
-    .poll(() => page.evaluate(() => window.__cityBuilder!.buildingCount()), { timeout: 45_000 })
+    .poll(() => page.evaluate(() => window.__cityBuilder!.buildingCount()), {
+      timeout: 45_000 * CI_SLOWDOWN,
+    })
     .toBeGreaterThan(2);
   await page.getByTestId('speed-paused').click();
 
@@ -142,7 +144,7 @@ test('underground pipes and cables serve a town, and Show me points at what lost
   await drag(page, [AX + 11, AY + 1], [AX + 12, AY + 2]);
   await page.getByTestId('speed-4x').click();
   const note = page.getByTestId('notification').filter({ hasText: 'no power' });
-  await expect(note).toBeVisible({ timeout: 30_000 });
+  await expect(note).toBeVisible({ timeout: 30_000 * CI_SLOWDOWN });
   await page.getByTestId('speed-paused').click();
   await page.getByTestId('pan-left').click();
   await note.getByTestId('show-me').click();
