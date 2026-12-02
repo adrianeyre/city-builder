@@ -509,9 +509,13 @@ test('walks through a road Tunnel from one entrance to the other', async ({ page
     .toBe('tunnel');
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/explore-tunnel.png' });
+  // Out of the far entrance: anywhere east of the rock, since a slow runner's screenshot can take
+  // long enough to walk a tile or more beyond it.
   await expect
     .poll(async () => (await debug(page))!.tile.x, { timeout: 60_000 * CI_SLOWDOWN })
-    .toBe(WALL_X + 1);
+    .toBeGreaterThanOrEqual(WALL_X + 1);
   await page.keyboard.up('KeyW');
-  expect((await debug(page))!.surface).toBe('ground');
+  const out = (await debug(page))!;
+  expect(out.tile.y).toBe(ROAD_Y);
+  expect(out.surface).toBe('ground');
 });
