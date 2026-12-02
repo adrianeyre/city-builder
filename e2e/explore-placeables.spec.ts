@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 
 /**
  * Vehicles and people at Buildings in Explore: a Police station's patrol cars are parked for the
@@ -15,14 +16,14 @@ const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore(
 async function plannedCity(page: Page): Promise<void> {
   await page.goto('./?seed=77&size=64&planned=1');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 60_000,
+    timeout: 60_000 * CI_SLOWDOWN,
   });
 }
 
 async function enterAt(page: Page, x: number, y: number): Promise<void> {
   await page.evaluate(([tx, ty]) => window.__cityBuilder!.exploreAt(tx!, ty!), [x, y]);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 120_000,
+    timeout: 120_000 * CI_SLOWDOWN,
   });
 }
 
@@ -39,20 +40,26 @@ async function findBuilding(page: Page, kind: number): Promise<{ x: number; y: n
 }
 
 test('drives a police station patrol car and rides a bicycle from a Building', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await plannedCity(page);
   const station = await findBuilding(page, 13); // BuildingKind.PoliceStation
   await enterAt(page, station.x + 1, station.y + 1);
-  await expect.poll(async () => (await debug(page)).parked, { timeout: 30_000 }).toBeGreaterThan(2);
+  await expect
+    .poll(async () => (await debug(page)).parked, { timeout: 30_000 * CI_SLOWDOWN })
+    .toBeGreaterThan(2);
 
   // The patrol car in its bay: get in, drive off, get out.
   expect(
     await page.evaluate(() => window.__cityBuilder!.exploreStandBeside('parked', 'car-police')),
   ).toBe(true);
-  await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+    timeout: 20_000 * CI_SLOWDOWN,
+  });
   await page.screenshot({ path: 'test-results/explore-police-station.png' });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('driving');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('driving');
   // That car, or another police car parked beside it (the kerbs park police cars too).
   expect((await debug(page)).vehicle).toMatch(/^car-police/);
   const start = (await debug(page)).position;
@@ -63,7 +70,7 @@ test('drives a police station patrol car and rides a bicycle from a Building', a
         const p = (await debug(page)).position;
         return Math.hypot(p.x - start.x, p.z - start.z);
       },
-      { timeout: 60_000 },
+      { timeout: 60_000 * CI_SLOWDOWN },
     )
     .toBeGreaterThan(1);
   await page.keyboard.up('KeyW');
@@ -71,15 +78,21 @@ test('drives a police station patrol car and rides a bicycle from a Building', a
   await page.waitForTimeout(2000);
   await page.keyboard.up('Space');
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
 
   // A bicycle at the station's stands: the Explorer rides it.
   expect(
     await page.evaluate(() => window.__cityBuilder!.exploreStandBeside('parked', 'bicycle-')),
   ).toBe(true);
-  await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+    timeout: 20_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('driving');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('driving');
   expect((await debug(page)).vehicle).toMatch(/^bicycle-/);
   await page.keyboard.down('KeyW');
   await page.waitForTimeout(2500);
@@ -88,7 +101,7 @@ test('drives a police station patrol car and rides a bicycle from a Building', a
 });
 
 test('people walk round the Buildings near the Explorer', async ({ page }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await plannedCity(page);
   const station = await findBuilding(page, 13);
   await enterAt(page, station.x, station.y);
@@ -102,11 +115,19 @@ test('people walk round the Buildings near the Explorer', async ({ page }) => {
     [first.x / 13 - 0.5 + 0.3, first.z / 13 - 0.5 + 0.3],
   );
   await expect
-    .poll(async () => (await debug(page)).crowd.drawn, { timeout: 30_000 })
+    .poll(async () => (await debug(page)).crowd.drawn, { timeout: 30_000 * CI_SLOWDOWN })
     .toBeGreaterThan(0);
   const a = (await debug(page)).crowd.first!;
-  await page.waitForTimeout(3000);
-  const b = (await debug(page)).crowd.first!;
-  expect(Math.hypot(b.x - a.x, b.z - a.z)).toBeGreaterThan(0.5);
+  // Polled rather than read once after a wait: a software-drawn frame of this city can take
+  // seconds, and nothing moves between frames.
+  await expect
+    .poll(
+      async () => {
+        const b = (await debug(page)).crowd.first!;
+        return Math.hypot(b.x - a.x, b.z - a.z);
+      },
+      { timeout: 30_000 * CI_SLOWDOWN },
+    )
+    .toBeGreaterThan(0.5);
   await page.screenshot({ path: 'test-results/explore-crowd.png' });
 });

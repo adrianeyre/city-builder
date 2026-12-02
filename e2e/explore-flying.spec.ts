@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import { AIR_AMBULANCE, AIRPORT, airCity, HOSPITAL, POLICE_HQ } from './fixtures/airCity';
 
 /**
@@ -16,7 +17,7 @@ const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore(
 async function openCity(page: Page): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -39,7 +40,7 @@ async function openCity(page: Page): Promise<void> {
 async function enterAt(page: Page, x: number, y: number): Promise<void> {
   await page.evaluate(([tx, ty]) => window.__cityBuilder!.exploreAt(tx!, ty!), [x, y]);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 120_000,
+    timeout: 120_000 * CI_SLOWDOWN,
   });
 }
 
@@ -48,18 +49,22 @@ async function board(page: Page, model: string): Promise<void> {
     .poll(
       () => page.evaluate((m) => window.__cityBuilder!.exploreStandBeside('parked', m), model),
       {
-        timeout: 30_000,
+        timeout: 30_000 * CI_SLOWDOWN,
       },
     )
     .toBe(true);
-  await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+    timeout: 20_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('flying');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('flying');
   expect((await debug(page)).vehicle).toMatch(new RegExp(`^${model}`));
 }
 
 test('flies the light aircraft from the airport', async ({ page }, info) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, AIRPORT.x + 3, AIRPORT.y + 8);
   await board(page, 'aircraft-light');
@@ -73,15 +78,15 @@ test('flies the light aircraft from the airport', async ({ page }, info) => {
   // Full throttle, then the nose up once it is fast enough: it lifts off and climbs.
   await page.keyboard.down('KeyW');
   await expect
-    .poll(async () => (await debug(page)).flight!.throttle, { timeout: 60_000 })
+    .poll(async () => (await debug(page)).flight!.throttle, { timeout: 60_000 * CI_SLOWDOWN })
     .toBeGreaterThan(0.95);
   await page.keyboard.up('KeyW');
   await page.keyboard.down('ArrowUp');
   await expect
-    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 })
+    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 * CI_SLOWDOWN })
     .toBe(true);
   await expect
-    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 })
+    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 * CI_SLOWDOWN })
     .toBeGreaterThan(15);
   await page.keyboard.up('ArrowUp');
   await expect(page.getByTestId('explore-airborne')).toHaveText('Flying');
@@ -96,7 +101,7 @@ test('flies the light aircraft from the airport', async ({ page }, info) => {
 });
 
 test('flies the air ambulance off its pad, lands and gets out', async ({ page }, info) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, AIR_AMBULANCE.x, AIR_AMBULANCE.y + 2);
   await board(page, 'heli-air-ambulance');
@@ -107,11 +112,11 @@ test('flies the air ambulance off its pad, lands and gets out', async ({ page },
   await expect(page.getByTestId('explore-flight-keys')).toContainText('Climb / descend');
   // The rotor runs up, then it climbs.
   await expect
-    .poll(async () => (await debug(page)).flight!.rotor, { timeout: 60_000 })
+    .poll(async () => (await debug(page)).flight!.rotor, { timeout: 60_000 * CI_SLOWDOWN })
     .toBeGreaterThan(0.95);
   await page.keyboard.down('ArrowUp');
   await expect
-    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 })
+    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 * CI_SLOWDOWN })
     .toBeGreaterThan(20);
   await page.keyboard.up('ArrowUp');
   await page.screenshot({ path: info.outputPath('helicopter-hovering.png') });
@@ -123,7 +128,7 @@ test('flies the air ambulance off its pad, lands and gets out', async ({ page },
         const p = (await debug(page)).position;
         return Math.hypot(p.x - start.x, p.z - start.z);
       },
-      { timeout: 120_000 },
+      { timeout: 120_000 * CI_SLOWDOWN },
     )
     .toBeGreaterThan(30);
   await page.keyboard.up('KeyW');
@@ -132,26 +137,32 @@ test('flies the air ambulance off its pad, lands and gets out', async ({ page },
   await page.waitForTimeout(3000);
   await page.keyboard.down('ArrowDown');
   await expect
-    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 })
+    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 * CI_SLOWDOWN })
     .toBe(false);
   await page.keyboard.up('ArrowDown');
-  await expect(page.getByTestId('explore-prompt')).toContainText('get out', { timeout: 30_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get out', {
+    timeout: 30_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
   await page.screenshot({ path: info.outputPath('helicopter-landed.png') });
 });
 
 test('boards an airliner at its stand and the police helicopter on the hangar apron', async ({
   page,
 }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, AIRPORT.x + 2, AIRPORT.y + 3);
   await board(page, 'airliner-');
   await expect(page.getByTestId('explore-airborne')).toHaveText('On the ground');
   await page.screenshot({ path: info.outputPath('airliner-boarded.png') });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
   await board(page, 'heli-police');
   await page.screenshot({ path: info.outputPath('police-helicopter-boarded.png') });
 });
@@ -165,11 +176,13 @@ async function boardOnRoof(page: Page, x: number, y: number, model: string): Pro
   await page.evaluate(([tx, ty]) => window.__cityBuilder!.exploreTeleport(tx!, ty!, 0), [x, y]);
   await page.keyboard.down('KeyW');
   await expect(page.getByTestId('explore-prompt')).toContainText('up to the helicopter', {
-    timeout: 20_000,
+    timeout: 20_000 * CI_SLOWDOWN,
   });
   await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('flying');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('flying');
   const d = await debug(page);
   expect(d.vehicle).toMatch(new RegExp(`^${model}`));
   // Up on the roof, not on the ground under it.
@@ -180,7 +193,7 @@ async function boardOnRoof(page: Page, x: number, y: number, model: string): Pro
 test('flies the police helicopter off the headquarters roof, lands back and comes down', async ({
   page,
 }, info) => {
-  test.setTimeout(400_000);
+  test.setTimeout(400_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, POLICE_HQ.x + 1, POLICE_HQ.y - 1);
   await boardOnRoof(page, POLICE_HQ.x + 1, POLICE_HQ.y - 1, 'heli-police');
@@ -188,34 +201,38 @@ test('flies the police helicopter off the headquarters roof, lands back and come
   const roof = (await debug(page)).position.y;
   // The rotor runs up, then it lifts off the roof.
   await expect
-    .poll(async () => (await debug(page)).flight!.rotor, { timeout: 60_000 })
+    .poll(async () => (await debug(page)).flight!.rotor, { timeout: 60_000 * CI_SLOWDOWN })
     .toBeGreaterThan(0.95);
   await page.keyboard.down('ArrowUp');
   await expect
-    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 })
+    .poll(async () => (await debug(page)).flight!.altitude, { timeout: 120_000 * CI_SLOWDOWN })
     .toBeGreaterThan(10);
   await page.keyboard.up('ArrowUp');
   await page.screenshot({ path: info.outputPath('police-hq-helicopter-hovering.png') });
   // Straight back down onto the pad, and out: down the stairs to the ground beside it.
   await page.keyboard.down('ArrowDown');
   await expect
-    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 })
+    .poll(async () => (await debug(page)).flight!.airborne, { timeout: 180_000 * CI_SLOWDOWN })
     .toBe(false);
   await page.keyboard.up('ArrowDown');
   expect((await debug(page)).position.y).toBeCloseTo(roof, 0);
-  await expect(page.getByTestId('explore-prompt')).toContainText('get out', { timeout: 30_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get out', {
+    timeout: 30_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
   expect((await debug(page)).position.y).toBeLessThan(2);
   await page.screenshot({ path: info.outputPath('police-hq-came-down.png') });
   // The helicopter waits on the roof: the stairs lead back up to it.
   await expect(page.getByTestId('explore-prompt')).toContainText('up to the helicopter', {
-    timeout: 20_000,
+    timeout: 20_000 * CI_SLOWDOWN,
   });
 });
 
 test('boards the air ambulance on the hospital roof', async ({ page }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, HOSPITAL.x + 1, HOSPITAL.y - 1);
   await boardOnRoof(page, HOSPITAL.x + 1, HOSPITAL.y - 1, 'heli-air-ambulance');
@@ -225,7 +242,7 @@ test('boards the air ambulance on the hospital roof', async ({ page }, info) => 
 test('drives the airport’s fuel tanker, and the baggage tug with its carts, off the apron', async ({
   page,
 }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await openCity(page);
   // Both stand on the apron in front of the terminal (model metres / 13 m tiles).
   await enterAt(page, AIRPORT.x + 3, AIRPORT.y + 3);
@@ -233,12 +250,16 @@ test('drives the airport’s fuel tanker, and the baggage tug with its carts, of
     await expect
       .poll(
         () => page.evaluate((m) => window.__cityBuilder!.exploreStandBeside('parked', m), model),
-        { timeout: 30_000 },
+        { timeout: 30_000 * CI_SLOWDOWN },
       )
       .toBe(true);
-    await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+    await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+      timeout: 20_000 * CI_SLOWDOWN,
+    });
     await page.keyboard.press('KeyE');
-    await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('driving');
+    await expect
+      .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+      .toBe('driving');
     expect((await debug(page)).vehicle).toMatch(new RegExp(`^${model}`));
     const start = (await debug(page)).position;
     // The tug brings its three baggage carts; the tanker tows nothing.
@@ -251,7 +272,7 @@ test('drives the airport’s fuel tanker, and the baggage tug with its carts, of
           const p = (await debug(page)).position;
           return Math.hypot(p.x - start.x, p.z - start.z);
         },
-        { timeout: 30_000 },
+        { timeout: 30_000 * CI_SLOWDOWN },
       )
       .toBeGreaterThan(4);
     await page.keyboard.up('KeyW');
@@ -271,10 +292,12 @@ test('drives the airport’s fuel tanker, and the baggage tug with its carts, of
     // Brake to a stop: a vehicle can only be left once it has (nearly) stopped.
     await page.keyboard.down('Space');
     await expect(page.locator('[data-testid="explore-speed"] .speed')).toHaveText('0', {
-      timeout: 30_000,
+      timeout: 30_000 * CI_SLOWDOWN,
     });
     await page.keyboard.up('Space');
     await page.keyboard.press('KeyE');
-    await expect.poll(async () => (await debug(page)).mode, { timeout: 20_000 }).toBe('walking');
+    await expect
+      .poll(async () => (await debug(page)).mode, { timeout: 20_000 * CI_SLOWDOWN })
+      .toBe('walking');
   }
 });

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import { AMPHITHEATRE, FUNFAIR, GARDEN, ridesCity, VELODROME, WHEEL } from './fixtures/ridesCity';
 
 /**
@@ -17,7 +18,7 @@ const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore(
 async function openCity(page: Page): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -37,16 +38,20 @@ async function openCity(page: Page): Promise<void> {
 async function enterAt(page: Page, x: number, y: number): Promise<void> {
   await page.evaluate(([tx, ty]) => window.__cityBuilder!.exploreAt(tx!, ty!), [x, y]);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 120_000,
+    timeout: 120_000 * CI_SLOWDOWN,
   });
 }
 
 /** Stands at a ride's boarding point, waits until it can be boarded, and gets on. */
 async function board(page: Page, kind: string, prompt: RegExp): Promise<void> {
   expect(await page.evaluate((k) => window.__cityBuilder!.exploreStandAtRide(k), kind)).toBe(true);
-  await expect(page.getByTestId('explore-prompt')).toContainText(prompt, { timeout: 60_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText(prompt, {
+    timeout: 60_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).ride?.kind, { timeout: 10_000 }).toBe(kind);
+  await expect
+    .poll(async () => (await debug(page)).ride?.kind, { timeout: 10_000 * CI_SLOWDOWN })
+    .toBe(kind);
 }
 
 /**
@@ -80,7 +85,7 @@ async function runFrom(
 }
 
 test('rides the observation wheel up and round', async ({ page }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, WHEEL.x + 2, WHEEL.y + 4);
   expect((await debug(page)).rides).toBeGreaterThanOrEqual(5);
@@ -89,7 +94,7 @@ test('rides the observation wheel up and round', async ({ page }, info) => {
   await page.keyboard.press('KeyV');
   // Headless rendering is slow, and Explore's clock runs slower with it: a few metres up will do.
   await expect
-    .poll(async () => (await debug(page)).ride!.height - start, { timeout: 120_000 })
+    .poll(async () => (await debug(page)).ride!.height - start, { timeout: 120_000 * CI_SLOWDOWN })
     .toBeGreaterThan(2);
   await page.screenshot({ path: info.outputPath('wheel-first-person.png') });
   await page.keyboard.press('KeyV');
@@ -103,44 +108,50 @@ test('rides the observation wheel up and round', async ({ page }, info) => {
 test('rides the funfair: coaster, drop tower, carousel and helter-skelter', async ({
   page,
 }, info) => {
-  test.setTimeout(1_200_000);
+  test.setTimeout(1_200_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, FUNFAIR.x + 2, FUNFAIR.y + 4);
 
   // The helter-skelter: up the tower and down the slide, then off at the bottom.
   await board(page, 'slide', /helter-skelter/);
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 60_000 })
+    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 60_000 * CI_SLOWDOWN })
     .toBeGreaterThan(10);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: info.outputPath('helter-skelter.png') });
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 150_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 150_000 * CI_SLOWDOWN })
+    .toBe('walking');
 
   // The carousel: on a horse, round, and off.
   await board(page, 'carousel', /carousel/);
   await page.waitForTimeout(3000);
   await page.screenshot({ path: info.outputPath('carousel.png') });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 10_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 10_000 * CI_SLOWDOWN })
+    .toBe('walking');
 
   // The drop tower: hauled up the mast.
   await board(page, 'drop', /drop tower/);
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 })
+    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
     .toBeGreaterThan(20);
   await page.screenshot({ path: info.outputPath('drop-tower-top.png') });
-  await expect.poll(async () => (await debug(page)).mode, { timeout: 150_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page)).mode, { timeout: 150_000 * CI_SLOWDOWN })
+    .toBe('walking');
 
   // The roller coaster: up the lift hill, round the track and back to the station.
   await board(page, 'coaster', /roller coaster/);
   await page.keyboard.press('KeyV');
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 })
+    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
     .toBeGreaterThan(18);
   await page.screenshot({ path: info.outputPath('coaster-lift-hill.png') });
   // Over the top and down: it runs on (the full lap is the unit tests').
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 120_000 })
+    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 120_000 * CI_SLOWDOWN })
     .toBeLessThan(10);
   await page.screenshot({ path: info.outputPath('coaster-running.png') });
   expect((await debug(page)).mode).toBe('ride');
@@ -149,7 +160,7 @@ test('rides the funfair: coaster, drop tower, carousel and helter-skelter', asyn
 test('walks into the velodrome and the amphitheatre ruins, and over the Japanese garden bridge', async ({
   page,
 }, info) => {
-  test.setTimeout(300_000);
+  test.setTimeout(300_000 * CI_SLOWDOWN);
   await openCity(page);
   await enterAt(page, VELODROME.x + 2, VELODROME.y + 4);
 

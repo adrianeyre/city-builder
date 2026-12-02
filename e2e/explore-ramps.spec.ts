@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import { CORNER, hillCity, JUNCTION, PLATEAU } from './fixtures/hillCity';
 
 /**
@@ -17,7 +18,7 @@ test.beforeEach(async ({ page }) => {
 async function openHill(page: Page): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -26,12 +27,27 @@ async function openHill(page: Page): Promise<void> {
     buffer: await hillCity(),
   });
   await page.getByTestId('import-confirm').click();
+  // Wait for tiles only the hill has: seed 11 already stands one step up at some of them, and on a
+  // slow runner Explore could otherwise open on the city from before the import.
   await expect
-    .poll(() => page.evaluate(() => window.__cityBuilder!.layerAt('elevation', 40, 30)))
-    .toBe(1);
+    .poll(() =>
+      page.evaluate(
+        ([corner, junction, x0]) => {
+          const h = window.__cityBuilder!;
+          return (
+            h.layerAt('road', corner.x, corner.y) === 1 &&
+            h.layerAt('road', junction.x, junction.y) === 1 &&
+            h.layerAt('elevation', x0, corner.y) === 1 &&
+            h.layerAt('elevation', corner.x, corner.y) === 0
+          );
+        },
+        [CORNER, JUNCTION, PLATEAU.x0] as const,
+      ),
+    )
+    .toBe(true);
   await page.evaluate(([x, y]) => window.__cityBuilder!.exploreAt(x!, y!), [CORNER.x, CORNER.y]);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
 }
 
@@ -44,7 +60,9 @@ async function climbEast(page: Page, x: number, y: number): Promise<number> {
     [x, y],
   );
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await debug(page)).tile.x, { timeout: 60_000 }).toBe(x + 2);
+  await expect
+    .poll(async () => (await debug(page)).tile.x, { timeout: 60_000 * CI_SLOWDOWN })
+    .toBe(x + 2);
   await page.keyboard.up('KeyW');
   return (await debug(page)).position.y;
 }
@@ -52,14 +70,14 @@ async function climbEast(page: Page, x: number, y: number): Promise<number> {
 test('walks up the Cutting from a corner and from a Junction at the foot of a hill', async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * CI_SLOWDOWN);
   await openHill(page);
   expect(await climbEast(page, CORNER.x, CORNER.y)).toBeGreaterThan(STEP - 0.3);
   expect(await climbEast(page, JUNCTION.x, JUNCTION.y)).toBeGreaterThan(STEP - 0.3);
 });
 
 test('stops at a Rock face without walking into it', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * CI_SLOWDOWN);
   await openHill(page);
   const y = PLATEAU.y0 + 2;
   await page.evaluate(

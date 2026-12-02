@@ -1,6 +1,6 @@
 import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
-import { pickTool } from './tools';
+import { CI_SLOWDOWN, pickTool } from './tools';
 
 /**
  * Explore (ADR-0014, #104): the Explorer pin, entering and leaving without changing the city, no
@@ -15,13 +15,13 @@ test.beforeEach(async ({ page }) => {
 async function open(page: Page, url = './?seed=1665&size=64'): Promise<void> {
   await page.goto(url);
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
 }
 
 async function waitForExplore(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
 }
 
@@ -174,7 +174,7 @@ test.describe('on a touch-only device', () => {
 });
 
 test('leaving Explore frees every GPU resource, visit after visit', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * CI_SLOWDOWN);
   await open(page);
   for (let visit = 1; visit <= 3; visit++) {
     await page.evaluate(() => window.__cityBuilder!.exploreAt(30, 30));
@@ -191,14 +191,14 @@ test('leaving Explore frees every GPU resource, visit after visit', async ({ pag
 });
 
 test('a seeded city in Explore', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * CI_SLOWDOWN);
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page, './?scene=reference');
   await page.waitForFunction(
     () => document.querySelector('[data-testid="reference-ready"]'),
     undefined,
     {
-      timeout: 60_000,
+      timeout: 60_000 * CI_SLOWDOWN,
     },
   );
   await page.evaluate(() => window.__cityBuilder!.exploreAt(20, 20));
@@ -215,7 +215,7 @@ test('a seeded city in Explore', async ({ page }) => {
 });
 
 test('walks a set route and ends on the expected tile', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * CI_SLOWDOWN);
   await open(page);
   // Seed 1665 has flat, open land round (34, 27).
   await page.evaluate(() => window.__cityBuilder!.exploreAt(34, 27));
@@ -227,10 +227,14 @@ test('walks a set route and ends on the expected tile', async ({ page }) => {
   // Walk east until the next tile, then step right (south) until the tile below it. The test
   // machine draws in software at a few frames a second, so the route is followed by position.
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await debug(page))!.tile.x, { timeout: 60_000 }).toBe(35);
+  await expect
+    .poll(async () => (await debug(page))!.tile.x, { timeout: 60_000 * CI_SLOWDOWN })
+    .toBe(35);
   await page.keyboard.up('KeyW');
   await page.keyboard.down('KeyD');
-  await expect.poll(async () => (await debug(page))!.tile.y, { timeout: 60_000 }).toBe(28);
+  await expect
+    .poll(async () => (await debug(page))!.tile.y, { timeout: 60_000 * CI_SLOWDOWN })
+    .toBe(28);
   await page.keyboard.up('KeyD');
   const end = (await debug(page))!;
   expect(end.tile, JSON.stringify(end.position)).toEqual({ x: 35, y: 28 });
@@ -248,7 +252,7 @@ test('the Explorer panel: choose a Figure and Outfit, kept after a reload, and a
   await page.getByTestId('explorer-panel-open').click();
   const panel = page.getByTestId('explorer-panel');
   await expect(panel).toBeVisible();
-  await expect(page.getByTestId('explorer-preview')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('explorer-preview')).toBeVisible({ timeout: 30_000 * CI_SLOWDOWN });
   const figures = panel.locator('input[name="explorer-figure"]');
   await expect(figures.first()).toBeVisible();
   const second = figures.nth(1);
@@ -316,21 +320,25 @@ test('the Explorer panel: choose a Figure and Outfit, kept after a reload, and a
 test("sounds a car's horn, and switches an emergency vehicle's blue lights and siren", async ({
   page,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * CI_SLOWDOWN);
   await open(page, './?scene=reference');
   await page.waitForFunction(
     () => document.querySelector('[data-testid="reference-ready"]'),
     undefined,
-    { timeout: 60_000 },
+    { timeout: 60_000 * CI_SLOWDOWN },
   );
   await page.evaluate(() => window.__cityBuilder!.exploreAt(49, 26));
   await waitForExplore(page);
   expect(await page.evaluate(() => window.__cityBuilder!.exploreStandBeside('emergency'))).toBe(
     true,
   );
-  await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+    timeout: 20_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('driving');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('driving');
 
   // The horn sounds while H is held.
   await expect(page.getByTestId('explore-horn')).toBeVisible();
@@ -376,28 +384,34 @@ test("sounds a car's horn, and switches an emergency vehicle's blue lights and s
     });
   // Out of the car, the siren stops; the HUD's switches go.
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
   expect((await debug(page))!.beacons.siren).toBe(false);
   await expect(lights).toBeHidden();
 });
 
 test('gets into a parked car, drives and gets out; boards and leaves a train', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(240_000 * CI_SLOWDOWN);
   await open(page, './?scene=reference');
   await page.waitForFunction(
     () => document.querySelector('[data-testid="reference-ready"]'),
     undefined,
     {
-      timeout: 60_000,
+      timeout: 60_000 * CI_SLOWDOWN,
     },
   );
   await page.evaluate(() => window.__cityBuilder!.exploreAt(49, 26));
   await waitForExplore(page);
   // A car: the prompt shows beside it, E gets in, W drives, E gets out.
   expect(await page.evaluate(() => window.__cityBuilder!.exploreStandBeside('parked'))).toBe(true);
-  await expect(page.getByTestId('explore-prompt')).toContainText('get in', { timeout: 20_000 });
+  await expect(page.getByTestId('explore-prompt')).toContainText('get in', {
+    timeout: 20_000 * CI_SLOWDOWN,
+  });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('driving');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('driving');
   await expect(page.getByTestId('explore-speed')).toBeVisible();
   const before = (await debug(page))!.position;
   await page.keyboard.down('KeyS');
@@ -409,7 +423,7 @@ test('gets into a parked car, drives and gets out; boards and leaves a train', a
           (await debug(page))!.position.z - before.z,
         ),
       {
-        timeout: 60_000,
+        timeout: 60_000 * CI_SLOWDOWN,
       },
     )
     .toBeGreaterThan(1);
@@ -418,21 +432,27 @@ test('gets into a parked car, drives and gets out; boards and leaves a train', a
   await page.waitForTimeout(1500);
   await page.keyboard.up('Space');
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
   // A train at the Station.
   expect(await page.evaluate(() => window.__cityBuilder!.exploreStandBeside('train'))).toBe(true);
   await expect(page.getByTestId('explore-prompt')).toContainText('drive the train', {
-    timeout: 20_000,
+    timeout: 20_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('train');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('train');
   await expect(page.getByTestId('explore-branch')).toContainText('Straight on');
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page))!.mode, { timeout: 20_000 }).toBe('walking');
+  await expect
+    .poll(async () => (await debug(page))!.mode, { timeout: 20_000 * CI_SLOWDOWN })
+    .toBe('walking');
 });
 
 test('walks through a road Tunnel from one entrance to the other', async ({ page }) => {
-  test.setTimeout(120_000);
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   await open(page);
   await page.getByTestId('edge-scroll').uncheck();
   const WALL_X = 34;
@@ -481,13 +501,17 @@ test('walks through a road Tunnel from one entrance to the other', async ({ page
     ([x, y]) => window.__cityBuilder!.exploreTeleport(x!, y!, Math.PI / 2),
     [WALL_X - 2, ROAD_Y],
   );
-  await page.keyboard.down('ShiftLeft');
+  // At a walk: the tunnel's one tile takes about nine seconds, longer than a read of the debug
+  // state can take on a slow runner (a run crosses it in under three, between two reads).
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => (await debug(page))!.surface, { timeout: 60_000 }).toBe('tunnel');
+  await expect
+    .poll(async () => (await debug(page))!.surface, { timeout: 60_000 * CI_SLOWDOWN })
+    .toBe('tunnel');
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'test-results/explore-tunnel.png' });
-  await expect.poll(async () => (await debug(page))!.tile.x, { timeout: 60_000 }).toBe(WALL_X + 1);
+  await expect
+    .poll(async () => (await debug(page))!.tile.x, { timeout: 60_000 * CI_SLOWDOWN })
+    .toBe(WALL_X + 1);
   await page.keyboard.up('KeyW');
-  await page.keyboard.up('ShiftLeft');
   expect((await debug(page))!.surface).toBe('ground');
 });
