@@ -6,6 +6,16 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## 1.0.0 (2026-12-02)
+
+### Features
+
+* add City Builder ([c4b2c16](https://github.com/adrianeyre/city-builder/commit/c4b2c16c53497a92fa5124852bf84b65ca220387))
+
+### Bug Fixes
+
+* **explore:** keep game time with the clock in automated browsers ([9ba58e9](https://github.com/adrianeyre/city-builder/commit/9ba58e92039f752dd464e9c9c7da8fbddca41a45))
+
 ### Added
 
 - **Rides** in Explore. At an **Observation wheel**, walk up the steps to the boarding platform and press `E` (**ride the observation wheel**): you sit in a capsule as the rim turns, carrying you up over the city and back down to the platform in two minutes. At a **Funfair**, ride the **roller coaster** (wait in the station, up the lift hill, round the drop, the loop and the camelback, and back), the **drop tower** (hauled up the mast, held, then dropped), the **carousel** (on a horse, off whenever you like) and the **helter-skelter** (up the tower and round and round down the slide). Look round as the ride carries you; `V` gives the view from your seat. The wheels, capsules, carousel, gondola and coaster train move all the time, ridden or not.
