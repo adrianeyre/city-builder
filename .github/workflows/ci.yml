@@ -148,7 +148,8 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    # Room for the slowest test (20 minutes on CI) and its retry, so a timeout reports the test.
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:

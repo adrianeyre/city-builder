@@ -108,14 +108,17 @@ test('rides the observation wheel up and round', async ({ page }, info) => {
 test('rides the funfair: coaster, drop tower, carousel and helter-skelter', async ({
   page,
 }, info) => {
-  test.setTimeout(1_200_000 * CI_SLOWDOWN);
+  // Not scaled: a try and its retry must fit in the 40-minute CI job, so a hang is reported.
+  test.setTimeout(900_000);
   await openCity(page);
   await enterAt(page, FUNFAIR.x + 2, FUNFAIR.y + 4);
 
   // The helter-skelter: up the tower and down the slide, then off at the bottom.
   await board(page, 'slide', /helter-skelter/);
+  // The highest point of the ride, not the height now: the whole ride is over in seconds, which
+  // can pass between two reads of the debug state on a software-drawn runner.
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 60_000 * CI_SLOWDOWN })
+    .poll(async () => (await debug(page)).ridden?.top ?? 0, { timeout: 60_000 * CI_SLOWDOWN })
     .toBeGreaterThan(10);
   await page.waitForTimeout(1500);
   await page.screenshot({ path: info.outputPath('helter-skelter.png') });
@@ -135,7 +138,7 @@ test('rides the funfair: coaster, drop tower, carousel and helter-skelter', asyn
   // The drop tower: hauled up the mast.
   await board(page, 'drop', /drop tower/);
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
+    .poll(async () => (await debug(page)).ridden?.top ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
     .toBeGreaterThan(20);
   await page.screenshot({ path: info.outputPath('drop-tower-top.png') });
   await expect
