@@ -207,6 +207,9 @@ jobs:
           pnpm install --frozen-lockfile
           BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/baseline.json" pnpm bench || echo "Baseline benchmarks failed; comparing without them."
       - name: Benchmark this change
+        env:
+          # Shared runners are about 1.5x slower than the machines the PRD budgets are set for.
+          BENCH_BUDGET_SCALE: '1.5'
         run: BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/current.json" pnpm bench
       - name: Compare and publish results
         run: pnpm bench:compare bench-results/current.json bench-results/baseline.json

@@ -1,4 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
 // These tests play as a returning player: the first-city guide was already finished.

@@ -4,7 +4,7 @@
  * and high-density zones (#74).
  */
 import { readFileSync } from 'node:fs';
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 import { pickTool } from './tools';
 

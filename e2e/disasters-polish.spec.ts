@@ -4,7 +4,7 @@
  * motion and rebinding keys), sharing a city, importing by drag and drop, the first-city guide,
  * and the new tools (flood walls, bus stops, parks). Every new dialog is checked with axe.
  */
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 import { pickTool } from './tools';
 

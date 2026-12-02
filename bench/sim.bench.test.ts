@@ -47,12 +47,21 @@ function denseCity(size: MapSize): World {
   return world;
 }
 
+/**
+ * The budgets are the PRD's, for a typical player's machine. Shared CI runners are about half as
+ * fast again, so CI scales them (`BENCH_BUDGET_SCALE` in .github/workflows/ci.yml); regressions
+ * there are caught by the comparison with the base branch (`scripts/bench-compare.ts`).
+ */
+const BUDGET_SCALE = Number(process.env['BENCH_BUDGET_SCALE'] ?? '1');
+
 function record(result: BenchResult): void {
   results.push(result);
   console.log(
     `${result.name.padEnd(40)} median ${result.medianMs.toFixed(4)} ms  p95 ${result.p95Ms.toFixed(4)} ms  (${result.samples} samples)`,
   );
-  if (result.budgetMs !== undefined) expect(result.medianMs).toBeLessThan(result.budgetMs);
+  if (result.budgetMs !== undefined) {
+    expect(result.medianMs).toBeLessThan(result.budgetMs * BUDGET_SCALE);
+  }
 }
 
 describe('simulation benchmarks', () => {

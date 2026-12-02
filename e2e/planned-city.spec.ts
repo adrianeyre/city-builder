@@ -2,7 +2,7 @@
  * M8 Planned city end to end (ADR-0015): "Create City" on the Free city tab founds a city whose
  * roads, rail, zones, utilities and services are laid out from the Seed, and the share link says so.
  */
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from './axe';
 import { expect, test, type Page } from '@playwright/test';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];

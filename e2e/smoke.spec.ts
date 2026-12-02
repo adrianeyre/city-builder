@@ -79,15 +79,17 @@ test('the hover highlight follows the cursor at every zoom level', async ({ page
   // Start at the furthest zoom, then step in through all three levels.
   await page.keyboard.press('q');
   await page.keyboard.press('q');
-  const spacings: number[] = [];
-  for (let level = 0; level < 3; level++) {
-    await page.waitForTimeout(500); // let the smooth zoom settle
-    spacings.push(
-      await page.evaluate(() => {
-        const h = window.__cityBuilder!;
-        return h.tileToViewport(33, 32).px - h.tileToViewport(32, 32).px;
-      }),
-    );
+  // One tile step is 64 world pixels: 16, 32 and 64 screen pixels at the three zoom levels.
+  for (const spacing of [16, 32, 64]) {
+    // Wait for the smooth zoom to settle.
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const h = window.__cityBuilder!;
+          return h.tileToViewport(33, 32).px - h.tileToViewport(32, 32).px;
+        }),
+      )
+      .toBeCloseTo(spacing, 2);
     for (const [x, y] of [
       [32, 32],
       [30, 33],
@@ -102,8 +104,6 @@ test('the hover highlight follows the cursor at every zoom level', async ({ page
     }
     await page.keyboard.press('e');
   }
-  // One tile step is 64 world pixels: 16, 32 and 64 screen pixels at the three zoom levels.
-  expect(spacings.map(Math.round)).toEqual([16, 32, 64]);
 });
 
 test('bulldozing an area removes the roads in it', async ({ page }) => {

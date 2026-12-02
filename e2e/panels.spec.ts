@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import AxeBuilder from '@axe-core/playwright';
+import { AxeBuilder } from './axe';
 import { pickTool } from './tools';
 
 // A returning player: the first-city guide was already finished.
@@ -314,15 +314,12 @@ test('the tool menu is docked full height on the left, with a group always shown
   // It cannot be dragged.
   await expect(page.getByTestId('tool-palette').locator('[data-drag-grip]')).toHaveCount(0);
 
-  // A group's tools are always shown: the group of the tool in hand to start with.
-  await expect(page.getByTestId('tool-menu-transport')).toBeVisible();
-  await expect(rail.getByRole('tab', { name: 'Transport' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  );
+  // A group's tools are always shown: the group of the tool in hand (Query) to start with.
+  await expect(page.getByTestId('tool-menu-basics')).toBeVisible();
+  await expect(rail.getByRole('tab', { name: 'Basics' })).toHaveAttribute('aria-selected', 'true');
   // A tab switches the list, and picking a tool keeps it open.
   await page.getByTestId('tool-group-parks').click();
-  await expect(page.getByTestId('tool-menu-transport')).toBeHidden();
+  await expect(page.getByTestId('tool-menu-basics')).toBeHidden();
   const parks = page.getByTestId('tool-menu-parks');
   await expect(parks).toBeVisible();
   await page.getByTestId('tool-smallPark').click();
