@@ -1,0 +1,2499 @@
+/**
+ * One visit to Explore (ADR-0014): loads the 3D city in its own lazily loaded chunk, runs walking,
+ * driving, trains and traffic, and tears everything down again on the way out. Read-only: it works
+ * on a copy of the paused city's tiles and never issues a Command, so the city and its save stay
+ * exactly as they were.
+ */
+import {
+  NeutralToneMapping,
+  Color,
+  Mesh,
+  Group,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Quaternion,
+  Scene,
+  SRGBColorSpace,
+  Vector3,
+  WebGLRenderer,
+  type MeshStandardMaterial,
+  type Texture,
+} from 'three';
+import type { Season } from '../sim/tick';
+import { CAMERA, firstPerson, thirdPerson, type CameraMode } from './cameraRig';
+import { City3D, tileOf, type CityTiles } from './city';
+import { toggleBeacons, type Beacons, type SirenTone } from './beacons';
+import { createVehicle, stepVehicle, type VehicleSpec, type VehicleState } from './driving';
+import { ExploreInput, type Intents, type TouchPad } from './input';
+import {
+  AIRCRAFT_SPECS,
+  aircraftType,
+  altitude,
+  canLeave,
+  createFlight,
+  groundSpeed,
+  idleFlight,
+  stepFlight,
+  type AircraftKind,
+  type AircraftSpec,
+  type FlightState,
+  type FlyInput,
+  type FlyWorld,
+} from './flying';
+import { crowdLooks, resolveLook, type ExplorerLook, type ResolvedLook } from './look';
+import { parseManifest, type Manifest, type ModelEntry } from './manifest';
+import { boardText, SlideRide, type RiderPose } from './rides';
+import { placedRides, rideFrames, rideToWorld, RideRigs, type PlacedRide } from './scene/rides';
+import {
+  AIRPORT_FRAME,
+  AIRPORT_VEHICLES,
+  airportVehicleFile,
+  isTowedCart,
+  splitAirport,
+  towFor,
+  withAirportVehicles,
+} from './scene/airportVehicles';
+import {
+  BLOCK_VEHICLE,
+  BLOCK_WALKER,
+  Obstacles,
+  rasterizeFootprint,
+  type Footprint,
+} from './occupancy';
+import { buildingMovers, moverAt, type Mover } from './actors';
+import { GEAR, rideFor, ridePose, riderPlacement } from './riding';
+import { Crowd } from './scene/crowd';
+import {
+  buildingVehicles,
+  kerbsideTilt,
+  Parking,
+  PARKED_MODELS,
+  type ParkedVehicle,
+} from './parking';
+import { cityPlacements, crossingTiles, EXPLORE_FRAMES, type Placement } from './placements';
+import {
+  buildingSite,
+  groundBeside,
+  onRoof,
+  ROOF_REACH,
+  siteAt,
+  siteGap,
+  type Site,
+} from './rooftop';
+import { trainsAtStations, type Train } from './rail';
+import { createCityMaterial, LAWN_SEASON, tintsOf } from './scene/cityMaterial';
+import {
+  chimneyTops,
+  effectSources,
+  floodedTiles,
+  monsterTile,
+  type ExploreDisaster,
+} from './effects';
+import { createDaylight, type Daylight } from './scene/environment';
+import { PostPipeline } from './scene/post';
+import { GrassField, type GrassSettings } from './scene/grass';
+import {
+  engineKind,
+  engineNote,
+  footSurface,
+  heelStrikes,
+  localAmbience,
+  stepLoudness,
+  type EngineKind,
+  type EngineNote,
+  type FootSurface,
+} from './sound';
+import type { AmbienceMix } from '../audio/select';
+import { EffectsRig, type MonsterModels } from './scene/effects';
+import { ExplorerFigure, loadLook } from './scene/figure';
+import { createPedestrianMaterials, PedestrianBody } from './scene/pedestrians';
+import { Pedestrians, PEDESTRIANS, type PedestrianWorld } from './pedestrians';
+import { pedestrianLook, seeded } from './pedestrianLook';
+import { InstanceSet, placementMatrix } from './scene/instances';
+import { SignalLamps } from './scene/signalLamps';
+import { SpeedCameraFlashes } from './scene/speedCameras';
+import { CrossingBarriers } from './scene/crossingBarriers';
+import { barriersOf, CROSSING, Crossings } from './crossings';
+import { MPH, SPEED_LIMIT_MPH, type Mover as CameraMover } from './speedCameras';
+import { collisionTriangles, ModelLibrary, partPositions } from './scene/models';
+import { buildFlood, buildTerrain, buildWater, createGroundMaterial } from './scene/terrain';
+import { ParkedVehicles, specFor, TrainRig, vehicleFrame, VehicleRig } from './scene/vehicles';
+import { cartAt, pullTrain, type CartState, type CartSpec, type TowSpec } from './towing';
+import { Traffic, TRAFFIC_MODELS, type Hazard, type TrafficVehicle } from './traffic';
+import { METRES_PER_TILE } from './units';
+import {
+  createWalker,
+  FixedStep,
+  moveWorldOf,
+  standAt,
+  stepWalker,
+  WALKER,
+  type MoveWorld,
+  type WalkerState,
+} from './walker';
+import { TRAIN_MODELS } from '../render/vehicles';
+import { MONSTER_FRAMES } from '../render/frames';
+
+const M = METRES_PER_TILE;
+
+/**
+ * Quality tiers, best first: render resolution (as a device pixel ratio cap), shadow map size, and
+ * the distances (metres) of full detail and of the fog's edge. A visit starts at the first (tests
+ * at the third) and moves down when frames run slow (`ExploreSession.adapt`).
+ */
+export const QUALITY = [
+  { pixelRatio: 1.5, shadow: 4096, near: 110, far: 620, crowd: 16 },
+  { pixelRatio: 1, shadow: 4096, near: 110, far: 560, crowd: 12 },
+  { pixelRatio: 0.85, shadow: 2048, near: 80, far: 480, crowd: 8 },
+  { pixelRatio: 0.7, shadow: 1024, near: 60, far: 400, crowd: 4 },
+] as const;
+
+/** Grass round the camera on each quality tier (null: none). */
+const GRASS: readonly (GrassSettings | null)[] = [
+  { radius: 24, spacing: 0.34 },
+  { radius: 18, spacing: 0.4 },
+  null,
+  null,
+];
+
+export type ExploreMode = 'walking' | 'driving' | 'flying' | 'train' | 'ride';
+
+/** The world's up, the camera's but over a coaster's loop. */
+const UP_Y = new Vector3(0, 1, 0);
+
+/** What the HUD shows while exploring. */
+export interface ExploreStatus {
+  readonly phase: 'loading' | 'running' | 'failed';
+  /** 0 to 1 while loading. */
+  readonly progress: number;
+  readonly message: string;
+  readonly mode: ExploreMode;
+  readonly camera: CameraMode;
+  /** "E: get in", "E: get out", "E: drive the train", or null. */
+  readonly prompt: string | null;
+  /** Speed in km/h when driving or on a train. */
+  readonly speedKmh: number;
+  /** The branch picked for the next points, on a train. */
+  readonly branch: -1 | 0 | 1;
+  readonly pointerLocked: boolean;
+  /** Running stays on (R, or the Run button) when walking. */
+  readonly running: boolean;
+  /** The vehicle being driven has blue lights and a siren (a police car, ambulance or fire engine). */
+  readonly lightBar: boolean;
+  /** Its blue lights and siren are on. */
+  readonly lights: boolean;
+  readonly siren: boolean;
+  /** The siren's tone while it sounds (`N` steps through them), else null. */
+  readonly sirenTone: SirenTone | null;
+  /** Flying: a plane or a helicopter (null otherwise). */
+  readonly aircraft: AircraftKind | null;
+  /** Flying: metres above the ground or roof below, the throttle (0 to 1, planes) and whether it is off the ground. */
+  readonly altitude: number;
+  readonly throttle: number;
+  readonly airborne: boolean;
+}
+
+export interface ExploreHost {
+  status(status: ExploreStatus): void;
+  /** The player asked to go back to the map (Esc, Back): the tile the Explorer ended on. */
+  exit(tile: { x: number; y: number }): void;
+  /** The player asked for the Explorer panel (O, Start). */
+  openPanel(): void;
+}
+
+/** Where Explore's sound goes (the game's audio engine); every call is silent before unlock. */
+export interface ExploreAudio {
+  footstep(surface: FootSurface, loudness: number): void;
+  /** The engine of what the player drives, every frame; null when walking. */
+  engine(note: EngineNote | null): void;
+  /** The horn of what the player drives while it is held, every frame; null when not. */
+  horn(kind: EngineKind | null): void;
+  /** An emergency vehicle's siren, every frame: its tone while the player drives with it on, else null. */
+  siren(tone: SirenTone | null): void;
+  /** How loud a nearby fire crackles, 0 to 1. */
+  crackle(level: number): void;
+  /** The ambient beds, from the Explorer's surroundings. */
+  ambience(mix: AmbienceMix): void;
+}
+
+export interface ExploreOptions {
+  readonly container: HTMLElement;
+  readonly tiles: CityTiles;
+  readonly seed: number;
+  readonly start: { x: number; y: number };
+  readonly season: Season;
+  readonly look: ExplorerLook;
+  /** Base URL of `public/explore/`. */
+  readonly base: string;
+  readonly host: ExploreHost;
+  /** Lower quality for tests and slow devices: smaller shadows and draw distance. */
+  readonly lowQuality?: boolean;
+  /** Disasters under way when Explore opened (the chaos monster's tile). */
+  readonly disasters?: readonly ExploreDisaster[];
+  /** True while motion should be reduced (the player's setting, or else the system's). */
+  readonly reducedMotion?: () => boolean;
+  /** Sound (#116); silent without. */
+  readonly audio?: ExploreAudio;
+}
+
+/** GPU resources alive, for the leak check in the e2e tests. */
+export interface GpuMemory {
+  readonly geometries: number;
+  /** WebGL textures and buffers Explore created and has not deleted. */
+  readonly textures: number;
+  readonly buffers: number;
+}
+
+/** What the debug hooks can see. */
+export interface ExploreDebug {
+  readonly ready: boolean;
+  readonly mode: ExploreMode;
+  readonly camera: CameraMode;
+  /** Which way the camera looks (radians, 0 = +z) and how far up. */
+  readonly yaw: number;
+  readonly pitch: number;
+  readonly position: { x: number; y: number; z: number };
+  readonly tile: { x: number; y: number };
+  readonly surface: string;
+  readonly fps: number;
+  readonly memory: GpuMemory;
+  readonly drawCalls: number;
+  readonly triangles: number;
+  readonly instances: { near: number; far: number };
+  /** Quality tier in use: 0 best, 3 lowest (see `QUALITY`). */
+  readonly quality: number;
+  readonly placed: Record<string, number>;
+  readonly missing: readonly string[];
+  readonly parked: number;
+  /** People and riders moving round Buildings: drawn now, and in the whole city. */
+  readonly crowd: { drawn: number; movers: number; first: { x: number; z: number } | null };
+  /** The fleet model being driven, if any. */
+  readonly vehicle: string | null;
+  /** Where the carts the driven vehicle tows are (world metres), first first. */
+  readonly towing: readonly { x: number; z: number; yaw: number }[];
+  /** The ride the Explorer is on (its kind, and what the prompt says), and the city's rides. */
+  readonly ride: { kind: string; label: string; height: number } | null;
+  readonly rides: number;
+  /** The aircraft being flown: off the ground, height above what is below, throttle and rotor. */
+  readonly flight: { airborne: boolean; altitude: number; throttle: number; rotor: number } | null;
+  readonly traffic: number;
+  /** Pedestrians walking, and how many of them are shown (their art loaded). */
+  readonly pedestrians: number;
+  readonly pedestriansShown: number;
+  readonly trains: number;
+  readonly figure: boolean;
+  /** Effect particles alive, effect sources, fires, and whether the chaos monster is out. */
+  readonly effects: { particles: number; sources: number; fires: number; monster: boolean };
+  /** Flooded tiles shown. */
+  readonly flooded: number;
+  /** Footsteps taken and the surface of the last one. */
+  readonly sound: { steps: number; lastStep: FootSurface | null };
+  /** The horn sounding, and the driven vehicle's blue lights and siren. */
+  readonly beacons: {
+    horn: boolean;
+    lights: boolean;
+    siren: boolean;
+    sirenTone: SirenTone | null;
+  };
+  readonly shadows: { enabled: boolean; map: boolean; sun: number[]; target: number[] };
+  /** Traffic lights' lamps, speed cameras (and vans), and vehicles caught speeding (ADR-0017). */
+  readonly controls: { lamps: number; cameras: number; caught: number };
+}
+
+/** A vehicle the player can get into, wherever it is. */
+interface Enterable {
+  readonly kind: 'parked' | 'traffic' | 'loose' | 'train';
+  readonly id: number;
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly length: number;
+  readonly width: number;
+  /** An aircraft on a roof: reached by the stairs from its Building's grounds, not beside it. */
+  readonly roof?: 'helicopter' | 'plane';
+}
+
+/** A train of carts towed behind a vehicle (the baggage tug's), each cart with its rig. */
+interface Towed {
+  readonly spec: TowSpec;
+  readonly carts: {
+    readonly spec: CartSpec;
+    readonly state: CartState;
+    readonly rig: VehicleRig;
+  }[];
+}
+
+/** A vehicle left where the player got out of it. */
+interface Loose {
+  readonly id: number;
+  readonly model: string;
+  readonly spec: VehicleSpec;
+  readonly state: VehicleState;
+  readonly rig: VehicleRig;
+  /** An aircraft left standing: its rotor runs down. */
+  readonly flight: FlightState | null;
+}
+
+export class ExploreSession {
+  private readonly options: ExploreOptions;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly world = new Group();
+  private readonly camera: PerspectiveCamera;
+  private readonly input: ExploreInput;
+  private readonly library: ModelLibrary;
+  private readonly solid: MeshStandardMaterial = createCityMaterial();
+  private readonly clear: MeshStandardMaterial = createCityMaterial({ clear: true });
+  private readonly zoneClear: MeshStandardMaterial = createCityMaterial({
+    clear: true,
+    alpha: 0.14,
+  });
+  private manifest: Manifest | null = null;
+  private city: City3D | null = null;
+  private obstacles: Obstacles | null = null;
+  private move: MoveWorld | null = null;
+  private instances: InstanceSet | null = null;
+  /** Traffic lights' lamps (ADR-0017). */
+  private signals: SignalLamps | null = null;
+  /** Speed cameras' flashes (ADR-0017). */
+  private cameras: SpeedCameraFlashes | null = null;
+  /** Level crossings' barriers: which are down, and their posts and arms. */
+  private crossings: Crossings | null = null;
+  private barriers: CrossingBarriers | null = null;
+  /** Until when (seconds into the visit) the prompt says the player was caught, and the words. */
+  private flashedUntil = 0;
+  private flashedText = '';
+  private daylight: Daylight | null = null;
+  /** Finishing passes (occlusion, tone mapping, grade) on the top two tiers; null below. */
+  private post: PostPipeline | null = null;
+  /** Grass blades round the camera (top two tiers; none in winter or in tests). */
+  private grass: GrassField | null = null;
+  private ground: MeshStandardMaterial | null = null;
+  private water: ReturnType<typeof buildWater> | null = null;
+  private flood: ReturnType<typeof buildFlood> = null;
+  private flooded: number[] = [];
+  private effects: EffectsRig | null = null;
+  private fires: { x: number; z: number }[] = [];
+  private figure: ExplorerFigure | null = null;
+  private walker: WalkerState | null = null;
+  private parking: Parking | null = null;
+  /** People and riders moving round Buildings, and the looks they wear. */
+  private crowd: Crowd | null = null;
+  private movers: Mover[] = [];
+  private crowdLooks: ResolvedLook[] = [];
+  private parked: ParkedVehicles | null = null;
+  private parkedList: ParkedVehicle[] = [];
+  private traffic: Traffic | null = null;
+  private trafficRigs = new Map<number, VehicleRig>();
+  private pedestrians: Pedestrians | null = null;
+  /** Each shown pedestrian's body, by its id; those whose art is loading; those ready to build. */
+  private pedBodies = new Map<number, PedestrianBody>();
+  private pedLoading = new Set<number>();
+  private pedReady: number[] = [];
+  private pedMaterials: ReturnType<typeof createPedestrianMaterials> | null = null;
+  private trains: Train[] = [];
+  private trainRigs = new Map<number, TrainRig>();
+  private loose: Loose[] = [];
+  /**
+   * The carts each vehicle tows, by its state (the same object whether it is driven or left
+   * loose): taken from where they were parked when the vehicle was first driven away.
+   */
+  private towed = new Map<VehicleState, Towed>();
+  /** Every train car's place this frame (for collisions), refreshed as the trains move. */
+  private carBoxes: { x: number; y: number; z: number; yaw: number; length: number }[] = [];
+  private nextLoose = 1;
+  private driving: {
+    model: string;
+    spec: VehicleSpec;
+    state: VehicleState;
+    rig: VehicleRig;
+    /** Aircraft only: its flight state (the same object as `state`) and handling. */
+    flight: FlightState | null;
+    aircraft: AircraftSpec | null;
+  } | null = null;
+  private riding: Train | null = null;
+  /** The rides in the city (`rides.ts`), and the one the Explorer is on. */
+  private rides: RideRigs | null = null;
+  private onRide: PlacedRide | null = null;
+  /** The driven vehicle's blue lights and siren (an emergency vehicle's; both off in any other). */
+  private beacons: Beacons = { lights: false, siren: null };
+  /** The horn sounded last frame. */
+  private horning = false;
+  private placements: Placement[] = [];
+  /** The ground each Building covers, for going up to an aircraft on its roof. */
+  private sites: Site[] = [];
+  private missing: string[] = [];
+  private readonly step = new FixedStep();
+  private yaw = 0;
+  private pitch = -0.22;
+  private distance = 4.5;
+  private cameraMode: CameraMode = 'third';
+  private mode: ExploreMode = 'walking';
+  private frozen = false;
+  private running = false;
+  private frame = 0;
+  private lastTime = 0;
+  private elapsed = 0;
+  /** Seconds the water has rippled (it stops under reduced motion). */
+  private waterTime = 0;
+  /** Each Building's placement, by its Lot's origin tile. */
+  private buildingAt = new Map<number, Placement>();
+  private readonly frameTimes: number[] = [];
+  /** Seconds to the next update of the ambience and the fire crackle. */
+  private soundTimer = 0;
+  /** The surface of the last footstep (for the debug hooks). */
+  private lastStep: FootSurface | null = null;
+  private steps = 0;
+  private statusTimer = 0;
+  private prompt: string | null = null;
+  private status: ExploreStatus = {
+    phase: 'loading',
+    progress: 0,
+    message: 'Loading the 3D city',
+    mode: 'walking',
+    camera: 'third',
+    prompt: null,
+    speedKmh: 0,
+    branch: 0,
+    pointerLocked: false,
+    running: false,
+    lightBar: false,
+    lights: false,
+    siren: false,
+    sirenTone: null,
+    aircraft: null,
+    altitude: 0,
+    throttle: 0,
+    airborne: false,
+  };
+  private look: ExplorerLook;
+  private disposed = false;
+  private ready = false;
+  private readonly onResize = (): void => this.resize();
+  /** Quality tier now (see `QUALITY`), and whether it changed since the last frame. */
+  private tier = 0;
+  private tierChanged = false;
+  /** Starts below zero: the first seconds compile shaders and are not a fair measure. */
+  private adaptTimer = -3;
+  private headroom = 0;
+  /** Live WebGL objects on this visit's context (see `countLive`). */
+  private readonly gl: { textures: number; buffers: number };
+  private lastBranch: -1 | 0 | 1 = 0;
+
+  constructor(options: ExploreOptions) {
+    this.options = options;
+    this.look = options.look;
+    this.renderer = new WebGLRenderer({
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false,
+    });
+    this.tier = options.lowQuality ? 2 : 0;
+    this.renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, QUALITY[this.tier]!.pixelRatio),
+    );
+    this.renderer.outputColorSpace = SRGBColorSpace;
+    this.renderer.toneMapping = NeutralToneMapping;
+    this.renderer.toneMappingExposure = 0.82;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = PCFShadowMap;
+    this.gl = countLive(this.renderer.getContext());
+    const canvas = this.renderer.domElement;
+    canvas.setAttribute('data-testid', 'explore-canvas');
+    canvas.setAttribute('aria-label', 'The city in 3D');
+    canvas.setAttribute('role', 'img');
+    canvas.tabIndex = 0;
+    canvas.style.display = 'block';
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    options.container.appendChild(canvas);
+    this.camera = new PerspectiveCamera(62, 1, 0.1, 4000);
+    this.scene.add(this.world);
+    this.input = new ExploreInput(canvas);
+    this.library = new ModelLibrary(options.base, this.renderer);
+    window.addEventListener('resize', this.onResize);
+    this.resize();
+  }
+
+  private setStatus(patch: Partial<ExploreStatus>): void {
+    this.status = { ...this.status, ...patch };
+    this.options.host.status(this.status);
+  }
+
+  private resize(): void {
+    const { container } = this.options;
+    const w = Math.max(1, container.clientWidth);
+    const h = Math.max(1, container.clientHeight);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Loads everything and starts the loop. */
+  async start(): Promise<void> {
+    try {
+      await this.load();
+      if (this.disposed) return;
+      this.ready = true;
+      this.setStatus({ phase: 'running', progress: 1, message: '' });
+      this.running = true;
+      this.lastTime = performance.now();
+      requestAnimationFrame(this.loop);
+    } catch (error) {
+      console.error(error);
+      if (!this.disposed)
+        this.setStatus({
+          phase: 'failed',
+          message: `Explore could not load: ${error instanceof Error ? error.message : String(error)}`,
+        });
+    }
+  }
+
+  private async load(): Promise<void> {
+    const { tiles, season, base } = this.options;
+    const response = await fetch(`${base}manifest.json`);
+    if (!response.ok) throw new Error(`the 3D models are missing (${response.status})`);
+    // The Airport's fuel tanker and baggage tug are cut out of its model to be driven.
+    const manifest = withAirportVehicles(parseManifest(await response.json()));
+    this.manifest = manifest;
+    if (this.disposed) return;
+    const airport = manifest.models.get(AIRPORT_FRAME);
+    if (airport) {
+      const derived = AIRPORT_VEHICLES.map((v) => airportVehicleFile(v.model));
+      this.library.addSplit(airport.file, derived, (root) => splitAirport(root));
+      if (airport.lod) this.library.addSplit(airport.lod, [], (root) => splitAirport(root, false));
+    }
+
+    const city = new City3D(tiles);
+    this.city = city;
+    this.placements = cityPlacements(city, season);
+    for (const p of this.placements) if (p.kind === 'building') this.buildingAt.set(p.tile, p);
+    this.sites = this.placements.flatMap((p) => {
+      const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
+      return entry ? [buildingSite(p, entry)] : [];
+    });
+    this.missing = InstanceSet.missing(this.placements, manifest.models);
+
+    // Every file the visit needs: the city's models, the ground, vehicles, trains, the Explorer.
+    const frames = new Set(this.placements.map((p) => p.frame));
+    const grass = season === 'summer' ? 'grass' : `grass-${season}`;
+    for (const f of [
+      `terrain/${grass}_l1_1x1_a`,
+      `terrain/${grass}_l1_1x1_b`,
+      'terrain/water_l1_1x1_a',
+      EXPLORE_FRAMES.rock,
+    ])
+      frames.add(f);
+    if (monsterTile(this.options.disasters ?? [])) for (const f of MONSTER_FRAMES) frames.add(f);
+    this.movers = buildingMovers(this.placements, manifest.models, this.options.seed);
+    this.crowdLooks =
+      this.movers.length > 0 ? crowdLooks(manifest.explorer, this.options.seed) : [];
+    for (const m of [
+      ...PARKED_MODELS.map((p) => p.model),
+      ...buildingVehicles(this.placements, manifest.models).map((v) => v.model),
+      ...this.movers.flatMap((m) => (m.model ? [m.model] : [])),
+      ...TRAFFIC_MODELS.map((t) => t.model),
+      ...TRAIN_MODELS,
+    ])
+      frames.add(vehicleFrame(m));
+    // The rides' moving parts.
+    for (const f of rideFrames(
+      this.placements.flatMap((p) =>
+        p.kind === 'building' ? (manifest.models.get(p.frame)?.rides ?? []) : [],
+      ),
+    ))
+      frames.add(f);
+    const entries = [...frames]
+      .map((f) => manifest.models.get(f))
+      .filter((e): e is ModelEntry => !!e);
+    let done = 0;
+    const total = entries.length + 1;
+    const tick = (): void => {
+      done += 1;
+      this.setStatus({ progress: done / total, message: 'Loading the 3D city' });
+    };
+    await Promise.all([
+      ...entries.map((e) => this.library.loadEntry(e).then(tick)),
+      loadLook(manifest.explorer, resolveLook(this.look, manifest.explorer), this.library).then(
+        tick,
+      ),
+      ...this.crowdLooks.map((l) => loadLook(manifest.explorer, l, this.library)),
+    ]);
+    if (this.disposed) return;
+    this.setStatus({ progress: 1, message: 'Building the city' });
+    await new Promise((r) => setTimeout(r, 0));
+    this.build(manifest, city);
+  }
+
+  private textureOf(frame: string, kind: 'map' | 'normalMap' = 'map'): Texture | null {
+    const entry = this.manifest?.models.get(frame);
+    const model = entry ? this.library.get(entry.file) : undefined;
+    for (const t of model?.body.textured ?? []) {
+      const tex = (t.material as MeshStandardMaterial)[kind];
+      if (tex) return tex;
+    }
+    return null;
+  }
+
+  private build(manifest: Manifest, city: City3D): void {
+    const { season, lowQuality } = this.options;
+    const q = QUALITY[this.tier]!;
+    const far = q.far;
+    this.daylight = createDaylight(
+      this.scene,
+      this.renderer,
+      {
+        size: Math.min(q.shadow, this.renderer.capabilities.maxTextureSize >= 8192 ? 4096 : 2048),
+        extent: lowQuality ? 50 : 75,
+      },
+      far,
+    );
+    if (!lowQuality) {
+      this.post = new PostPipeline(this.renderer, this.scene, this.camera);
+      const g = GRASS[this.tier];
+      this.grass = g ? GrassField.create(city, season, g) : null;
+      this.grass?.addTo(this.scene);
+    }
+
+    // Lawns and verges on the models take the season, like the ground.
+    for (const m of [this.solid, this.clear])
+      tintsOf(m).lawnSeason.value.fromArray(LAWN_SEASON[season]);
+
+    // The ground and water.
+    const grass = season === 'summer' ? 'grass' : `grass-${season}`;
+    const grassA = this.textureOf(`terrain/${grass}_l1_1x1_a`);
+    const grassB = this.textureOf(`terrain/${grass}_l1_1x1_b`);
+    const tint = {
+      spring: 0x86c062,
+      summer: 0x7fb65a,
+      autumn: 0x9ca554,
+      winter: 0xa9b59a,
+    }[season];
+    this.ground = createGroundMaterial({
+      grassA,
+      grassB,
+      grassColour: new Color(tint).convertSRGBToLinear(),
+      rock: this.textureOf(EXPLORE_FRAMES.rock),
+      waterNormal: null,
+    });
+    buildTerrain(city, this.ground, this.world);
+    this.water = buildWater(
+      city,
+      this.textureOf('terrain/water_l1_1x1_a', 'normalMap'),
+      this.world,
+    );
+    this.flooded = floodedTiles(city.tiles);
+    this.flood = buildFlood(
+      city,
+      this.flooded,
+      this.textureOf('terrain/water_l1_1x1_a', 'normalMap'),
+      this.world,
+    );
+
+    // Every placed model, instanced.
+    this.instances = new InstanceSet(
+      this.placements,
+      manifest.models,
+      this.library,
+      { solid: this.solid, clear: this.clear, zone: this.zoneClear },
+      this.world,
+      city.width,
+      city.height,
+    );
+
+    // Traffic lights' and crossings' lamps, lit for each tile's phase.
+    this.signals = new SignalLamps(
+      this.placements,
+      manifest.models,
+      (entry) => this.library.get(entry.file),
+      crossingTiles(city),
+    );
+    this.world.add(this.signals.root);
+    this.cameras = new SpeedCameraFlashes(
+      this.placements,
+      manifest.models,
+      (entry) => this.library.get(entry.file),
+      city.width,
+    );
+    this.world.add(this.cameras.root);
+
+    // What blocks movement: each solid model's own geometry, trees by their trunks.
+    const obstacles = new Obstacles(city.width, city.height, M);
+    const footprints = new Map<string, Footprint | null>();
+    for (const p of this.placements) {
+      if (!p.solid) continue;
+      if (p.kind === 'tree') {
+        obstacles.addPost({ x: p.x, z: p.z, r: 0.45 * p.scale + 0.1, ground: p.y, height: 12 });
+        continue;
+      }
+      let fp = footprints.get(p.frame);
+      if (fp === undefined) {
+        const entry = manifest.models.get(p.frame);
+        // The full model, not its distant stand-in: that leaves out fences, railings, bins and
+        // posts, which the Explorer would walk through.
+        const model = entry
+          ? (this.library.get(entry.file) ?? (entry.lod ? this.library.get(entry.lod) : undefined))
+          : undefined;
+        const size = /_(\d+)x(\d+)_/.exec(p.frame);
+        const tris = model ? collisionTriangles(model.body) : null;
+        fp = tris
+          ? rasterizeFootprint(
+              tris.positions,
+              null,
+              Number(size?.[1] ?? 1) * M,
+              Number(size?.[2] ?? 1) * M,
+              tris.soft,
+            )
+          : null;
+        footprints.set(p.frame, fp);
+      }
+      if (fp)
+        obstacles.addFootprint({
+          footprint: fp,
+          x: p.x,
+          z: p.z,
+          ground: p.y,
+          yaw: Math.round(p.yaw / (Math.PI / 2)),
+          mask: p.walkerOnly ? BLOCK_WALKER : BLOCK_WALKER | BLOCK_VEHICLE,
+          floors: p.kind !== 'network',
+        });
+    }
+    const monster = this.monsterModels(manifest, city);
+    if (monster)
+      obstacles.addPost({ x: monster.x, z: monster.z, r: 3.2, ground: monster.y, height: 16 });
+    this.obstacles = obstacles;
+    this.move = moveWorldOf(city, obstacles, M, (x, z, y, r, who) =>
+      this.hitsVehicle(x, z, y, r, who),
+    );
+
+    // The Explorer.
+    const { start } = this.options;
+    this.walker = createWalker((start.x + 0.5) * M, (start.y + 0.5) * M, this.move);
+    // Start facing into the map's middle.
+    const toMiddle = Math.atan2(
+      (city.width * M) / 2 - this.walker.x,
+      (city.height * M) / 2 - this.walker.z,
+    );
+    this.yaw = toMiddle;
+    this.walker.facing = toMiddle;
+    this.nudgeFree(this.walker);
+    this.figure = new ExplorerFigure();
+    this.figure.dress(manifest.explorer, resolveLook(this.look, manifest.explorer), this.library);
+    this.world.add(this.figure.root);
+
+    // The rides: observation wheels, carousels, drop towers, coasters and helter-skelters.
+    this.rides = new RideRigs(
+      placedRides(this.placements, manifest.models, this.options.seed),
+      (frame) => {
+        const entry = manifest.models.get(frame);
+        return entry ? this.library.get(entry.file) : undefined;
+      },
+      this.solid,
+      this.clear,
+    );
+    this.world.add(this.rides.root);
+
+    // Parked vehicles, traffic and trains.
+    const seed = this.options.seed;
+    this.parking = new Parking(
+      city,
+      seed,
+      undefined,
+      buildingVehicles(this.placements, manifest.models),
+    );
+    this.parked = new ParkedVehicles(this.world, this.solid, this.clear);
+    this.crowd = new Crowd(
+      this.world,
+      this.movers,
+      this.library,
+      manifest.models,
+      manifest.explorer,
+      this.crowdLooks,
+      { solid: this.solid, clear: this.clear },
+    );
+    this.traffic = new Traffic(city, seed);
+    // Level crossing barriers, lowered for trains; traffic stops for them.
+    this.crossings = new Crossings(city);
+    this.barriers = new CrossingBarriers(this.crossings, city);
+    this.world.add(this.barriers.root);
+    // Each barrier's post stands on the kerb in everyone's way (its arm only stops traffic).
+    for (const c of this.crossings.list)
+      for (const b of barriersOf(c))
+        obstacles.addPost({
+          x: b.x,
+          z: b.z,
+          r: 0.3,
+          ground: city.groundHeight(b.x, b.z),
+          height: CROSSING.pivot + 0.8,
+        });
+    const crossings = this.crossings;
+    this.traffic.barriers = (tile) => crossings.state(tile);
+    // Passers-by, dressed from the Explorer's art (none when the art has no Figures).
+    if (manifest.explorer.figures.length > 0) {
+      this.pedestrians = new Pedestrians(city, seed);
+      this.pedestrians.budget = PEDESTRIANS.budgets[this.tier]!;
+      this.pedMaterials = createPedestrianMaterials();
+    }
+    this.trains = trainsAtStations(city, seed, TRAIN_MODELS, (model) => {
+      const entry = manifest.models.get(vehicleFrame(model));
+      return (
+        entry?.cars ??
+        (entry
+          ? [
+              {
+                node: 'body',
+                length: Math.max(8, entry.bounds[1][0] - entry.bounds[0][0]),
+                bogies: [3, -3],
+              },
+            ]
+          : [])
+      );
+    });
+    for (const t of this.trains) {
+      const entry = manifest.models.get(vehicleFrame(t.model));
+      const model = entry ? this.library.get(entry.file) : undefined;
+      if (!model) continue;
+      const rig = new TrainRig(
+        model,
+        t.cars.map((c) => c.node),
+        this.solid,
+        this.clear,
+        entry?.lod ? this.library.get(entry.lod) : undefined,
+      );
+      rig.pose(t.carPoses());
+      this.world.add(rig.root);
+      this.trainRigs.set(t.id, rig);
+    }
+    this.refreshCars();
+    this.refreshParking(true);
+
+    // Smoke, fire, sparks and the chaos monster.
+    const sources = effectSources(city, (lot) => this.buildingShape(manifest, lot));
+    this.fires = sources.filter((s) => s.kind === 'fire');
+    this.effects = new EffectsRig(this.world, sources, seed, monster, {
+      solid: this.solid,
+      clear: this.clear,
+    });
+    this.updateCamera(0);
+    this.instances.update(
+      this.camera,
+      this.camera.position,
+      this.yaw,
+      this.pitch,
+      { near: q.near, far },
+      true,
+    );
+  }
+
+  /** A Building's chimney tops and height in the world, from its model (null when not loaded). */
+  private buildingShape(
+    manifest: Manifest,
+    lot: number,
+  ): { chimneys: { x: number; y: number; z: number }[]; height: number } | null {
+    const p = this.buildingAt.get(lot);
+    if (!p) return null;
+    const entry = manifest.models.get(p.frame);
+    const model = entry ? this.library.get(entry.file) : undefined;
+    if (!entry || !model) return null;
+    const matrix = placementMatrix(p, entry);
+    const v = new Vector3();
+    const chimneys = chimneyTops(partPositions(model.body)).map((c) => {
+      v.set(c.x, c.y, c.z).applyMatrix4(matrix);
+      return { x: v.x, y: v.y, z: v.z };
+    });
+    return {
+      chimneys,
+      height: (entry.bounds[1][1] - Math.min(0, entry.bounds[0][1])) * p.scale * p.sy,
+    };
+  }
+
+  /** The chaos monster's two frames and where it stands, when it is out. */
+  private monsterModels(manifest: Manifest, city: City3D): MonsterModels | null {
+    const tile = monsterTile(this.options.disasters ?? []);
+    if (!tile) return null;
+    const frames = MONSTER_FRAMES.map((f) => {
+      const entry = manifest.models.get(f);
+      const model = entry ? this.library.get(entry.file) : undefined;
+      return model ? { model, entry } : null;
+    }).filter((f): f is NonNullable<typeof f> => f !== null);
+    if (frames.length === 0) return null;
+    const x = (tile.x + 0.5) * M;
+    const z = (tile.y + 0.5) * M;
+    // Facing where the Explorer starts, so it is seen face on.
+    const { start } = this.options;
+    const yaw = Math.atan2((start.x + 0.5) * M - x, (start.y + 0.5) * M - z);
+    return { frames, x, y: city.groundHeight(x, z), z, yaw };
+  }
+
+  /** If the start spot is inside something, steps out to the nearest free spot. */
+  private nudgeFree(w: WalkerState): void {
+    if (!this.move || standAt(this.move, w.x, w.z, w.y + 0.5)) return;
+    for (let r = 0.5; r < M * 1.5; r += 0.5)
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+        const x = w.x + Math.cos(a) * r;
+        const z = w.z + Math.sin(a) * r;
+        const s = standAt(this.move, x, z, w.y + 0.6);
+        if (s) {
+          w.x = x;
+          w.z = z;
+          w.y = s.y;
+          return;
+        }
+      }
+  }
+
+  /**
+   * Whether a point is inside a vehicle (parked, in traffic, left loose, a train car) or, for a
+   * vehicle and unless `people` is false, a pedestrian who is shown. Pedestrians never block the
+   * Explorer on foot: they make way instead, so the two can never stand each other off.
+   */
+  private hitsVehicle(
+    x: number,
+    z: number,
+    y: number,
+    r: number,
+    who: 'walker' | 'vehicle',
+    people = true,
+  ): boolean {
+    const inBox = (
+      vx: number,
+      vz: number,
+      vy: number,
+      yaw: number,
+      len: number,
+      wid: number,
+    ): boolean => {
+      if (Math.abs(vy - y) > 2.5) return false;
+      const dx = x - vx;
+      const dz = z - vz;
+      const fx = Math.sin(yaw);
+      const fz = Math.cos(yaw);
+      const along = dx * fx + dz * fz;
+      const across = -dx * fz + dz * fx;
+      return Math.abs(along) <= len / 2 + r && Math.abs(across) <= wid / 2 + r;
+    };
+    const city = this.city;
+    for (const v of this.parkedList) {
+      const spec = this.specOf(v.model);
+      const vy = v.y ?? (city ? city.groundHeight(v.x, v.z) : 0);
+      if (inBox(v.x, v.z, vy, v.yaw, spec.length, spec.width)) return true;
+    }
+    for (const v of this.traffic?.vehicles ?? [])
+      if (inBox(v.x, v.z, v.y, v.yaw, v.length, v.width)) return true;
+    for (const l of this.loose) {
+      if (this.driving?.state === l.state) continue;
+      if (inBox(l.state.x, l.state.z, l.state.y, l.state.yaw, l.spec.length, l.spec.width))
+        return true;
+    }
+    // Towed carts (the player's vehicle never runs into its own).
+    for (const [state, towed] of this.towed) {
+      if (who === 'vehicle' && this.driving?.state === state) continue;
+      for (const c of towed.carts) {
+        const s = c.state;
+        const spec = this.specOf(c.spec.model);
+        if (inBox(s.x, s.z, s.y, s.yaw, spec.length, spec.width)) return true;
+      }
+    }
+    if (who === 'walker' || this.mode !== 'train')
+      for (const c of this.carBoxes) if (inBox(c.x, c.z, c.y, c.yaw, c.length, 3)) return true;
+    // A lowered level crossing barrier stops a vehicle (people on foot can still step round it).
+    if (who === 'vehicle' && this.crossings)
+      for (const c of this.crossings.list) {
+        if (c.down < 0.6 || Math.hypot(c.x - x, c.z - z) > CROSSING.barrier + CROSSING.kerb + r)
+          continue;
+        for (const b of barriersOf(c)) {
+          const mid = CROSSING.arm / 2;
+          if (
+            inBox(b.x + b.ax * mid, b.z + b.az * mid, y, Math.atan2(b.ax, b.az), CROSSING.arm, 0.2)
+          )
+            return true;
+        }
+      }
+    if (people && who === 'vehicle')
+      for (const p of this.pedestrians?.people ?? [])
+        if (
+          this.pedBodies.has(p.id) &&
+          Math.abs(p.y - y) < 2 &&
+          Math.hypot(p.x - x, p.z - z) < r + PEDESTRIANS.radius
+        )
+          return true;
+    return false;
+  }
+
+  /** What pedestrians walk in: the movement world, and everything but each other in their way. */
+  private pedestrianWorld(): PedestrianWorld | null {
+    const move = this.move;
+    const obstacles = this.obstacles;
+    if (!move || !obstacles) return null;
+    return {
+      surfaceAt: (x, z, y, climb) => move.surfaceAt(x, z, y, climb),
+      blocked: (x, z, y, r) => {
+        if (obstacles.hits(x, z, y, r, 'walker') || this.hitsVehicle(x, z, y, r, 'walker', false))
+          return true;
+        const w = this.walker;
+        if (this.mode === 'walking' && w && Math.hypot(w.x - x, w.z - z) < r + 0.8) return true;
+        const d = this.driving;
+        if (d && !d.flight?.airborne) {
+          const s = d.state;
+          const fx = Math.sin(s.yaw);
+          const fz = Math.cos(s.yaw);
+          const along = (x - s.x) * fx + (z - s.z) * fz;
+          const side = -(x - s.x) * fz + (z - s.z) * fx;
+          if (Math.abs(along) <= d.spec.length / 2 + r && Math.abs(side) <= d.spec.width / 2 + r)
+            return true;
+        }
+        return false;
+      },
+    };
+  }
+
+  /**
+   * Walks the pedestrians, loads the art of new ones in the background (they appear once it is
+   * there; one body is built a frame, so arrivals never stall a frame), poses the bodies and lets
+   * those far away go.
+   */
+  private updatePedestrians(dt: number): void {
+    const peds = this.pedestrians;
+    const world = this.pedestrianWorld();
+    const manifest = this.manifest;
+    const materials = this.pedMaterials;
+    if (!peds || !world || !manifest || !materials) return;
+    const eye = this.camera.position;
+    const forward = this.camera.getWorldDirection(new Vector3());
+    const flat = Math.hypot(forward.x, forward.z) || 1;
+    peds.update(
+      dt,
+      { x: eye.x, z: eye.z, fx: forward.x / flat, fz: forward.z / flat },
+      world,
+      this.traffic?.vehicles ?? [],
+    );
+    const art = manifest.explorer;
+    const alive = new Map(peds.people.map((p) => [p.id, p]));
+    // Build at most one waiting body.
+    while (this.pedReady.length > 0) {
+      const id = this.pedReady.shift()!;
+      const p = alive.get(id);
+      if (!p || this.pedBodies.has(id)) continue;
+      const look = resolveLook(pedestrianLook(art, seeded(p.seed)), art);
+      const body = PedestrianBody.create(
+        art,
+        look,
+        this.library,
+        materials,
+        (p.seed % 1000) / 1000,
+      );
+      if (!body) peds.remove(id);
+      else {
+        this.world.add(body.root);
+        this.pedBodies.set(id, body);
+      }
+      break;
+    }
+    for (const p of peds.people) {
+      const body = this.pedBodies.get(p.id);
+      if (!body) {
+        if (!this.pedLoading.has(p.id)) {
+          this.pedLoading.add(p.id);
+          const look = resolveLook(pedestrianLook(art, seeded(p.seed)), art);
+          void loadLook(art, look, this.library).then(() => {
+            this.pedLoading.delete(p.id);
+            if (!this.disposed) this.pedReady.push(p.id);
+          });
+        }
+        continue;
+      }
+      body.root.position.set(p.x, p.y, p.z);
+      body.root.rotation.y = p.yaw;
+      body.animate(p.moved, p.speed);
+      body.shadows = Math.hypot(p.x - eye.x, p.z - eye.z) < 40;
+    }
+    for (const [id, body] of this.pedBodies)
+      if (!alive.has(id)) {
+        body.dispose();
+        this.pedBodies.delete(id);
+      }
+  }
+
+  /** Poses every train's cars, and keeps their boxes for collisions. */
+  private refreshCars(): void {
+    const boxes: typeof this.carBoxes = [];
+    for (const t of this.trains) {
+      const poses = t.carPoses();
+      this.trainRigs.get(t.id)?.pose(poses);
+      poses.forEach((p, k) => boxes.push({ ...p, length: t.cars[k]!.length }));
+    }
+    this.carBoxes = boxes;
+  }
+
+  /** Whether a vehicle model has blue lights (a police car, ambulance or fire engine). */
+  private hasBeacons(model: string): boolean {
+    const entry = this.manifest?.models.get(vehicleFrame(model));
+    const prepared = entry ? this.library.get(entry.file) : undefined;
+    return (prepared?.beacons?.length ?? 0) > 0;
+  }
+
+  private specOf(model: string): VehicleSpec {
+    return specFor(model, this.manifest?.models.get(vehicleFrame(model)));
+  }
+
+  private refreshParking(force = false): void {
+    if (!this.parking || !this.parked || !this.walker || !this.city) return;
+    const at = this.focus();
+    const { added, removed } = this.parking.update(at.x, at.z);
+    if (!force && added.length === 0 && removed.length === 0) return;
+    this.parkedList = [...this.parking.vehicles];
+    const city = this.city;
+    this.parked.set(
+      this.parkedList.map((v) => {
+        // At a Building it stands on the slab; at the kerb, half up on the pavement.
+        if (v.y !== undefined) return { ...v, y: v.y + 0.02, roll: 0 };
+        const tilt = kerbsideTilt(this.specOf(v.model).width);
+        return { ...v, y: city.groundHeight(v.x, v.z) + 0.02 + tilt.lift, roll: tilt.roll };
+      }),
+      this.library,
+      this.manifest!.models,
+      this.camera.position,
+    );
+  }
+
+  /** The point the world is centred on: the Explorer, or what they are driving. */
+  private focus(): { x: number; y: number; z: number } {
+    if (this.driving) return this.driving.state;
+    if (this.riding) {
+      const p = this.riding.carPoses()[0]!;
+      return { x: p.x, y: p.y, z: p.z };
+    }
+    const r = this.riderWorld();
+    if (r) return r.at;
+    return this.walker!;
+  }
+
+  /** Where the Explorer is on their ride, in the world: seat, turn, and eyes along `up`. */
+  private riderWorld(): {
+    at: Vector3;
+    turn: Quaternion;
+    up: Vector3;
+    eye: Vector3;
+    pose: RiderPose;
+  } | null {
+    const r = this.onRide;
+    const pose = r?.state.rider();
+    if (!r || !pose) return null;
+    const at = rideToWorld(r, pose.at);
+    const turn = r.turn.clone().multiply(pose.turn);
+    const up = new Vector3(0, 1, 0).applyQuaternion(turn);
+    return { at, turn, up, eye: at.clone().addScaledVector(up, pose.eye), pose };
+  }
+
+  private readonly loop = (now: number): void => {
+    if (!this.running || this.disposed) return;
+    requestAnimationFrame(this.loop);
+    const dt = Math.min((now - this.lastTime) / 1000, 0.1);
+    this.lastTime = now;
+    this.frameTimes.push(dt);
+    if (this.frameTimes.length > 120) this.frameTimes.shift();
+    if (this.frozen) return;
+    this.update(dt);
+    if (this.grass) {
+      const g = GRASS[this.tier];
+      this.grass.mesh.visible = !!g;
+      if (g) {
+        this.grass.configure(g);
+        this.grass.update(this.camera.position, this.elapsed);
+      }
+    }
+    if (this.post && this.tier <= 1) this.post.render();
+    else this.renderer.render(this.scene, this.camera);
+  };
+
+  private update(dt: number): void {
+    const intents = this.input.read(dt);
+    this.elapsed += dt;
+    if (intents.exit) {
+      this.options.host.exit(this.endTile());
+      return;
+    }
+    if (intents.panel) {
+      this.options.host.openPanel();
+      return;
+    }
+    if (intents.camera) this.cameraMode = this.cameraMode === 'third' ? 'first' : 'third';
+    if (intents.zoom !== 0) {
+      const [lo, hi] =
+        CAMERA.distance[
+          this.mode === 'walking'
+            ? 'walk'
+            : this.mode === 'driving'
+              ? 'drive'
+              : this.mode === 'flying'
+                ? 'fly'
+                : this.mode === 'ride'
+                  ? 'ride'
+                  : 'train'
+        ];
+      this.distance = Math.min(hi, Math.max(lo, this.distance * (1 + intents.zoom * 0.12)));
+    }
+    // When driving, the left and right arrows steer the vehicle; the camera follows it round.
+    this.yaw -=
+      intents.lookYaw + (this.mode === 'driving' || this.mode === 'flying' ? 0 : intents.keyYaw);
+    this.pitch = Math.min(
+      CAMERA.maxPitch,
+      Math.max(CAMERA.minPitch, this.pitch + intents.lookPitch),
+    );
+    if (intents.use) this.use();
+    if (this.driving && this.driving.rig.hasLights) {
+      if (intents.lights) this.beacons = toggleBeacons(this.beacons, 'lights');
+      if (intents.siren) this.beacons = toggleBeacons(this.beacons, 'siren');
+    }
+
+    const before = { ...this.focus() };
+    this.step.advance(dt, (h) => this.simulate(intents, h));
+    const after = this.focus();
+    const moved = Math.hypot(after.x - before.x, after.z - before.z);
+
+    this.pullCarts();
+
+    // Traffic and trains not being driven.
+    const hazards: Hazard[] = [];
+    if (this.mode === 'walking' && this.walker)
+      hazards.push({ x: this.walker.x, z: this.walker.z, r: 0.5 });
+    // An aircraft in the air is no hazard to the traffic under it.
+    if (this.driving && !this.driving.flight?.airborne)
+      hazards.push({
+        x: this.driving.state.x,
+        z: this.driving.state.z,
+        r: this.driving.spec.length / 2,
+      });
+    for (const l of this.loose) hazards.push({ x: l.state.x, z: l.state.z, r: l.spec.length / 2 });
+    for (const towed of this.towed.values())
+      for (const c of towed.carts) hazards.push({ x: c.state.x, z: c.state.z, r: c.spec.tow / 2 });
+    // People crossing the road are hazards too; those on the pavement are not.
+    for (const h of this.pedestrians?.crossingHazards() ?? []) hazards.push(h);
+    // Barriers lower for the trains near a level crossing before the traffic moves.
+    this.crossings?.update(dt, this.trains);
+    this.traffic?.update(dt, after.x, after.z, hazards);
+    this.syncTraffic();
+    // The lamps follow the clock the traffic stops by, so cars stop at red.
+    this.signals?.update(this.traffic?.clock ?? this.elapsed);
+    this.speedCameras();
+    this.updatePedestrians(dt);
+
+    // The rides run on; at the end of one the Explorer gets off.
+    this.rides?.update(dt);
+    if (this.onRide?.state.done) this.leaveRide(true);
+
+    // The Explorer's body: walking, on a ride, or riding an open vehicle (a bicycle, a kart...).
+    const ride = this.driving ? rideFor(this.driving.model) : null;
+    const onRide = this.mode === 'ride' ? this.riderWorld() : null;
+    if (this.figure && onRide) {
+      this.figure.root.visible = this.cameraMode === 'third' && !onRide.pose.hidden;
+      this.figure.root.quaternion.copy(onRide.turn);
+      if (onRide.pose.seat) {
+        // Seated: the Figure's root goes where its seat shape puts the hips on the seat.
+        const r = ridePose(onRide.pose.seat, this.figure.buildEntry, 0);
+        const off = new Vector3(-r.side, r.z, r.f).applyQuaternion(onRide.turn);
+        this.figure.root.position.copy(onRide.at).add(off);
+        this.figure.ride(r.pose);
+      } else {
+        this.figure.root.position.copy(onRide.at);
+        this.figure.animate(0, 0);
+      }
+    } else if (this.figure && this.driving && ride) {
+      const s = this.driving.state;
+      const r = ridePose(ride, this.figure.buildEntry, s.wheelTurn / GEAR);
+      // On the seat, pitched and rolled with the vehicle as its rig is.
+      const at = riderPlacement(r, s);
+      this.figure.root.visible = this.cameraMode === 'third';
+      this.figure.root.position.set(at.x, at.y, at.z);
+      this.figure.root.rotation.set(at.rx, at.ry, at.rz, 'YXZ');
+      this.figure.ride(r.pose);
+    } else if (this.figure && this.walker) {
+      const w = this.walker;
+      const speed = Math.hypot(w.vx, w.vz);
+      this.figure.root.visible = this.mode === 'walking' && this.cameraMode === 'third';
+      this.figure.root.position.set(w.x, w.y, w.z);
+      this.figure.root.rotation.set(0, w.facing, 0);
+      const before = this.figure.cycle;
+      this.figure.animate(this.mode === 'walking' ? moved : 0, this.mode === 'walking' ? speed : 0);
+      if (this.mode === 'walking' && speed > 0.3 && this.city) {
+        const strikes = heelStrikes(before, this.figure.cycle);
+        if (strikes > 0) {
+          const surface = footSurface(this.city, w.surface, w.x, w.z);
+          this.lastStep = surface;
+          this.steps += strikes;
+          this.options.audio?.footstep(surface, stepLoudness(speed));
+        }
+      }
+    }
+    this.sound(dt, intents);
+    const reduced = this.options.reducedMotion?.() ?? false;
+    if (this.crossings) this.barriers?.update(this.crossings, this.elapsed, reduced);
+    if (this.driving) {
+      const s = this.driving.state;
+      this.driving.rig.pose(s.x, s.y, s.z, s.yaw, s.pitch, s.roll, s.wheelTurn, s.steer);
+      this.driving.rig.lights(this.beacons.lights, this.elapsed, reduced);
+      const f = this.driving.flight;
+      if (f) this.driving.rig.spin(f.rotorTurn, f.rotor);
+    }
+    // An emergency vehicle left with its lights on keeps them flashing.
+    for (const l of this.loose) {
+      if (l.rig.lightsOn) l.rig.lights(true, this.elapsed + l.id * 0.37, reduced);
+      if (l.flight) {
+        idleFlight(l.flight, dt);
+        l.rig.spin(l.flight.rotorTurn, l.flight.rotor);
+      }
+    }
+    this.refreshCars();
+    this.crowd?.update(
+      this.elapsed,
+      dt,
+      this.focus(),
+      QUALITY[this.tier]!.crowd,
+      this.camera.position,
+      this.mode === 'walking' && this.walker ? this.walker : null,
+    );
+    if (!reduced) {
+      this.waterTime += dt;
+      this.water?.tick(this.waterTime);
+      this.flood?.tick(this.waterTime);
+    }
+
+    this.frame += 1;
+    if (this.frame % 20 === 0) this.refreshParking();
+    this.updateCamera(dt);
+    this.vehicleDetail();
+    this.adapt(dt);
+    const q = QUALITY[this.tier]!;
+    this.instances?.update(
+      this.camera,
+      this.camera.position,
+      this.yaw,
+      this.pitch,
+      { near: q.near, far: q.far },
+      this.tierChanged,
+    );
+    this.tierChanged = false;
+    // High up, the shadows are wanted on the ground below rather than round the aircraft.
+    const shadowY =
+      this.driving?.flight?.airborne && this.city
+        ? this.city.groundHeight(after.x, after.z)
+        : after.y;
+    this.daylight?.follow(new Vector3(after.x, shadowY, after.z));
+    const fog = this.scene.fog as { color: Color; density: number } | null;
+    this.effects?.update(dt, this.camera, Math.min(q.far * 0.75, 420), reduced, {
+      colour: fog?.color ?? new Color(0xc4d8ea),
+      density: fog?.density ?? 0,
+    });
+
+    this.statusTimer -= dt;
+    if (this.statusTimer <= 0) {
+      this.statusTimer = 0.15;
+      this.prompt = this.promptNow();
+      const flight = this.driving?.flight ?? null;
+      const speed = flight
+        ? groundSpeed(flight)
+        : this.driving
+          ? Math.abs(this.driving.state.speed)
+          : this.riding
+            ? Math.abs(this.riding.speed)
+            : 0;
+      this.setStatus({
+        mode: this.mode,
+        camera: this.cameraMode,
+        prompt: this.prompt,
+        speedKmh: Math.round(speed * 3.6),
+        branch: this.lastBranch,
+        pointerLocked: this.input.locked,
+        running: this.input.runLock,
+        lightBar: !!this.driving?.rig.hasLights,
+        lights: this.beacons.lights,
+        siren: this.beacons.siren !== null,
+        sirenTone: this.beacons.siren,
+        aircraft: this.driving?.aircraft?.kind ?? null,
+        altitude: flight && this.flyWorld ? Math.round(altitude(flight, this.flyWorld)) : 0,
+        throttle: flight?.throttle ?? 0,
+        airborne: flight?.airborne ?? false,
+      });
+    }
+  }
+
+  /** The world aircraft fly in: the movement world and the height of everything standing. */
+  private get flyWorld(): FlyWorld | null {
+    const move = this.move;
+    const obstacles = this.obstacles;
+    if (!move || !obstacles) return null;
+    return { ...move, heightAt: (x, z) => obstacles.heightAt(x, z) };
+  }
+
+  private simulate(intents: Intents, h: number): void {
+    if (!this.move || !this.walker) return;
+    if (this.mode === 'walking') {
+      stepWalker(
+        this.walker,
+        { forward: intents.forward, right: intents.right, run: intents.run, yaw: this.yaw },
+        this.move,
+        h,
+      );
+    } else if (this.mode === 'driving' && this.driving) {
+      const d = this.driving;
+      stepVehicle(
+        d.state,
+        {
+          throttle: intents.throttle,
+          brake: intents.brake,
+          steer: intents.steer,
+          handbrake: intents.handbrake,
+        },
+        this.move,
+        d.spec,
+        h,
+      );
+      // The camera swings round behind the vehicle unless the player is looking round.
+      if (intents.lookYaw === 0 && Math.abs(d.state.speed) > 1) {
+        let diff = d.state.yaw - this.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.yaw += diff * Math.min(1, h * 2.5);
+      }
+    } else if (this.mode === 'flying' && this.driving?.flight && this.driving.aircraft) {
+      const d = this.driving;
+      const f = d.flight!;
+      const world = this.flyWorld;
+      if (!world) return;
+      const input: FlyInput = {
+        lever: intents.lever,
+        pitch: intents.pitch,
+        roll: intents.steer,
+        brake: intents.handbrake,
+        forward: intents.heliForward,
+        turn: intents.steer,
+        lift: intents.heliLift,
+      };
+      stepFlight(f, input, world, d.aircraft!, h);
+      if (f.crashed) {
+        this.flashedUntil = this.elapsed + 3;
+        this.flashedText = 'Crashed! Back where you last stood';
+        this.prompt = this.promptNow();
+      }
+      // The camera stays behind the aircraft unless the player is looking round.
+      if (intents.lookYaw === 0 && (f.airborne || Math.abs(f.speed) > 1)) {
+        let diff = f.yaw - this.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.yaw += diff * Math.min(1, h * 2.5);
+      }
+    } else if (this.mode === 'train' && this.riding) {
+      const drive = intents.throttle > 0 ? 1 : intents.brake > 0 ? -1 : 0;
+      this.lastBranch = intents.branch !== 0 ? intents.branch : this.lastBranch;
+      this.riding.step({ drive, branch: this.lastBranch }, h, this.trains);
+      if (this.riding.atEnd) this.lastBranch = 0;
+    }
+  }
+
+  /** Everything the Explorer could get into near them, nearest first. */
+  private enterables(): Enterable[] {
+    const out: Enterable[] = [];
+    for (const v of this.parkedList) {
+      // A cart is towed, never driven.
+      if (isTowedCart(v.model)) continue;
+      const s = this.specOf(v.model);
+      out.push({
+        kind: 'parked',
+        id: v.id,
+        x: v.x,
+        z: v.z,
+        yaw: v.yaw,
+        length: s.length,
+        width: s.width,
+        ...this.roofOf(v.model, v.x, v.y, v.z),
+      });
+    }
+    for (const v of this.traffic?.vehicles ?? [])
+      out.push({
+        kind: 'traffic',
+        id: v.id,
+        x: v.x,
+        z: v.z,
+        yaw: v.yaw,
+        length: v.length,
+        width: v.width,
+      });
+    for (const l of this.loose)
+      out.push({
+        kind: 'loose',
+        id: l.id,
+        x: l.state.x,
+        z: l.state.z,
+        yaw: l.state.yaw,
+        length: l.spec.length,
+        width: l.spec.width,
+        ...this.roofOf(l.model, l.state.x, l.state.y, l.state.z),
+      });
+    for (const t of this.trains)
+      for (const [k, p] of t.carPoses().entries())
+        out.push({
+          kind: 'train',
+          id: t.id,
+          x: p.x,
+          z: p.z,
+          yaw: p.yaw,
+          length: t.cars[k]!.length,
+          width: 3,
+        });
+    const w = this.walker!;
+    const gap = (e: Enterable): number => {
+      // An aircraft on a roof: anywhere in its Building's grounds, behind anything closer to hand.
+      if (e.roof) {
+        const site = siteAt(this.sites, e.x, e.z);
+        const d = site ? siteGap(site, w.x, w.z) : Math.hypot(w.x - e.x, w.z - e.z);
+        return d <= ROOF_REACH ? 1.8 + d / ROOF_REACH : Infinity;
+      }
+      const dx = w.x - e.x;
+      const dz = w.z - e.z;
+      const fx = Math.sin(e.yaw);
+      const fz = Math.cos(e.yaw);
+      const along = Math.max(0, Math.abs(dx * fx + dz * fz) - e.length / 2);
+      const across = Math.max(0, Math.abs(-dx * fz + dz * fx) - e.width / 2);
+      return Math.hypot(along, across);
+    };
+    return out
+      .filter((e) => gap(e) < (e.kind === 'train' ? 2.5 : e.roof ? 3 : 1.8))
+      .sort((a, b) => gap(a) - gap(b));
+  }
+
+  /** `{ roof }` for an aircraft standing on a roof (out of the Explorer's reach), else nothing. */
+  private roofOf(
+    model: string,
+    x: number,
+    y: number | undefined,
+    z: number,
+  ): { roof?: 'helicopter' | 'plane' } {
+    const type = aircraftType(model);
+    if (!type || y === undefined || !this.move || !onRoof(this.move, x, y, z)) return {};
+    return { roof: AIRCRAFT_SPECS[type].kind };
+  }
+
+  /**
+   * Checks every moving vehicle against the speed cameras: one passing above 30 mph sets off the
+   * camera facing it, and the player is told when it was them.
+   */
+  private speedCameras(): void {
+    const cameras = this.cameras;
+    if (!cameras || cameras.count === 0) return;
+    // Heading of travel: a reversing vehicle passes the other way.
+    const mover = (id: number, x: number, z: number, yaw: number, speed: number): CameraMover => ({
+      id,
+      x,
+      z,
+      yaw: speed < 0 ? yaw + Math.PI : yaw,
+      speed,
+    });
+    const movers: CameraMover[] = [];
+    const PLAYER = -1;
+    if (this.driving && !this.driving.flight?.airborne) {
+      const s = this.driving.state;
+      movers.push(mover(PLAYER, s.x, s.z, s.yaw, s.speed));
+    }
+    for (const l of this.loose)
+      movers.push(mover(-1000 - l.id, l.state.x, l.state.z, l.state.yaw, l.state.speed));
+    for (const v of this.traffic?.vehicles ?? [])
+      movers.push(mover(v.id, v.x, v.z, v.yaw, v.speed));
+    const reduced = this.options.reducedMotion?.() ?? false;
+    for (const caught of cameras.update(this.elapsed, movers, reduced)) {
+      if (caught.id !== PLAYER) continue;
+      const mph = Math.round(Math.abs(caught.speed) / MPH);
+      this.flashedUntil = this.elapsed + 3;
+      this.flashedText = `Flash! Speed camera: ${mph} mph in a ${SPEED_LIMIT_MPH}`;
+      this.prompt = this.promptNow();
+    }
+  }
+
+  private promptNow(): string | null {
+    if (this.mode === 'driving')
+      return this.elapsed < this.flashedUntil ? `${this.flashedText} · E: get out` : 'E: get out';
+    if (this.mode === 'train') return 'E: get off';
+    if (this.mode === 'ride') {
+      const label = this.onRide?.state.label ?? '';
+      return label.startsWith('E:') ? label : null;
+    }
+    if (this.mode === 'flying') {
+      const f = this.driving?.flight;
+      if (this.elapsed < this.flashedUntil) return `${this.flashedText} · E: get out`;
+      return f && canLeave(f) ? 'E: get out' : null;
+    }
+    const near = this.walker ? this.enterables()[0] : undefined;
+    if (!near) {
+      const r = this.rideNear();
+      return r ? boardText(r.state.spec) : null;
+    }
+    if (near.roof) return `E: up to the ${near.roof} on the roof`;
+    return near.kind === 'train' ? 'E: drive the train' : 'E: get in';
+  }
+
+  /** E: get in, get out, board or leave a train. */
+  private use(): void {
+    if (!this.move || !this.walker || !this.manifest) return;
+    if ((this.mode === 'driving' || this.mode === 'flying') && this.driving) return this.getOut();
+    if (this.mode === 'train' && this.riding) return this.leaveTrain();
+    if (this.mode === 'ride') return this.leaveRide(false);
+    const target = this.enterables()[0];
+    if (!target) {
+      const r = this.rideNear();
+      if (r && r.state.board(this.rideLocal(r, this.walker))) {
+        this.onRide = r;
+        this.mode = 'ride';
+        // The view starts looking where the rider faces, a little down.
+        this.yaw = 0;
+        this.pitch = -0.1;
+        this.distance = 5;
+      }
+      return;
+    }
+    if (target.kind === 'train') {
+      const train = this.trains.find((t) => t.id === target.id);
+      if (!train) return;
+      this.riding = train;
+      this.mode = 'train';
+      this.distance = 22;
+      this.lastBranch = 0;
+      return;
+    }
+    let model: string;
+    let state: VehicleState;
+    let lights = false;
+    if (target.kind === 'parked') {
+      const v = this.parking?.take(target.id);
+      if (!v) return;
+      this.parkedList = this.parkedList.filter((p) => p.id !== v.id);
+      model = v.model;
+      state = createVehicle(v.x, v.z, v.yaw, this.move, this.walker.y + 1);
+      // Up on a roof (a rooftop helipad): it stands where it was parked, not on the ground below.
+      if (target.roof && v.y !== undefined) state.y = v.y;
+      // Its carts (the baggage tug's) come with it, from where they were parked behind it.
+      this.hitchCarts(model, v.tile, state);
+      this.refreshParking(true);
+    } else if (target.kind === 'traffic') {
+      const v = this.traffic?.take(target.id);
+      if (!v) return;
+      this.dropTrafficRig(v.id);
+      model = v.model;
+      state = createVehicle(v.x, v.z, v.yaw, this.move, v.y + 0.5);
+    } else {
+      const k = this.loose.findIndex((l) => l.id === target.id);
+      if (k < 0) return;
+      const l = this.loose.splice(k, 1)[0]!;
+      lights = l.rig.lightsOn;
+      l.rig.dispose();
+      model = l.model;
+      state = l.state;
+    }
+    const type = aircraftType(model);
+    if (type) {
+      const rig = this.makeRig(model);
+      if (!rig) return;
+      const aircraft = AIRCRAFT_SPECS[type];
+      // Boarding again keeps the aircraft's state (its rotor may still be turning).
+      const loose = target.kind === 'loose' ? (state as FlightState) : null;
+      const flight = loose && 'rotor' in loose ? loose : createFlight(state);
+      this.driving = { model, spec: this.specOf(model), state: flight, rig, flight, aircraft };
+      this.beacons = { lights: false, siren: null };
+      this.mode = 'flying';
+      // The camera starts behind the aircraft, looking a little down along it.
+      this.yaw = flight.yaw;
+      this.pitch = -0.18;
+      this.distance = Math.min(CAMERA.distance.fly[1], Math.max(12, aircraft.length * 1.8));
+      return;
+    }
+    const spec = this.specOf(model);
+    const rig = this.makeRig(model);
+    if (!rig) return;
+    this.driving = { model, spec, state, rig, flight: null, aircraft: null };
+    this.beacons = { lights, siren: null };
+    this.mode = 'driving';
+    this.distance = Math.max(6, spec.length * 1.4);
+  }
+
+  /**
+   * Takes the carts a vehicle tows (parked at the same Building, on tile `tile`) out of the parked
+   * vehicles, and hitches them to `state`. Nothing for a vehicle that tows nothing.
+   */
+  private hitchCarts(model: string, tile: number, state: VehicleState): void {
+    const tow = towFor(model);
+    if (!tow || !this.parking) return;
+    const carts: Towed['carts'][number][] = [];
+    for (const spec of tow.carts) {
+      const parked = this.parkedList.find((p) => p.model === spec.model && p.tile === tile);
+      if (!parked) break;
+      const rig = this.makeRig(spec.model);
+      if (!rig) break;
+      this.parking.take(parked.id);
+      this.parkedList = this.parkedList.filter((p) => p.id !== parked.id);
+      const y = parked.y ?? this.city?.groundHeight(parked.x, parked.z) ?? state.y;
+      carts.push({ spec, state: cartAt(spec, parked.x, y, parked.z, parked.yaw), rig });
+    }
+    if (carts.length > 0) this.towed.set(state, { spec: tow, carts });
+  }
+
+  /** Pulls each towed train after its vehicle, and poses its carts. */
+  private pullCarts(): void {
+    const move = this.move;
+    const ground = (x: number, z: number, y: number): number =>
+      move?.surfaceAt(x, z, y + 0.5, 1)?.y ?? y;
+    for (const [state, towed] of this.towed) {
+      const carts = towed.carts.map((c) => c.state);
+      pullTrain(towed.spec, carts, state.x, state.z, state.yaw, ground);
+      for (const c of towed.carts) {
+        const s = c.state;
+        c.rig.pose(s.x, s.y, s.z, s.yaw, 0, 0, s.wheelTurn, s.steer);
+      }
+    }
+  }
+
+  private makeRig(model: string): VehicleRig | null {
+    const entry = this.manifest?.models.get(vehicleFrame(model));
+    const prepared = entry ? this.library.get(entry.file) : undefined;
+    if (!prepared) return null;
+    const lod = entry?.lod ? this.library.get(entry.lod) : undefined;
+    const rig = new VehicleRig(prepared, entry, this.solid, this.clear, lod);
+    this.world.add(rig.root);
+    return rig;
+  }
+
+  /** Steps out beside the driver's door (on the right), else the other side, else behind. */
+  private getOut(): void {
+    const d = this.driving!;
+    const s = d.state;
+    if (d.flight ? !canLeave(d.flight) : Math.abs(s.speed) > 2) return;
+    const fx = Math.sin(s.yaw);
+    const fz = Math.cos(s.yaw);
+    const rx = -fz;
+    const rz = fx;
+    const half = d.spec.width / 2 + WALKER.radius + 0.25;
+    const spots = [
+      { x: s.x + rx * half, z: s.z + rz * half },
+      { x: s.x - rx * half, z: s.z - rz * half },
+      { x: s.x - fx * (d.spec.length / 2 + 0.7), z: s.z - fz * (d.spec.length / 2 + 0.7) },
+      { x: s.x + fx * (d.spec.length / 2 + 0.7), z: s.z + fz * (d.spec.length / 2 + 0.7) },
+    ];
+    // Leaving the vehicle where it stands: it no longer counts as in the way of its own driver.
+    this.driving = null;
+    const loose: Loose = {
+      id: this.nextLoose++,
+      model: d.model,
+      spec: d.spec,
+      state: s,
+      rig: d.rig,
+      flight: d.flight,
+    };
+    this.loose.push(loose);
+    for (const spot of spots) {
+      const st = standAt(this.move!, spot.x, spot.z, s.y + 0.5);
+      if (!st) continue;
+      const w = this.walker!;
+      w.x = spot.x;
+      w.z = spot.z;
+      w.y = st.y;
+      w.vx = w.vz = w.vy = 0;
+      w.facing = s.yaw;
+      this.mode = 'walking';
+      this.distance = 4.5;
+      s.speed = 0;
+      // The siren stops with the engine; the lights stay on until someone switches them off.
+      this.beacons = { lights: false, siren: null };
+      return;
+    }
+    // On a roof, where the Explorer cannot stand: down the stairs to open ground beside it.
+    const fly = this.flyWorld;
+    const down =
+      d.flight && fly && onRoof(this.move!, s.x, s.y, s.z)
+        ? groundBeside(this.move!, fly.heightAt, s.x, s.z)
+        : null;
+    if (down) {
+      const w = this.walker!;
+      w.x = down.x;
+      w.z = down.z;
+      w.y = down.y;
+      w.vx = w.vz = w.vy = 0;
+      // Facing the Building they came down from.
+      w.facing = Math.atan2(s.x - down.x, s.z - down.z);
+      this.yaw = w.facing;
+      this.mode = 'walking';
+      this.distance = 4.5;
+      s.speed = 0;
+      this.beacons = { lights: false, siren: null };
+      return;
+    }
+    // Nowhere to stand: stay in.
+    this.loose.pop();
+    this.driving = d;
+  }
+
+  private leaveTrain(): void {
+    const t = this.riding!;
+    if (Math.abs(t.speed) > 1) return;
+    const poses = t.carPoses();
+    for (const p of poses)
+      for (const side of [1, -1]) {
+        const x = p.x - Math.cos(p.yaw) * 2.6 * side;
+        const z = p.z + Math.sin(p.yaw) * 2.6 * side;
+        const st = standAt(this.move!, x, z, p.y + 1.5);
+        if (!st) continue;
+        const w = this.walker!;
+        w.x = x;
+        w.z = z;
+        w.y = st.y;
+        w.vx = w.vz = w.vy = 0;
+        this.riding = null;
+        this.mode = 'walking';
+        this.distance = 4.5;
+        return;
+      }
+  }
+
+  /** The ride whose boarding point the Explorer is at, and that they can get on now. */
+  private rideNear(): PlacedRide | null {
+    const w = this.walker;
+    if (!w || this.mode !== 'walking') return null;
+    let best: PlacedRide | null = null;
+    let gap = 3.5;
+    for (const r of this.rides?.rides ?? []) {
+      const b = r.state.spec.board;
+      const p = rideToWorld(r, new Vector3(b[0], b[1], b[2]));
+      const d = Math.hypot(p.x - w.x, p.z - w.z);
+      if (d < gap && Math.abs(p.y - w.y) < 3 && r.state.canBoard()) {
+        gap = d;
+        best = r;
+      }
+    }
+    return best;
+  }
+
+  /** A world point in a ride's Building space. */
+  private rideLocal(r: PlacedRide, p: { x: number; y: number; z: number }): Vector3 {
+    return new Vector3(p.x, p.y, p.z).applyMatrix4(r.matrix.clone().invert());
+  }
+
+  /** Gets off the ride (when it lets them, or `forced` at its end) at its boarding point. */
+  private leaveRide(forced: boolean): void {
+    const r = this.onRide;
+    if (!r || !this.walker || !this.move) return;
+    if (!forced && !r.state.canLeave()) return;
+    const local =
+      r.state instanceof SlideRide
+        ? r.state.exitPoint()
+        : new Vector3(r.state.spec.board[0], r.state.spec.board[1], r.state.spec.board[2]);
+    const p = rideToWorld(r, local);
+    const w = this.walker;
+    const from = this.riderWorld()?.at;
+    r.state.leave();
+    this.onRide = null;
+    this.mode = 'walking';
+    w.x = p.x;
+    w.z = p.z;
+    const st =
+      standAt(this.move, p.x, p.z, p.y + 1.5) ?? this.move.surfaceAt(p.x, p.z, p.y + 1.5, 0);
+    w.y = st?.y ?? p.y;
+    w.vx = w.vz = w.vy = 0;
+    if (from && Math.hypot(p.x - from.x, p.z - from.z) > 0.1)
+      w.facing = Math.atan2(p.x - from.x, p.z - from.z);
+    this.nudgeFree(w);
+    this.yaw = w.facing;
+    this.pitch = -0.22;
+    this.distance = 4.5;
+  }
+
+  private syncTraffic(): void {
+    if (!this.traffic) return;
+    const alive = new Set<number>();
+    for (const v of this.traffic.vehicles) {
+      alive.add(v.id);
+      let rig = this.trafficRigs.get(v.id);
+      if (!rig) {
+        rig = this.makeRig(v.model) ?? undefined;
+        if (!rig) continue;
+        this.trafficRigs.set(v.id, rig);
+      }
+      poseTraffic(rig, v);
+    }
+    for (const id of [...this.trafficRigs.keys()]) if (!alive.has(id)) this.dropTrafficRig(id);
+    for (const l of this.loose)
+      l.rig.pose(
+        l.state.x,
+        l.state.y,
+        l.state.z,
+        l.state.yaw,
+        l.state.pitch,
+        l.state.roll,
+        l.state.wheelTurn,
+        0,
+      );
+  }
+
+  /** Full-detail vehicles near the camera, distance copies further off (the player's own vehicle
+   * always in full). */
+  private vehicleDetail(): void {
+    const eye = this.camera.position;
+    for (const rig of this.trafficRigs.values()) rig.setDetail(eye);
+    for (const l of this.loose) l.rig.setDetail(eye);
+    for (const towed of this.towed.values()) for (const c of towed.carts) c.rig.setDetail(eye);
+    for (const rig of this.trainRigs.values()) rig.setDetail(eye);
+    this.parked?.update(eye);
+  }
+
+  private dropTrafficRig(id: number): void {
+    this.trafficRigs.get(id)?.dispose();
+    this.trafficRigs.delete(id);
+  }
+
+  private updateCamera(_dt: number): void {
+    const city = this.city;
+    const obstacles = this.obstacles;
+    if (!city || !obstacles || !this.walker) return;
+    const world = { city, topAt: (x: number, z: number, y: number) => obstacles.topAt(x, z, y) };
+    let pose;
+    if (this.mode === 'walking') {
+      const w = this.walker;
+      const eye = this.figure?.eyeHeight ?? 1.62;
+      pose =
+        this.cameraMode === 'first'
+          ? firstPerson(w.x, w.y + eye, w.z, this.yaw, this.pitch)
+          : thirdPerson(world, w.x, w.y + eye - 0.05, w.z, this.yaw, this.pitch, this.distance);
+    } else if (this.mode === 'driving' && this.driving) {
+      const s = this.driving.state;
+      const spec = this.driving.spec;
+      const ride = rideFor(this.driving.model);
+      if (this.cameraMode === 'first' && ride) {
+        // The rider's eyes: over the hips, leaning towards the grips.
+        const fx = Math.sin(s.yaw);
+        const fz = Math.cos(s.yaw);
+        const eye = (this.figure?.eyeHeight ?? 1.62) - 0.08;
+        const f = (ride.hip[0] + ride.grips[0]) / 2 - 0.1;
+        pose = firstPerson(
+          s.x + fx * f - fz * ride.side,
+          s.y + ride.hip[1] + eye - 0.93,
+          s.z + fz * f + fx * ride.side,
+          this.yaw,
+          this.pitch,
+        );
+      } else if (this.cameraMode === 'first') {
+        // The driver's seat: right of centre (UK), a little back from the middle.
+        const fx = Math.sin(s.yaw);
+        const fz = Math.cos(s.yaw);
+        const seat = spec.width * 0.2;
+        pose = firstPerson(
+          s.x - fz * seat + fx * spec.length * 0.05,
+          s.y + Math.min(2.6, 1.15 + spec.length * 0.03),
+          s.z + fx * seat + fz * spec.length * 0.05,
+          this.yaw,
+          this.pitch,
+        );
+      } else {
+        pose = thirdPerson(world, s.x, s.y + 1.6, s.z, this.yaw, this.pitch - 0.05, this.distance);
+      }
+    } else if (this.mode === 'flying' && this.driving?.aircraft) {
+      const s = this.driving.state;
+      const a = this.driving.aircraft;
+      if (this.cameraMode === 'first') {
+        // The pilot's seat.
+        const fx = Math.sin(s.yaw);
+        const fz = Math.cos(s.yaw);
+        const [f, up] = a.seat;
+        pose = firstPerson(
+          s.x + fx * f * Math.cos(s.pitch),
+          s.y + up + f * Math.sin(s.pitch),
+          s.z + fz * f * Math.cos(s.pitch),
+          this.yaw,
+          this.pitch + s.pitch,
+        );
+      } else {
+        pose = thirdPerson(
+          world,
+          s.x,
+          s.y + a.seat[1] + 1,
+          s.z,
+          this.yaw,
+          this.pitch - 0.08,
+          this.distance,
+        );
+      }
+    } else if (this.mode === 'train' && this.riding) {
+      const p = this.riding.carPoses()[0]!;
+      const car = this.riding.cars[0]!;
+      if (this.cameraMode === 'first') {
+        const fx = Math.sin(p.yaw);
+        const fz = Math.cos(p.yaw);
+        pose = firstPerson(
+          p.x + fx * (car.length / 2 - 1.2),
+          p.y + 2.6,
+          p.z + fz * (car.length / 2 - 1.2),
+          this.yaw,
+          this.pitch,
+        );
+      } else {
+        pose = thirdPerson(world, p.x, p.y + 3.2, p.z, this.yaw, this.pitch - 0.08, this.distance);
+      }
+    }
+    let up = UP_Y;
+    if (this.mode === 'ride') {
+      const r = this.riderWorld();
+      if (r) {
+        // The view turns with the rider: yaw and pitch are relative to where they face, and in
+        // first person (over a coaster's loop) the camera's up is theirs.
+        const look = new Vector3(
+          Math.sin(this.yaw) * Math.cos(this.pitch),
+          Math.sin(this.pitch),
+          Math.cos(this.yaw) * Math.cos(this.pitch),
+        ).applyQuaternion(r.turn);
+        if (this.cameraMode === 'first' || r.pose.hidden) {
+          const e = r.eye;
+          pose = { x: e.x, y: e.y, z: e.z, tx: e.x + look.x, ty: e.y + look.y, tz: e.z + look.z };
+          up = r.up;
+        } else {
+          const yaw = Math.atan2(look.x, look.z);
+          const pitch = Math.asin(Math.max(-1, Math.min(1, look.y)));
+          const e = r.eye;
+          pose = thirdPerson(world, e.x, e.y, e.z, yaw, Math.min(pitch, 0.6) - 0.1, this.distance);
+        }
+      }
+    }
+    if (!pose) return;
+    this.camera.up.copy(up);
+    this.camera.position.set(pose.x, pose.y, pose.z);
+    this.camera.lookAt(pose.tx, pose.ty, pose.tz);
+    // A wall behind can pull the third-person camera right up to the Explorer: rather than look
+    // out through the inside of their head, hide them, as first person does.
+    if (this.figure && this.mode === 'walking' && this.cameraMode === 'third') {
+      const w = this.walker;
+      const eye = this.figure.eyeHeight;
+      const close = Math.hypot(pose.x - w.x, pose.y - (w.y + eye), pose.z - w.z) < 1.1;
+      this.figure.root.visible = !close;
+    }
+  }
+
+  /** The engine every frame; the ambience and a fire's crackle twice a second. */
+  private sound(dt: number, intents: Intents): void {
+    const audio = this.options.audio;
+    if (!audio) return;
+    if (this.driving?.flight) {
+      const f = this.driving.flight;
+      const kind = engineKind(this.driving.model);
+      audio.engine(
+        kind
+          ? {
+              kind,
+              rpm: f.rotor,
+              load: this.driving.aircraft?.kind === 'plane' ? f.throttle : f.rotor,
+              speed: groundSpeed(f),
+            }
+          : null,
+      );
+    } else if (this.driving) {
+      const s = this.driving.state;
+      const kind = engineKind(this.driving.model);
+      audio.engine(kind ? engineNote(kind, s.speed, intents.throttle, intents.brake) : null);
+    } else if (this.riding) {
+      const drive = intents.throttle > 0 || intents.brake > 0 ? 1 : 0;
+      audio.engine(engineNote('train', this.riding.speed, drive, 0));
+    } else audio.engine(null);
+    // The horn while held: the vehicle's own, or the train's.
+    this.horning = intents.horn && ((!!this.driving && !this.driving.flight) || !!this.riding);
+    audio.horn(!this.horning ? null : this.driving ? engineKind(this.driving.model) : 'train');
+    audio.siren(this.driving ? this.beacons.siren : null);
+
+    this.soundTimer -= dt;
+    if (this.soundTimer > 0 || !this.city) return;
+    this.soundTimer = 0.5;
+    const at = this.focus();
+    const { tx, ty } = tileOf(at.x, at.z);
+    let near = 0;
+    for (const v of this.traffic?.vehicles ?? [])
+      if (Math.hypot(v.x - at.x, v.z - at.z) < 60) near += 1;
+    const striking = (this.options.disasters ?? []).some((d) => d.phase === 'impact') ? 1 : 0;
+    audio.ambience(localAmbience(this.city.tiles, tx, ty, near, striking));
+    // The nearest fire crackles within about 70 metres, louder as it gets closer.
+    let nearest = Infinity;
+    for (const f of this.fires) nearest = Math.min(nearest, Math.hypot(f.x - at.x, f.z - at.z));
+    audio.crackle(Math.max(0, 1 - nearest / 70) ** 2);
+  }
+
+  /** The tile the Explorer (or their vehicle) is on, for centring the map on the way back. */
+  endTile(): { x: number; y: number } {
+    const at = this.walker
+      ? this.focus()
+      : { x: (this.options.start.x + 0.5) * M, z: (this.options.start.y + 0.5) * M };
+    const { tx, ty } = tileOf(at.x, at.z);
+    const city = this.city;
+    const w = city?.width ?? this.options.tiles.width;
+    const h = city?.height ?? this.options.tiles.height;
+    return { x: Math.min(Math.max(tx, 0), w - 1), y: Math.min(Math.max(ty, 0), h - 1) };
+  }
+
+  /**
+   * Keeps the frame rate up on slower devices: every two seconds, if frames have averaged under
+   * 50 a second, quality steps down a tier (resolution, then shadow detail and draw distances);
+   * after six seconds with frames to spare it steps back up, never above where it started.
+   */
+  private adapt(dt: number): void {
+    this.adaptTimer += dt;
+    if (this.adaptTimer < 2 || this.frameTimes.length < 60) return;
+    this.adaptTimer = 0;
+    const avg = this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length;
+    const fps = 1 / avg;
+    const floor = this.options.lowQuality ? 2 : 0;
+    if (fps < 50 && this.tier < QUALITY.length - 1) {
+      this.setTier(this.tier + 1);
+      this.headroom = 0;
+    } else if (fps > 58 && this.tier > floor) {
+      this.headroom += 1;
+      if (this.headroom >= 3) {
+        this.setTier(this.tier - 1);
+        this.headroom = 0;
+      }
+    } else this.headroom = 0;
+  }
+
+  private setTier(tier: number): void {
+    const before = QUALITY[this.tier]!;
+    const q = QUALITY[tier]!;
+    this.tier = tier;
+    this.tierChanged = true;
+    this.pedestrians?.setBudget(PEDESTRIANS.budgets[tier]!, this.camera.position);
+    this.frameTimes.length = 0;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, q.pixelRatio));
+    this.resize();
+    const sun = this.daylight?.sun;
+    if (sun && q.shadow !== before.shadow) {
+      const size = Math.min(
+        q.shadow,
+        this.renderer.capabilities.maxTextureSize >= 8192 ? 4096 : 2048,
+      );
+      sun.shadow.map?.depthTexture?.dispose();
+      sun.shadow.map?.dispose();
+      sun.shadow.map = null;
+      sun.shadow.mapSize.set(size, size);
+    }
+    if (this.scene.fog && 'density' in this.scene.fog)
+      (this.scene.fog as { density: number }).density = 1.75 / q.far;
+  }
+
+  /** Freezes the scene (the Explorer panel is open over it), or carries on. */
+  setFrozen(frozen: boolean): void {
+    this.frozen = frozen;
+    this.input.reset();
+    if (frozen) {
+      this.input.release();
+      // Nothing moves behind the panel, so nothing is heard running either.
+      this.options.audio?.engine(null);
+      this.options.audio?.horn(null);
+      this.options.audio?.siren(null);
+      this.options.audio?.crackle(0);
+      this.soundTimer = 0;
+    }
+    this.lastTime = performance.now();
+  }
+
+  /** Dresses the Explorer in a new look (loading any pieces it needs first). */
+  async setLook(look: ExplorerLook): Promise<void> {
+    this.look = look;
+    const manifest = this.manifest;
+    if (!manifest || !this.figure) return;
+    const resolved = resolveLook(look, manifest.explorer);
+    await loadLook(manifest.explorer, resolved, this.library);
+    if (this.disposed || !this.figure) return;
+    this.figure.dress(manifest.explorer, resolved, this.library);
+  }
+
+  /** The on-screen touch controls' way in (#117). */
+  get touch(): TouchPad {
+    return this.input.touch;
+  }
+
+  /** Switches running on or off (the HUD's Walk / Run button). */
+  toggleRun(): void {
+    this.input.touch.tap('runLock');
+  }
+
+  /** Switches an emergency vehicle's blue lights or siren on or off (the HUD's buttons). */
+  toggleBeacon(which: 'lights' | 'siren'): void {
+    this.input.touch.tap(which);
+  }
+
+  /** Captures the mouse for looking round (after a click). */
+  capturePointer(): void {
+    this.input.capture();
+  }
+
+  debug(): ExploreDebug {
+    const w = this.walker;
+    const at = w ? this.focus() : { x: 0, y: 0, z: 0 };
+    const info = this.renderer.info;
+    const avg = this.frameTimes.length
+      ? this.frameTimes.reduce((a, b) => a + b, 0) / this.frameTimes.length
+      : 0;
+    return {
+      ready: this.ready,
+      mode: this.mode,
+      camera: this.cameraMode,
+      yaw: this.yaw,
+      pitch: this.pitch,
+      position: { x: at.x, y: at.y, z: at.z },
+      ride: this.onRide
+        ? {
+            kind: this.onRide.state.spec.kind,
+            label: this.onRide.state.label,
+            height: this.riderWorld()?.at.y ?? 0,
+          }
+        : null,
+      rides: this.rides?.rides.length ?? 0,
+      tile: this.endTile(),
+      surface:
+        this.mode === 'walking'
+          ? (w?.surface ?? 'ground')
+          : (this.driving?.state.surface ?? 'track'),
+      fps: avg > 0 ? 1 / avg : 0,
+      memory: {
+        geometries: info.memory.geometries,
+        textures: this.gl.textures,
+        buffers: this.gl.buffers,
+      },
+      drawCalls: this.post && this.tier <= 1 ? this.post.sceneStats.calls : info.render.calls,
+      triangles:
+        this.post && this.tier <= 1 ? this.post.sceneStats.triangles : info.render.triangles,
+      instances: { near: this.instances?.stats.near ?? 0, far: this.instances?.stats.far ?? 0 },
+      quality: this.tier,
+      placed: Object.fromEntries(this.instances?.counts() ?? []),
+      missing: this.missing,
+      parked: this.parkedList.length,
+      crowd: {
+        drawn: this.crowd?.drawn ?? 0,
+        movers: this.movers.length,
+        first: this.movers[0]
+          ? (({ x, z }) => ({ x, z }))(moverAt(this.movers[0], this.movers[0].speed * this.elapsed))
+          : null,
+      },
+      vehicle: this.driving?.model ?? null,
+      towing: (this.driving ? (this.towed.get(this.driving.state)?.carts ?? []) : []).map(
+        ({ state: c }) => ({ x: c.x, z: c.z, yaw: c.yaw }),
+      ),
+      flight:
+        this.driving?.flight && this.flyWorld
+          ? {
+              airborne: this.driving.flight.airborne,
+              altitude: altitude(this.driving.flight, this.flyWorld),
+              throttle: this.driving.flight.throttle,
+              rotor: this.driving.flight.rotor,
+            }
+          : null,
+      traffic: this.traffic?.vehicles.length ?? 0,
+      pedestrians: this.pedestrians?.people.length ?? 0,
+      pedestriansShown: this.pedBodies.size,
+      trains: this.trains.length,
+      shadows: {
+        enabled: this.renderer.shadowMap.enabled,
+        map: !!this.daylight?.sun.shadow.map,
+        sun: this.daylight ? this.daylight.sun.position.toArray().map((v) => Math.round(v)) : [],
+        target: this.daylight
+          ? this.daylight.sun.target.position.toArray().map((v) => Math.round(v))
+          : [],
+      },
+      figure: !!this.figure && this.manifest !== null && this.manifest.explorer.figures.length > 0,
+      effects: this.effects?.stats ?? { particles: 0, sources: 0, fires: 0, monster: false },
+      flooded: this.flooded.length,
+      sound: { steps: this.steps, lastStep: this.lastStep },
+      controls: {
+        lamps: this.signals?.count ?? 0,
+        cameras: this.cameras?.count ?? 0,
+        caught: this.cameras?.caught ?? 0,
+      },
+      beacons: {
+        horn: this.horning,
+        lights: !!this.driving?.rig.lightsOn,
+        siren: !!this.driving && this.beacons.siren !== null,
+        sirenTone: this.driving ? this.beacons.siren : null,
+      },
+    };
+  }
+
+  /**
+   * Test hook: puts the Explorer beside the nearest parked vehicle (or parked emergency vehicle) or train,
+   * facing it. Returns false when there is none.
+   */
+  standBeside(kind: 'parked' | 'emergency' | 'train', model?: string): boolean {
+    const w = this.walker;
+    const move = this.move;
+    if (!w || !move) return false;
+    let best: { x: number; z: number; yaw: number; width: number } | null = null;
+    let bestD = Infinity;
+    const consider = (x: number, z: number, yaw: number, width: number): void => {
+      const d = Math.hypot(x - w.x, z - w.z);
+      if (d < bestD) {
+        bestD = d;
+        best = { x, z, yaw, width };
+      }
+    };
+    if (kind === 'train') {
+      for (const c of this.carBoxes) consider(c.x, c.z, c.yaw, 3);
+    } else {
+      for (const v of this.parkedList)
+        if (
+          (kind === 'parked' || this.hasBeacons(v.model)) &&
+          (!model || v.model.startsWith(model))
+        )
+          consider(v.x, v.z, v.yaw, this.specOf(v.model).width);
+    }
+    const b = best as { x: number; z: number; yaw: number; width: number } | null;
+    if (!b) return false;
+    for (const extra of [0.9, 1.6, 2.3])
+      for (const side of [1, -1]) {
+        const off = b.width / 2 + extra;
+        const x = b.x - Math.cos(b.yaw) * off * side;
+        const z = b.z + Math.sin(b.yaw) * off * side;
+        const s = standAt(move, x, z, (this.city?.groundHeight(x, z) ?? 0) + 0.3);
+        if (!s) continue;
+        w.x = x;
+        w.z = z;
+        w.y = s.y;
+        w.vx = w.vz = w.vy = 0;
+        this.yaw = Math.atan2(b.x - x, b.z - z);
+        w.facing = this.yaw;
+        this.prompt = this.promptNow();
+        return true;
+      }
+    return false;
+  }
+
+  /** Test hook: places the Explorer on a tile, facing along yaw (and the camera at `pitch`). */
+  /** Puts the Explorer at the boarding point of the nearest ride of `kind`; false if none. */
+  standAtRide(kind: string): boolean {
+    const w = this.walker;
+    if (!w || !this.move || this.mode !== 'walking') return false;
+    let best: Vector3 | null = null;
+    for (const r of this.rides?.rides ?? []) {
+      if (r.state.spec.kind !== kind) continue;
+      const b = r.state.spec.board;
+      const p = rideToWorld(r, new Vector3(b[0], b[1], b[2]));
+      if (!best || Math.hypot(p.x - w.x, p.z - w.z) < Math.hypot(best.x - w.x, best.z - w.z))
+        best = p;
+    }
+    if (!best) return false;
+    const st = standAt(this.move, best.x, best.z, best.y + 1.5);
+    w.x = best.x;
+    w.z = best.z;
+    w.y = st?.y ?? best.y;
+    w.vx = w.vz = w.vy = 0;
+    return true;
+  }
+
+  teleport(x: number, y: number, yaw: number, pitch?: number, underground = false): void {
+    if (pitch !== undefined)
+      this.pitch = Math.min(CAMERA.maxPitch, Math.max(CAMERA.minPitch, pitch));
+    if (!this.walker || !this.move) return;
+    this.walker.x = (x + 0.5) * M;
+    this.walker.z = (y + 0.5) * M;
+    const tunnel = underground ? this.city?.tunnelFloorAt(this.walker.x, this.walker.z) : null;
+    this.walker.y = tunnel?.y ?? this.city?.groundHeight(this.walker.x, this.walker.z) ?? 0;
+    this.yaw = yaw;
+    this.walker.facing = yaw;
+  }
+
+  /**
+   * Frees every GPU resource and listener. Returns what the renderer still counted as alive
+   * just before it was destroyed (the e2e leak check expects nothing).
+   */
+  dispose(): GpuMemory {
+    if (this.disposed) return { geometries: 0, textures: 0, buffers: 0 };
+    this.disposed = true;
+    this.running = false;
+    window.removeEventListener('resize', this.onResize);
+    this.input.dispose();
+    this.instances?.dispose();
+    this.signals?.dispose();
+    this.cameras?.dispose();
+    this.barriers?.dispose();
+    this.parked?.dispose();
+    this.crowd?.dispose();
+    this.rides?.dispose();
+    for (const rig of this.trafficRigs.values()) rig.dispose();
+    for (const rig of this.trainRigs.values()) rig.dispose();
+    for (const l of this.loose) l.rig.dispose();
+    for (const towed of this.towed.values()) for (const c of towed.carts) c.rig.dispose();
+    this.driving?.rig.dispose();
+    this.figure?.dispose();
+    for (const body of this.pedBodies.values()) body.dispose();
+    this.pedBodies.clear();
+    this.pedMaterials?.solid.dispose();
+    this.pedMaterials?.clear.dispose();
+    this.effects?.dispose();
+    this.daylight?.dispose();
+    this.post?.dispose();
+    this.post = null;
+    this.grass?.dispose();
+    this.grass = null;
+    // Ground meshes and the water own their geometry.
+    this.world.traverse((o) => {
+      const mesh = o as Mesh;
+      if (
+        mesh.isMesh &&
+        (mesh.name.startsWith('ground-') || mesh.name === 'water' || mesh.name === 'flood')
+      )
+        mesh.geometry.dispose();
+    });
+    const white = this.ground?.userData['white'] as Texture | undefined;
+    white?.dispose();
+    this.ground?.dispose();
+    this.water?.material.dispose();
+    this.flood?.material.dispose();
+    this.solid.dispose();
+    this.clear.dispose();
+    this.zoneClear.dispose();
+    this.library.dispose();
+    this.scene.clear();
+    this.renderer.renderLists.dispose();
+    const geometries = this.renderer.info.memory.geometries;
+    this.renderer.dispose();
+    // What is still alive on the GPU once everything, the renderer too, has been disposed.
+    const left = { geometries, textures: this.gl.textures, buffers: this.gl.buffers };
+    this.renderer.forceContextLoss();
+    this.renderer.domElement.remove();
+    return left;
+  }
+}
+
+function poseTraffic(rig: VehicleRig, v: TrafficVehicle): void {
+  rig.pose(v.x, v.y, v.z, v.yaw, 0, 0, v.wheelTurn, 0);
+}
+
+/**
+ * Counts the textures and buffers created on a WebGL context that are not yet deleted, so leaving
+ * Explore can prove it freed everything on the GPU (Three's own counters are bookkeeping only).
+ * WebGL's own placeholder textures, made before this is called, are not counted.
+ */
+function countLive(gl: WebGLRenderingContext | WebGL2RenderingContext): {
+  textures: number;
+  buffers: number;
+} {
+  const live = { textures: 0, buffers: 0 };
+  const createTexture = gl.createTexture.bind(gl);
+  const deleteTexture = gl.deleteTexture.bind(gl);
+  const createBuffer = gl.createBuffer.bind(gl);
+  const deleteBuffer = gl.deleteBuffer.bind(gl);
+  gl.createTexture = () => {
+    const t = createTexture();
+    if (t) live.textures += 1;
+    return t;
+  };
+  gl.deleteTexture = (t) => {
+    if (t) live.textures -= 1;
+    deleteTexture(t);
+  };
+  gl.createBuffer = () => {
+    const b = createBuffer();
+    if (b) live.buffers += 1;
+    return b;
+  };
+  gl.deleteBuffer = (b) => {
+    if (b) live.buffers -= 1;
+    deleteBuffer(b);
+  };
+  return live;
+}

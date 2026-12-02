@@ -1,0 +1,269 @@
+{
+  "scenario": "commuter-town",
+  "seed": 20261126,
+  "size": 64,
+  "commandEffects": [
+    47,
+    30,
+    30,
+    1,
+    47,
+    30,
+    30,
+    4,
+    45,
+    75,
+    75
+  ],
+  "checkpoints": [
+    {
+      "month": 3,
+      "tick": 90,
+      "population": 210,
+      "jobs": {
+        "commercial": 132,
+        "industrial": 136
+      },
+      "demand": {
+        "residential": 90,
+        "commercial": -71,
+        "industrial": -59
+      },
+      "buildings": {
+        "residential": 12,
+        "commercial": 7,
+        "industrial": 6,
+        "powerPlants": 1,
+        "waterPumps": 1,
+        "services": 0,
+        "leisureVenues": 0,
+        "stations": 0,
+        "airports": 0,
+        "busStops": 0,
+        "parks": 0,
+        "landmarks": 0,
+        "rubble": 0
+      },
+      "funds": 91730,
+      "upkeep": 404,
+      "taxRate": 9,
+      "lastBudget": {
+        "income": {
+          "residential": 26,
+          "commercial": 122,
+          "industrial": 76
+        },
+        "expenses": {
+          "services": 0,
+          "leisure": 0,
+          "transport": 0,
+          "roads": 107,
+          "utilities": 297
+        }
+      },
+      "monthsInDebt": 0,
+      "levels": {
+        "small": 25,
+        "medium": 0,
+        "large": 0
+      },
+      "highDensity": 0,
+      "layers": {
+        "fireCover": 0,
+        "policeCover": 0,
+        "healthCover": 0,
+        "educationCover": 0,
+        "fireRisk": 2660,
+        "crime": 2205,
+        "pollution": 5720,
+        "noise": 1016,
+        "traffic": 5491,
+        "landValue": 132000,
+        "happiness": 176415,
+        "ridership": 0
+      },
+      "lots": {
+        "1x1": 15,
+        "2x2": 9,
+        "3x3": 1
+      },
+      "power": {
+        "supply": 400,
+        "demand": 176,
+        "unserved": 0
+      },
+      "water": {
+        "supply": 300,
+        "demand": 158,
+        "unserved": 0
+      },
+      "worldHash": "9e4a2870"
+    },
+    {
+      "month": 6,
+      "tick": 180,
+      "population": 430,
+      "jobs": {
+        "commercial": 132,
+        "industrial": 136
+      },
+      "demand": {
+        "residential": 53,
+        "commercial": -29,
+        "industrial": 1
+      },
+      "buildings": {
+        "residential": 31,
+        "commercial": 7,
+        "industrial": 6,
+        "powerPlants": 1,
+        "waterPumps": 1,
+        "services": 0,
+        "leisureVenues": 0,
+        "stations": 0,
+        "airports": 0,
+        "busStops": 0,
+        "parks": 0,
+        "landmarks": 0,
+        "rubble": 0
+      },
+      "funds": 91657,
+      "upkeep": 404,
+      "taxRate": 9,
+      "lastBudget": {
+        "income": {
+          "residential": 234,
+          "commercial": 121,
+          "industrial": 76
+        },
+        "expenses": {
+          "services": 0,
+          "leisure": 0,
+          "transport": 0,
+          "roads": 107,
+          "utilities": 297
+        }
+      },
+      "monthsInDebt": 0,
+      "levels": {
+        "small": 44,
+        "medium": 0,
+        "large": 0
+      },
+      "highDensity": 0,
+      "layers": {
+        "fireCover": 0,
+        "policeCover": 0,
+        "healthCover": 0,
+        "educationCover": 0,
+        "fireRisk": 3230,
+        "crime": 2885,
+        "pollution": 9520,
+        "noise": 5799,
+        "traffic": 11272,
+        "landValue": 128977,
+        "happiness": 173392,
+        "ridership": 0
+      },
+      "lots": {
+        "1x1": 33,
+        "2x2": 10,
+        "3x3": 1
+      },
+      "power": {
+        "supply": 400,
+        "demand": 220,
+        "unserved": 0
+      },
+      "water": {
+        "supply": 300,
+        "demand": 224,
+        "unserved": 0
+      },
+      "worldHash": "4bac1828"
+    },
+    {
+      "month": 12,
+      "tick": 360,
+      "population": 450,
+      "jobs": {
+        "commercial": 132,
+        "industrial": 208
+      },
+      "demand": {
+        "residential": 52,
+        "commercial": -18,
+        "industrial": 1
+      },
+      "buildings": {
+        "residential": 33,
+        "commercial": 7,
+        "industrial": 12,
+        "powerPlants": 1,
+        "waterPumps": 1,
+        "services": 0,
+        "leisureVenues": 0,
+        "stations": 0,
+        "airports": 0,
+        "busStops": 0,
+        "parks": 0,
+        "landmarks": 0,
+        "rubble": 0
+      },
+      "funds": 92106,
+      "upkeep": 404,
+      "taxRate": 9,
+      "lastBudget": {
+        "income": {
+          "residential": 274,
+          "commercial": 118,
+          "industrial": 99
+        },
+        "expenses": {
+          "services": 0,
+          "leisure": 0,
+          "transport": 0,
+          "roads": 107,
+          "utilities": 297
+        }
+      },
+      "monthsInDebt": 0,
+      "levels": {
+        "small": 52,
+        "medium": 0,
+        "large": 0
+      },
+      "highDensity": 0,
+      "layers": {
+        "fireCover": 0,
+        "policeCover": 0,
+        "healthCover": 0,
+        "educationCover": 0,
+        "fireRisk": 3840,
+        "crime": 3190,
+        "pollution": 12683,
+        "noise": 7785,
+        "traffic": 11773,
+        "landValue": 126822,
+        "happiness": 171237,
+        "ridership": 0
+      },
+      "lots": {
+        "1x1": 40,
+        "2x2": 11,
+        "3x3": 1
+      },
+      "power": {
+        "supply": 400,
+        "demand": 260,
+        "unserved": 0
+      },
+      "water": {
+        "supply": 300,
+        "demand": 257,
+        "unserved": 0
+      },
+      "worldHash": "f198f0fe"
+    }
+  ]
+}

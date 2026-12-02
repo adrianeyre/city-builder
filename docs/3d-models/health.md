@@ -1,0 +1,18 @@
+# Health
+
+[← All 3D models](README.md) · [← Fire and police](fire-and-police.md) · [Education →](education.md)
+
+Health services raise happiness and offset part of the cost of pollution. Pick them from the **Health** menu (`N` clinic, `M` hospital).
+
+| Map | Explore | Description |
+| :---: | :---: | --- |
+| <img src="../images/models/clinic_l1_2x2_a.webp" alt="Clinic" width="560" height="330"> | <img src="../images/explore-models/clinic_l1_2x2_a.webp" alt="Clinic in Explore" width="420"> | **Clinic**<br>A single-storey clinic with a green cross, a garden and a small car park.<br><sub>2×2 · £1,200 to build · £60 a month · range 10 tiles · serves 800 residents</sub> |
+| <img src="../images/models/hospital_l1_4x4_a.webp" alt="Hospital" width="550" height="420"> | <img src="../images/explore-models/hospital_l1_4x4_a.webp" alt="Hospital in Explore" width="420"> | **Hospital**<br>A multi-storey hospital with a rooftop helipad (in Explore, an air ambulance waits on it to fly), an A&E entrance with ambulances and a car park.<br><sub>4×4 · £8,000 to build · £400 a month · range 24 tiles · serves 5,000 residents</sub> |
+| <img src="../images/models/ambulance_l1_2x2_a.webp" alt="Ambulance station" width="560" height="369"> | <img src="../images/explore-models/ambulance_l1_2x2_a.webp" alt="Ambulance station in Explore" width="420"> | **Ambulance station**<br>A green-trimmed station with yellow ambulances on the forecourt and a radio mast.<br><sub>2×2 · £3,000 to build · £140 a month · range 18 tiles · serves 3,000 residents</sub> |
+| <img src="../images/models/carehome_l1_3x2_a.webp" alt="Care home" width="560" height="370"> | <img src="../images/explore-models/carehome_l1_3x2_a.webp" alt="Care home in Explore" width="420"> | **Care home**<br>A cream care home with orange roofs, a conservatory and a garden.<br><sub>3×2 · £2,500 to build · £110 a month · range 8 tiles · serves 1,500 residents</sub> |
+| <img src="../images/models/pharmacy_l1_1x1_a.webp" alt="Pharmacy" width="443" height="401"> | <img src="../images/explore-models/pharmacy_l1_1x1_a.webp" alt="Pharmacy in Explore" width="420"> | **Pharmacy**<br>A small brick chemist with a green awning and a green cross sign.<br><sub>1×1 · £500 to build · £25 a month · range 6 tiles · serves 400 residents</sub> |
+| <img src="../images/models/dentist_l1_1x1_a.webp" alt="Dental surgery" width="443" height="396"> | <img src="../images/explore-models/dentist_l1_1x1_a.webp" alt="Dental surgery in Explore" width="420"> | **Dental surgery**<br>A white two-storey surgery with a teal shopfront.<br><sub>1×1 · £700 to build · £30 a month · range 7 tiles · serves 500 residents</sub> |
+| <img src="../images/models/childrenshospital_l1_3x3_a.webp" alt="Children's hospital" width="560" height="389"> | <img src="../images/explore-models/childrenshospital_l1_3x3_a.webp" alt="Children's hospital in Explore" width="420"> | **Children's hospital**<br>A brightly coloured hospital with a rainbow facade, a turret and a play garden.<br><sub>3×3 · £7,000 to build · £320 a month · range 20 tiles · serves 4,000 residents</sub> |
+| <img src="../images/models/airambulance_l1_2x2_a.webp" alt="Air ambulance base" width="560" height="350"> | <img src="../images/explore-models/airambulance_l1_2x2_a.webp" alt="Air ambulance base in Explore" width="420"> | **Air ambulance base**<br>A hangar and control building beside a helipad with a red and yellow helicopter.<br><sub>2×2 · £9,500 to build · £420 a month · range 30 tiles · serves 3,000 residents</sub> |
+
+[← All 3D models](README.md) · [← Fire and police](fire-and-police.md) · [Education →](education.md)

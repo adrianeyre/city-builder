@@ -1,0 +1,243 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+# The suite is split across parallel jobs so a pull request is checked in under five minutes: lint
+# and typecheck, the unit tests in shards, one production build (with the sprite atlas cached) that
+# the sharded Playwright tests reuse, the soak test and the benchmarks. The Playwright tests in the
+# 3D city run on main before a deploy (see `e2e-explore`).
+
+jobs:
+  lint:
+    name: Lint and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint
+        run: pnpm lint
+      - name: Typecheck
+        run: pnpm typecheck
+
+  test:
+    name: Unit tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Test
+        run: pnpm test --shard=${{ matrix.shard }}/3
+
+  build:
+    name: Build and check load budgets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      explore-shards: ${{ steps.explore.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Packing and encoding the atlas takes about ten minutes; it only changes with the sprites or
+      # the pipeline, so it is cached on exactly the inputs `scripts/build-atlas.ts` hashes.
+      - name: Restore the sprite atlas
+        uses: actions/cache@v6.1.0
+        with:
+          path: public/atlas
+          key: atlas-${{ hashFiles('assets/sprites/**', 'scripts/build-atlas.ts', 'scripts/lib/pack.ts', 'scripts/lib/atlas.ts', 'scripts/lib/encode-page.ts', 'pnpm-lock.yaml') }}
+      - name: Build
+        run: pnpm build
+      - name: Check load budgets (PRD §6.4)
+        run: pnpm budgets
+      - name: Count the tests in the 3D city (one job each)
+        id: explore
+        run: |
+          count=$(pnpm exec playwright test --list --project=explore | sed -n 's/^Total: \([0-9]*\) tests.*/\1/p')
+          echo "shards=$(seq 1 "${count:-1}" | jq -sc .)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: site
+          path: dist
+          retention-days: 7
+          # The atlas pages are already compressed (WebP and supercompressed KTX2).
+          compression-level: 0
+
+  e2e:
+    name: Playwright (${{ matrix.shard }}/16)
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Playwright tests
+        run: pnpm e2e --project=chromium --shard=${{ matrix.shard }}/16
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  # The tests in the 3D city (the `explore` Playwright project) take minutes each on runners that
+  # draw in software, so they run on main (and on demand) rather than on pull requests: one test per
+  # job, and production deploys wait for them.
+  e2e-explore:
+    name: Playwright 3D (${{ matrix.shard }}/${{ strategy.job-total }})
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.build.outputs.explore-shards) }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Playwright tests in the 3D city
+        run: pnpm e2e --project=explore --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+      - uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: playwright-3d-report-${{ matrix.shard }}
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
+  soak:
+    name: 30-minute soak test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Grow, save and reload a city for 30 minutes of play at 4x
+        run: pnpm soak
+
+  bench:
+    name: Benchmarks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Benchmark the baseline (base branch, or the previous commit on main)
+        env:
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo "No baseline commit available."; exit 0
+          fi
+          git worktree add ../baseline "$BASE_SHA"
+          if ! grep -q '"bench"' ../baseline/package.json; then
+            echo "The baseline has no benchmarks yet."; exit 0
+          fi
+          cd ../baseline
+          pnpm install --frozen-lockfile
+          BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/baseline.json" pnpm bench || echo "Baseline benchmarks failed; comparing without them."
+      - name: Benchmark this change
+        run: BENCH_OUTPUT="$GITHUB_WORKSPACE/bench-results/current.json" pnpm bench
+      - name: Compare and publish results
+        run: pnpm bench:compare bench-results/current.json bench-results/baseline.json
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: bench-results
+          path: bench-results
+          retention-days: 30
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint, test, build, e2e, e2e-explore, soak]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+          path: dist
+      - name: Publish to the gh-pages branch
+        uses: JamesIves/github-pages-deploy-action@v4.9.0
+        with:
+          branch: gh-pages
+          folder: dist
+          # PR previews live in pr-preview/ on the same branch; production deploys must keep them.
+          clean-exclude: pr-preview/
+          commit-message: 'Deploy ${{ github.sha }} to production'

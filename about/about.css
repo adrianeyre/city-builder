@@ -1,0 +1,721 @@
+/*
+ * The landing page at /about/. Plain CSS, no JavaScript. The dark scheme uses the game's own
+ * colours (src/ui/global.css); the light scheme is the same palette turned over. Every text pair
+ * meets WCAG 2.2 AA contrast in both schemes.
+ *
+ * The hero and feature pictures are stills composed with the stageshow kit from real screenshots of
+ * the game (transparent WebP at 2x, a light and a dark one each, and a phone crop of the hero).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f3f6f8;
+  --surface: #ffffff;
+  --surface-alt: #e6eef3;
+  /* Feature tiles: the stageshow pictures are transparent and sit on this. */
+  --tile: #e6eef3;
+  --border: #c6d3dc;
+  --text: #17232b;
+  /* 8.9:1 on --bg. */
+  --text-muted: #3d4d58;
+  /* 6.6:1 on --surface-alt. */
+  --link: #0b5788;
+  --button-bg: #0b5788;
+  --button-fg: #ffffff;
+  --button-hover: #084569;
+  --focus: #0b5788;
+  --kbd-bg: #ffffff;
+  --kbd-border: #8a9ba7;
+  --shadow: 0 1px 2px rgb(23 35 43 / 0.08), 0 8px 24px rgb(23 35 43 / 0.1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    /* The game's palette (src/ui/global.css). */
+    --bg: #20303a;
+    --surface: #17232b;
+    --surface-alt: #1f2f39;
+    --tile: #253744;
+    --border: rgb(255 255 255 / 0.14);
+    --text: #eef3f6;
+    --text-muted: #b4c4cf;
+    --link: #8fcaf0;
+    --button-bg: #5fb0e6;
+    --button-fg: #0d1a22;
+    --button-hover: #8fcaf0;
+    --focus: #8fcaf0;
+    --kbd-bg: #17232b;
+    --kbd-border: rgb(255 255 255 / 0.4);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.3);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 100%;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 0 0 0.5em;
+  font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 0 0 0.75em;
+  /* Clear of the sticky header when reached from the on-page links. */
+  scroll-margin-block-start: 88px;
+  font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+}
+
+h3 {
+  margin: 0 0 0.4em;
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+.wrap {
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+}
+
+.skip-link {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  z-index: 2;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  border-block-end: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-block: 10px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand__icon {
+  inline-size: 32px;
+  block-size: 32px;
+}
+
+/* Buttons (links styled as buttons; every one goes to the game) */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  padding: 0 28px;
+  border-radius: 8px;
+  background: var(--button-bg);
+  color: var(--button-fg);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: var(--shadow);
+}
+
+.button:hover {
+  background: var(--button-hover);
+  text-decoration: none;
+}
+
+.button--small {
+  min-block-size: 44px;
+  padding: 0 18px;
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+/* On-page navigation (hidden on phones, where the header keeps just the brand and Play now) */
+.site-nav ul {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 55.99rem) {
+  .site-nav {
+    display: none;
+  }
+}
+
+@media (min-width: 56rem) {
+  .site-nav {
+    margin-inline-start: auto;
+  }
+}
+
+.button--large {
+  min-block-size: 56px;
+  padding: 0 36px;
+  font-size: 1.25rem;
+}
+
+/* Hero: centred copy over a wide product shot that runs off the bottom of the section */
+.hero {
+  padding-block-start: clamp(40px, 7vw, 88px);
+  overflow: hidden;
+}
+
+.hero__text {
+  text-align: center;
+}
+
+.eyebrow {
+  margin-block-end: 12px;
+  color: var(--link);
+  font-weight: 700;
+}
+
+.hero h1 {
+  max-inline-size: 16em;
+  margin-inline: auto;
+  font-size: clamp(2.25rem, 1.4rem + 4vw, 4rem);
+  letter-spacing: -0.03em;
+}
+
+.lede {
+  max-inline-size: 34em;
+  margin-inline: auto;
+  color: var(--text-muted);
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+}
+
+.hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  margin-block: 1.75em 0;
+}
+
+.hero__note {
+  color: var(--text-muted);
+}
+
+/* The window bleeds off the right of the page, not off an invisible column edge: the figure starts
+   at the content's left edge and runs to the viewport's right edge. Its foot is cut by the next
+   section, which has its own surface. */
+.hero__figure {
+  margin-block-start: clamp(24px, 4vw, 48px);
+  margin-inline-start: max(0px, (100% - 72rem) / 2);
+}
+
+.hero__figure img {
+  inline-size: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+figure {
+  margin: 0;
+}
+
+figure img {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+figcaption {
+  margin-block-start: 10px;
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+/* Sections */
+.section {
+  padding-block: clamp(48px, 7vw, 88px);
+}
+
+.section--alt {
+  background: var(--surface-alt);
+}
+
+.section--raised {
+  position: relative;
+  border-block-start: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.section--alt p,
+.section--alt figcaption {
+  color: var(--text);
+}
+
+/* Feature tiles (a stageshow bento: hero and strip). The picture leads, bleeding to the tile's top
+   and sides; the copy is page type, a bold lead and a muted continuation. */
+.bento {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .bento {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tile--wide {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .bento {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--tile);
+}
+
+/* On the tinted band the tiles sit on the page surface instead, to stand clear of it. */
+.section--alt .tile {
+  background: var(--surface);
+}
+
+.tile__picture {
+  inline-size: 100%;
+}
+
+.tile__copy {
+  margin: 0;
+  padding: 16px 24px 24px;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.tile__copy strong {
+  color: var(--text);
+}
+
+.tile--stat {
+  justify-content: center;
+  gap: 20px;
+  padding-block: 24px 4px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding-inline: 24px;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.stat__number {
+  font-size: clamp(5rem, 3rem + 6vw, 8.5rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+/* More features */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.features li {
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.features p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.section--alt .features p {
+  color: var(--text-muted);
+}
+
+/* Screenshots: one lead shot over two rows, the rest round it */
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+
+@media (min-width: 40rem) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gallery__lead {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .gallery {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .gallery__lead {
+    grid-row: span 2;
+  }
+}
+
+.gallery img {
+  inline-size: 100%;
+}
+
+/* Controls */
+.controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+}
+
+caption {
+  padding-block-end: 8px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+th,
+td {
+  padding: 10px 12px;
+  border-block-start: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+thead th {
+  border-block-start: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+tbody th {
+  font-weight: 600;
+  inline-size: 45%;
+}
+
+kbd {
+  display: inline-block;
+  min-inline-size: 1.75em;
+  padding: 0 6px;
+  border: 1px solid var(--kbd-border);
+  border-block-end-width: 2px;
+  border-radius: 5px;
+  background: var(--kbd-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.875em;
+  font-weight: 600;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Hidden from view, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The game in numbers, under the hero */
+.numbers {
+  padding-block: clamp(24px, 4vw, 40px) clamp(40px, 6vw, 64px);
+}
+
+.numbers__list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  margin: 0;
+  border-block: 1px solid var(--border);
+}
+
+@media (min-width: 40rem) {
+  .numbers__list {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .numbers__list {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+.numbers__item {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 20px 16px;
+}
+
+.numbers__item dt {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.numbers__item dd {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Text cards that follow a picture grid */
+.features--after {
+  margin-block-start: 16px;
+}
+
+/* Questions */
+.faq {
+  display: grid;
+  gap: 12px;
+  max-inline-size: 52rem;
+}
+
+.faq__item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 44px;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq__item summary::after {
+  content: '';
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  margin-inline-end: 4px;
+  border-block-end: 2px solid currentColor;
+  border-inline-end: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.faq__item[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.faq__item p {
+  margin: 0;
+  padding: 0 20px 18px;
+  color: var(--text-muted);
+}
+
+.faq__item code {
+  font-size: 0.9em;
+}
+
+/* Closing call to action */
+.cta {
+  padding-block: clamp(48px, 7vw, 88px);
+  text-align: center;
+}
+
+.cta h2 {
+  font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+}
+
+.cta p {
+  color: var(--text-muted);
+}
+
+.cta .button {
+  margin-block-start: 8px;
+}
+
+/* Footer */
+.site-footer {
+  padding-block: 24px max(24px, env(safe-area-inset-bottom));
+  border-block-start: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.site-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer__list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: 8px;
+  font-weight: 600;
+}
+
+.site-footer__small {
+  margin: 0;
+  padding-inline: 8px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: background-color 120ms ease;
+  }
+
+  .faq__item summary::after {
+    transition: transform 150ms ease;
+  }
+}
