@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import { EFFECTS_START, effectsCity } from './fixtures/effectsCity';
 
 /**
@@ -15,7 +16,7 @@ test.beforeEach(async ({ page }) => {
 async function openEffectsCity(page: Page): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -32,7 +33,7 @@ async function openEffectsCity(page: Page): Promise<void> {
 async function explore(page: Page, x: number, y: number): Promise<void> {
   await page.evaluate(([tx, ty]) => window.__cityBuilder!.exploreAt(tx!, ty!), [x, y]);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
 }
 
@@ -41,7 +42,7 @@ const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore(
 test('fire, smoke, sparks, the flood, rubble and the chaos monster are all in the 3D city', async ({
   page,
 }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(150_000 * CI_SLOWDOWN);
   await openEffectsCity(page);
   await explore(page, EFFECTS_START.x, EFFECTS_START.y);
   // Facing the burning homes to the west.
@@ -59,7 +60,7 @@ test('fire, smoke, sparks, the flood, rubble and the chaos monster are all in th
 });
 
 test('effects stand still under reduced motion', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(150_000 * CI_SLOWDOWN);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openEffectsCity(page);
   await explore(page, EFFECTS_START.x, EFFECTS_START.y);
@@ -73,7 +74,7 @@ test('effects stand still under reduced motion', async ({ page }) => {
 test('footsteps follow the ground underfoot; R runs; the speed shows in km/h or mph', async ({
   page,
 }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(150_000 * CI_SLOWDOWN);
   await openEffectsCity(page);
   await explore(page, EFFECTS_START.x, EFFECTS_START.y);
   // Along the road: footsteps on the road.

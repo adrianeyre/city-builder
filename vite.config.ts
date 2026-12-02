@@ -6,6 +6,11 @@ import { defineConfig } from 'vitest/config';
 export const PORT = 5184;
 
 const bench = process.env['BENCH'] === 'true';
+/**
+ * `--coverage` (CI's unit-test shards): v8's instrumentation makes the simulation-heavy tests, such
+ * as the balance runs, about four times slower, so they get five times as long.
+ */
+const coverage = process.argv.some((arg) => arg === '--coverage' || arg.startsWith('--coverage.'));
 
 // `base` is `/` in production (custom domain) and `/pr-preview/pr-N/` for PR previews, passed with
 // `vite build --base` (ADR-0003).
@@ -47,6 +52,12 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: bench ? ['bench/**/*.bench.test.ts'] : ['tests/**/*.test.ts'],
-    testTimeout: bench ? 120_000 : 20_000,
+    testTimeout: bench ? 120_000 : 20_000 * (coverage ? 5 : 1),
+    // With `--coverage` (CI's unit-test shards, which send it to Codecov).
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,svelte}', 'scripts/**/*.ts'],
+      reporter: ['text-summary', 'lcov'],
+    },
   },
 });

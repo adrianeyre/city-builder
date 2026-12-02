@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import {
   EAST_ENTRANCE,
   EAST_LEVEL,
@@ -23,7 +24,7 @@ test.beforeEach(async ({ page }) => {
 async function openTunnel(page: Page): Promise<void> {
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -45,14 +46,14 @@ async function openTunnel(page: Page): Promise<void> {
     [WEST_ENTRANCE.x - 3, ROAD_Y],
   );
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
 }
 
 const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore()!);
 
 test('the entrance is an open arch, and the tunnel leads out of the far end', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * CI_SLOWDOWN);
   await openTunnel(page);
   // In front of the west entrance, looking in: the arch, the tunnel and the far end.
   await page.evaluate(
@@ -73,7 +74,7 @@ test('the entrance is an open arch, and the tunnel leads out of the far end', as
   await page.keyboard.down('ShiftLeft');
   await page.keyboard.down('KeyW');
   await expect
-    .poll(async () => (await debug(page)).tile.x, { timeout: 90_000 })
+    .poll(async () => (await debug(page)).tile.x, { timeout: 90_000 * CI_SLOWDOWN })
     .toBeGreaterThanOrEqual(EAST_ENTRANCE.x);
   await page.keyboard.up('KeyW');
   await page.keyboard.up('ShiftLeft');

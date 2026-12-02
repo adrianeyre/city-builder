@@ -1,5 +1,15 @@
 # City Builder
 
+[![CI](https://github.com/adrianeyre/city-builder/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/adrianeyre/city-builder/actions/workflows/ci.yml?query=branch%3Amain)
+[![Coverage](https://codecov.io/gh/adrianeyre/city-builder/graph/badge.svg?branch=main)](https://codecov.io/gh/adrianeyre/city-builder)
+[![Release](https://github.com/adrianeyre/city-builder/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/adrianeyre/city-builder/actions/workflows/release.yml)
+[![Pages](https://github.com/adrianeyre/city-builder/actions/workflows/pages.yml/badge.svg)](https://github.com/adrianeyre/city-builder/actions/workflows/pages.yml)
+[![Latest release](https://img.shields.io/github/v/release/adrianeyre/city-builder?sort=semver)](https://github.com/adrianeyre/city-builder/releases/latest)
+[![Node](https://img.shields.io/badge/node-%3E%3D26-339933?logo=node.js&logoColor=white)](package.json)
+[![pnpm](https://img.shields.io/badge/pnpm-%3E%3D12-F69220?logo=pnpm&logoColor=white)](package.json)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org)
+[![semantic-release](https://img.shields.io/badge/semantic--release-conventionalcommits-e10079?logo=semantic-release)](https://github.com/semantic-release/semantic-release)
+
 A free, open-source isometric city-building game that runs in your browser. You designate land use
 and the city decides what gets built: zone the land, lay roads, rail and motorways, keep everyone
 powered, watered, safe and happy, and keep the budget in the black.

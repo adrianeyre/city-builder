@@ -136,6 +136,15 @@ import { MONSTER_FRAMES } from '../render/frames';
 
 const M = METRES_PER_TILE;
 
+/** The most game time one frame advances: after a stall the city pauses rather than jumps. */
+const MAX_FRAME = 0.1;
+
+/**
+ * With `keepTime`, the most game time one frame catches up (seconds), in slices of `MAX_FRAME`:
+ * the software-rendered CI runners draw a frame every second or two.
+ */
+const KEEP_TIME_MAX = 3;
+
 /**
  * Quality tiers, best first: render resolution (as a device pixel ratio cap), shadow map size, and
  * the distances (metres) of full detail and of the fog's edge. A visit starts at the first (tests
@@ -228,6 +237,11 @@ export interface ExploreOptions {
   readonly host: ExploreHost;
   /** Lower quality for tests and slow devices: smaller shadows and draw distance. */
   readonly lowQuality?: boolean;
+  /**
+   * Game time keeps up with the clock however slowly frames are drawn (automated tests, which wait
+   * in real time), instead of slowing down once a frame takes longer than `MAX_FRAME`.
+   */
+  readonly keepTime?: boolean;
   /** Disasters under way when Explore opened (the chaos monster's tile). */
   readonly disasters?: readonly ExploreDisaster[];
   /** True while motion should be reduced (the player's setting, or else the system's). */
@@ -273,6 +287,11 @@ export interface ExploreDebug {
   readonly towing: readonly { x: number; z: number; yaw: number }[];
   /** The ride the Explorer is on (its kind, and what the prompt says), and the city's rides. */
   readonly ride: { kind: string; label: string; height: number } | null;
+  /**
+   * The ride boarded last and the highest the rider has been on it (metres), kept after getting
+   * off: a short ride can start and end between two reads of this state on a slow runner.
+   */
+  readonly ridden: { kind: string; top: number } | null;
   readonly rides: number;
   /** The aircraft being flown: off the ground, height above what is below, throttle and rotor. */
   readonly flight: { airborne: boolean; altitude: number; throttle: number; rotor: number } | null;
@@ -415,6 +434,7 @@ export class ExploreSession {
   /** The rides in the city (`rides.ts`), and the one the Explorer is on. */
   private rides: RideRigs | null = null;
   private onRide: PlacedRide | null = null;
+  private ridden: { kind: string; top: number } | null = null;
   /** The driven vehicle's blue lights and siren (an emergency vehicle's; both off in any other). */
   private beacons: Beacons = { lights: false, siren: null };
   /** The horn sounded last frame. */
@@ -1188,12 +1208,19 @@ export class ExploreSession {
   private readonly loop = (now: number): void => {
     if (!this.running || this.disposed) return;
     requestAnimationFrame(this.loop);
-    const dt = Math.min((now - this.lastTime) / 1000, 0.1);
+    const elapsed = (now - this.lastTime) / 1000;
+    const dt = Math.min(elapsed, MAX_FRAME);
     this.lastTime = now;
     this.frameTimes.push(dt);
     if (this.frameTimes.length > 120) this.frameTimes.shift();
     if (this.frozen) return;
-    this.update(dt);
+    // Every update sees at most MAX_FRAME; with `keepTime` a slow frame runs several of them.
+    let left = this.options.keepTime ? Math.min(elapsed, KEEP_TIME_MAX) : dt;
+    do {
+      const slice = Math.min(left, MAX_FRAME);
+      this.update(slice);
+      left -= slice;
+    } while (left > 1e-6 && this.running && !this.disposed && !this.frozen);
     if (this.grass) {
       const g = GRASS[this.tier];
       this.grass.mesh.visible = !!g;
@@ -1285,6 +1312,7 @@ export class ExploreSession {
     // The Explorer's body: walking, on a ride, or riding an open vehicle (a bicycle, a kart...).
     const ride = this.driving ? rideFor(this.driving.model) : null;
     const onRide = this.mode === 'ride' ? this.riderWorld() : null;
+    if (onRide && this.ridden) this.ridden.top = Math.max(this.ridden.top, onRide.at.y);
     if (this.figure && onRide) {
       this.figure.root.visible = this.cameraMode === 'third' && !onRide.pose.hidden;
       this.figure.root.quaternion.copy(onRide.turn);
@@ -1642,6 +1670,7 @@ export class ExploreSession {
       if (r && r.state.board(this.rideLocal(r, this.walker))) {
         this.onRide = r;
         this.mode = 'ride';
+        this.ridden = { kind: r.state.spec.kind, top: -Infinity };
         // The view starts looking where the rider faces, a little down.
         this.yaw = 0;
         this.pitch = -0.1;
@@ -2244,6 +2273,7 @@ export class ExploreSession {
             height: this.riderWorld()?.at.y ?? 0,
           }
         : null,
+      ridden: this.ridden ? { ...this.ridden } : null,
       rides: this.rides?.rides.length ?? 0,
       tile: this.endTile(),
       surface:

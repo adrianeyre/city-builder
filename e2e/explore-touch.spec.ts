@@ -1,4 +1,5 @@
 import { devices, expect, test, type CDPSession, type Page } from '@playwright/test';
+import { CI_SLOWDOWN } from './tools';
 import { EFFECTS_START, effectsCity } from './fixtures/effectsCity';
 
 /**
@@ -42,10 +43,10 @@ const debug = (page: Page) => page.evaluate(() => window.__cityBuilder!.explore(
 test('touch: drag the pin onto the map, walk, look round and switch the camera', async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * CI_SLOWDOWN);
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   const cdp = await page.context().newCDPSession(page);
   // On a phone the tool menu covers the map: put it away first, as a player would.
@@ -71,7 +72,7 @@ test('touch: drag the pin onto the map, walk, look round and switch the camera',
     .toEqual({ x: 34, y: 27 });
   await touch(cdp, 'touchEnd', []);
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
 
   // The touch controls show, every button inside the screen and at least 48 px.
@@ -112,11 +113,11 @@ test('touch: drag the pin onto the map, walk, look round and switch the camera',
 });
 
 test('touch: get in a parked car, drive with the stick, brake and get out', async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(180_000 * CI_SLOWDOWN);
   // A built-up street with cars parked along it.
   await page.goto('./?seed=11&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
-    timeout: 30_000,
+    timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('Control+s');
   await page.getByTestId('import-file').setInputFiles({
@@ -133,7 +134,7 @@ test('touch: get in a parked car, drive with the stick, brake and get out', asyn
     [EFFECTS_START.x, EFFECTS_START.y],
   );
   await page.waitForFunction(() => window.__cityBuilder?.explore()?.ready === true, undefined, {
-    timeout: 90_000,
+    timeout: 90_000 * CI_SLOWDOWN,
   });
   const cdp = await page.context().newCDPSession(page);
   // The first touch switches the HUD to touch controls (a phone shows them from the start).
@@ -163,7 +164,7 @@ test('touch: get in a parked car, drive with the stick, brake and get out', asyn
           (await page.getByTestId('explore-speed').textContent()) ?? '',
         );
       },
-      { timeout: 15_000 },
+      { timeout: 15_000 * CI_SLOWDOWN },
     )
     .toBe(true);
   await page.getByTestId('touch-use').tap();
