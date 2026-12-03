@@ -71,15 +71,33 @@ async function runFrom(
     ([x, y, a]) => window.__cityBuilder!.exploreTeleport(x!, y!, a!, -0.25),
     [corner.x + u - 0.5, corner.y + v - 0.5, yaw],
   );
+  // The highest point is kept in the page every frame: reads from here, a quarter of a second
+  // apart on a slow runner, can fall either side of a bridge's crown.
+  await page.evaluate(() => {
+    const w = window as unknown as { __runTop: number; __running: boolean };
+    w.__runTop = 0;
+    w.__running = true;
+    const frame = (): void => {
+      const y = window.__cityBuilder?.explore()?.position.y ?? 0;
+      w.__runTop = Math.max(w.__runTop, y);
+      if (w.__running) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
   await page.keyboard.down('Shift');
   await page.keyboard.down('KeyW');
-  let top = 0;
+  // Paced as before (each read takes a moment), so each run goes as far as it did.
   for (let t = 0; t < seconds * 4; t++) {
     await page.waitForTimeout(250);
-    top = Math.max(top, (await debug(page)).position.y);
+    await debug(page);
   }
   await page.keyboard.up('KeyW');
   await page.keyboard.up('Shift');
+  const top = await page.evaluate(() => {
+    const w = window as unknown as { __runTop: number; __running: boolean };
+    w.__running = false;
+    return w.__runTop;
+  });
   const p = (await debug(page)).position;
   return { u: p.x / 13 - corner.x, v: p.z / 13 - corner.y, top };
 }
