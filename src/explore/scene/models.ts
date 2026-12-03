@@ -35,6 +35,8 @@ import { signalLensOf, type SignalLens } from '../signalLenses';
 import type { ModelEntry } from '../manifest';
 import { isSoftPlanting, surfaceClass } from './surfaces';
 import { cutBaked, mayHavePeople, type BakedFound } from './bakedCut';
+import { inSheets, waterSheets } from './waters';
+import type { ModelWater } from '../waters';
 import { cutKickstand, hasKickstand } from './kickstand';
 
 /** Geometry of one kind of surface in a model, with colour and surface attributes baked in. */
@@ -67,6 +69,11 @@ export interface PreparedModel {
   readonly min: Vector3;
   readonly max: Vector3;
   readonly triangles: number;
+}
+
+/** Glazed walls with no room modelled behind them: drawn solid. */
+export function isCurtainWall(material: string): boolean {
+  return /aqua_glass/.test(material);
 }
 
 /** The key speed cameras' flash lenses are gathered under. */
@@ -153,7 +160,10 @@ function addMesh(
   const index = geometry.index;
   const count = index ? index.count : pos.count;
   const name = material?.name ?? '';
-  const transparent = !!material && (material.transparent || material.opacity < 0.99);
+  // A Building's curtain wall (the aquarium's) is glazing with nothing modelled behind it: drawn
+  // as see-through it showed an empty shell, so it is drawn as solid, reflective glass.
+  const transparent =
+    !!material && (material.transparent || material.opacity < 0.99) && !isCurtainWall(name);
   const out = transparent ? clear : solid;
   const base3 = material?.color ?? new Color(1, 1, 1);
   const rough = material?.roughness ?? 0.8;
@@ -443,6 +453,8 @@ export class ModelLibrary {
   private readonly derivedFrom = new Map<string, string>();
   /** The people and bicycles cut out of each Building's model as it loaded (`bakedCut.ts`). */
   private readonly baked = new Map<string, BakedFound>();
+  /** The water sheets of each Building's model (`scene/waters.ts`). */
+  private readonly waters = new Map<string, ModelWater[]>();
   /** Bytes downloaded so far. */
   bytes = 0;
 
@@ -520,7 +532,10 @@ export class ModelLibrary {
         // A bicycle's kickstand is cut out to fold up while it is ridden.
         if (hasKickstand(file)) cutKickstand(gltf.scene);
         if (mayHavePeople(file)) {
-          const found = cutBaked(gltf.scene);
+          const family = (file.split('/').pop() ?? '').split('_')[0] ?? '';
+          const sheets = waterSheets(gltf.scene, family);
+          if (sheets.length > 0) this.waters.set(file, sheets);
+          const found = cutBaked(gltf.scene, (x, y, z) => inSheets(sheets, x, y, z));
           if (found) this.baked.set(file, found);
         }
         const model = prepareModel(gltf, url, keepApart, indexed);
@@ -543,6 +558,11 @@ export class ModelLibrary {
   /** The people and bicycles that were modelled into a loaded Building's file, if any. */
   bakedOf(file: string): BakedFound | undefined {
     return this.baked.get(file);
+  }
+
+  /** The water sheets of a loaded Building's file, if it has any. */
+  watersOf(file: string): readonly ModelWater[] | undefined {
+    return this.waters.get(file);
   }
 
   /** Loads the model for a frame from the manifest (and its distant stand-in when it has one). */

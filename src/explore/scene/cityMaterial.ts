@@ -7,7 +7,9 @@
  * every instanced model, so a Building is one draw.
  */
 import {
+  BackSide,
   Color,
+  DoubleSide,
   MeshStandardMaterial,
   Vector4,
   type WebGLProgramParametersWithUniforms,
@@ -252,6 +254,11 @@ export function createCityMaterial(options: CityMaterialOptions = {}): MeshStand
     metalness: 0,
     transparent: !!options.clear,
     depthWrite: !options.clear,
+    // Both faces: the art models walls, tents and track banking as single sheets, which vanished
+    // from behind (from inside a tent, or once the camera slipped through a wall).
+    side: DoubleSide,
+    // Shadows are cast as before, from the faces turned away from the sun.
+    shadowSide: BackSide,
   });
   material.name = options.clear ? 'explore-city-clear' : 'explore-city';
   const tints = {

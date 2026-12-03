@@ -153,6 +153,11 @@ import { CrossingBarriers } from './scene/crossingBarriers';
 import { barriersOf, CROSSING, Crossings } from './crossings';
 import { MPH, SPEED_LIMIT_MPH, type Mover as CameraMover } from './speedCameras';
 import { collisionTriangles, ModelLibrary, partPositions } from './scene/models';
+import { WaterLife } from './scene/waterLife';
+import { inSheets } from './scene/waters';
+import { placeSwimmer } from './scene/swimmers';
+import { placeSwimmers } from './swimming';
+import { placeWaters, waterKindOf, WATER } from './waters';
 import { buildFlood, buildTerrain, buildWater, createGroundMaterial } from './scene/terrain';
 import { ParkedVehicles, specFor, TrainRig, vehicleFrame, VehicleRig } from './scene/vehicles';
 import { cartAt, pullTrain, type CartState, type CartSpec, type TowSpec } from './towing';
@@ -328,6 +333,16 @@ export interface ExploreDebug {
    * walking (stepping up a queue, strolling) and in queues; where the first queue's front is; and
    * the last thing one said to the Explorer.
    */
+  /** The water: sheets placed, swimmers, splashes alive, and what the Explorer is doing in it. */
+  readonly water: {
+    sheets: number;
+    swimmers: number;
+    drops: number;
+    rings: number;
+    explorer: string | null;
+    ring: boolean;
+    list: { family: string; kind: string; x: number; z: number; y: number; area: number }[];
+  };
   readonly visitors: {
     total: number;
     drawn: number;
@@ -552,6 +567,8 @@ export class ExploreSession {
   /** The horn sounded last frame. */
   private horning = false;
   private placements: Placement[] = [];
+  /** The water in the Buildings: wading, swimming, the swimmers and the splashes. */
+  private waterLife: WaterLife | null = null;
   /** The ground each Building covers, for going up to an aircraft on its roof. */
   private sites: Site[] = [];
   /** Each Building's ground and its name, for saying where the Explorer is. */
@@ -1029,12 +1046,48 @@ export class ExploreSession {
       this.pedestrians.budget = PEDESTRIANS.budgets[this.tier]!;
       this.pedMaterials = createPedestrianMaterials();
       // People where the art modelled them standing and sitting at Buildings, living there.
+      // Those the art stood in a pool swim there instead.
+      const poolsOf = (file: string) =>
+        (this.library.watersOf(file) ?? []).filter((w) => waterKindOf('', w.material) === 'swim');
       const placed = placeVisitors(
         this.placements,
         (frame) => {
           const entry = manifest.models.get(frame);
-          return entry ? this.library.bakedOf(entry.file)?.people : undefined;
+          const pools = entry ? poolsOf(entry.file) : [];
+          return entry
+            ? this.library
+                .bakedOf(entry.file)
+                ?.people.filter((b) => b.seat !== null || !inSheets(pools, b.x, b.y, b.z))
+            : undefined;
         },
+        seed,
+      );
+      const waters = placeWaters(this.placements, (frame) => {
+        const entry = manifest.models.get(frame);
+        return entry ? this.library.watersOf(entry.file) : undefined;
+      });
+      const swimmers = placeSwimmers(
+        this.placements,
+        (frame) => {
+          const entry = manifest.models.get(frame);
+          const found = entry ? this.library.bakedOf(entry.file) : undefined;
+          if (!entry || !found) return undefined;
+          const pools = poolsOf(entry.file);
+          const standing = found.people
+            .filter((b) => b.seat === null && inSheets(pools, b.x, b.y, b.z))
+            .map((b) => ({ x: b.x, y: b.y, z: b.z, yaw: b.yaw, ring: false }));
+          return [...found.swimmers, ...standing];
+        },
+        waters,
+        seed,
+      );
+      this.waterLife = new WaterLife(
+        this.world,
+        waters,
+        swimmers,
+        manifest.explorer,
+        this.library,
+        this.pedMaterials,
         seed,
       );
       if (placed.visitors.length > 0) {
@@ -1363,7 +1416,8 @@ export class ExploreSession {
       // Walls, fences and vehicles, but not the visitors themselves.
       return (
         !obstacles?.hits(x, z, y + 0.05, 0.3, 'walker') &&
-        !this.hitsVehicle(x, z, y + 0.05, 0.3, 'walker', false)
+        !this.hitsVehicle(x, z, y + 0.05, 0.3, 'walker', false) &&
+        (this.waterLife?.walkable(x, z, obstacles?.floorAt(x, z, y + 0.3, 0.6, 'walker') ?? y) ?? true)
       );
     });
     this.visitorCrowd.update(this.elapsed, this.focus(), VISITOR_CAP[this.tier] ?? 0);
@@ -1948,6 +2002,28 @@ export class ExploreSession {
       this.figure.root.visible = this.mode === 'walking' && this.cameraMode === 'third';
       this.figure.root.position.set(w.x, w.y, w.z);
       this.figure.root.rotation.set(0, w.facing, 0);
+      const wet =
+        this.mode === 'walking' && !this.inside
+          ? (this.waterLife?.explorer(w.x, w.y, w.z, w.facing, moved, speed, dt, this.elapsed) ??
+            null)
+          : null;
+      if (wet?.kind === 'swim') {
+        // Swimming: lying on the water (or floating in a ring), stroking along.
+        const b = placeSwimmer(
+          this.figure.root,
+          wet.style,
+          wet.phase,
+          w.x,
+          wet.water.y,
+          w.z,
+          w.facing,
+          1,
+          this.elapsed,
+        );
+        this.figure.ride(b.pose);
+      } else {
+      // Wading: in up to the shins.
+      if (wet) this.figure.root.position.y = wet.water.y - WATER.wade;
       const before = this.figure.cycle;
       this.figure.animate(this.mode === 'walking' ? moved : 0, this.mode === 'walking' ? speed : 0);
       if (this.mode === 'walking' && speed > 0.3 && this.city) {
@@ -1958,6 +2034,7 @@ export class ExploreSession {
           this.steps += strikes;
           this.options.audio?.footstep(surface, stepLoudness(speed));
         }
+      }
       }
     }
     this.sound(dt, intents);
@@ -1988,6 +2065,14 @@ export class ExploreSession {
       this.mode === 'walking' && this.walker ? this.walker : null,
     );
     this.updateVisitors(dt);
+    this.waterLife?.update(
+      dt,
+      this.elapsed,
+      this.focus(),
+      this.inside ? 0 : (VISITOR_CAP[this.tier] ?? 0),
+      this.mode === 'walking' && this.walker ? this.walker : null,
+      this.inside ? [] : (this.visitorLife?.visitors ?? []),
+    );
     if (!reduced) {
       this.waterTime += dt;
       this.water?.tick(this.waterTime);
@@ -2086,9 +2171,16 @@ export class ExploreSession {
       // Doing something inside (sitting, dancing) until a move key is pressed.
       if (this.doing && (intents.forward !== 0 || intents.right !== 0)) this.doing = null;
       if (this.doing) return;
+      const wet = this.inside ? null : this.waterLife?.explorerIn;
       stepWalker(
         this.walker,
-        { forward: intents.forward, right: intents.right, run: intents.run, yaw: this.yaw },
+        {
+          forward: intents.forward,
+          right: intents.right,
+          run: intents.run,
+          yaw: this.yaw,
+          water: wet ? (this.waterLife?.inRing ? 'ring' : wet.kind) : undefined,
+        },
         this.interiorMove ?? this.walk ?? this.move,
         h,
       );
@@ -2291,6 +2383,10 @@ export class ExploreSession {
       const action = spot ? spot.label : this.visitorNear() ? 'E: chat' : null;
       return [flash, said, action].filter(Boolean).join(' · ') || null;
     }
+    // In a pool: into a rubber ring, or out of it.
+    const wet = this.waterLife?.explorerIn;
+    if (wet?.kind === 'swim')
+      return this.waterLife?.inRing ? 'E: get out of the ring' : 'E: get into a rubber ring';
     const near = this.walker ? this.enterables()[0] : undefined;
     if (!near) {
       const r = this.rideNear();
@@ -2323,6 +2419,11 @@ export class ExploreSession {
         this.said = this.visitorLife.talkTo(person, this.walker);
         this.saidUntil = this.elapsed + VISITORS.chatLength;
       } else if (spot) this.useSpot(spot);
+      this.prompt = this.promptNow();
+      return;
+    }
+    if (this.waterLife?.explorerIn?.kind === 'swim') {
+      this.waterLife.toggleRing(this.world);
       this.prompt = this.promptNow();
       return;
     }
@@ -3075,6 +3176,24 @@ export class ExploreSession {
           ? (({ x, z }) => ({ x, z }))(moverAt(this.movers[0], this.movers[0].speed * this.elapsed))
           : null,
       },
+      water: {
+        sheets: this.waterLife?.waters.length ?? 0,
+        swimmers: this.waterLife?.swimmers.length ?? 0,
+        drops: this.waterLife?.splashes.live.drops ?? 0,
+        rings: this.waterLife?.splashes.live.rings ?? 0,
+        explorer: this.waterLife?.explorerIn
+          ? `${this.waterLife.explorerIn.kind}:${this.waterLife.explorerIn.style}`
+          : null,
+        ring: this.waterLife?.inRing ?? false,
+        list: (this.waterLife?.waters ?? []).map((w) => ({
+          family: w.family,
+          kind: w.kind,
+          x: (w.x0 + w.x1) / 2,
+          z: (w.z0 + w.z1) / 2,
+          y: w.y,
+          area: Math.round(w.area),
+        })),
+      },
       visitors: this.visitorDebug(),
       inside: this.inside
         ? {
@@ -3310,6 +3429,7 @@ export class ExploreSession {
       this.inside = null;
     }
     this.visitorCrowd?.dispose();
+    this.waterLife?.dispose();
     this.rides?.dispose();
     for (const rig of this.trafficRigs.values()) rig.dispose();
     for (const rig of this.trainRigs.values()) rig.dispose();

@@ -55,7 +55,12 @@ export interface WalkInput {
   readonly run: boolean;
   /** The camera's yaw: forward moves away from the camera. */
   readonly yaw: number;
+  /** In the water (`waters.ts`): wading through a pond, swimming, or floating in a ring. */
+  readonly water?: 'wade' | 'swim' | 'ring' | undefined;
 }
+
+/** Swimming speeds (metres a second): the crawl, flat out, and paddling a ring. */
+export const SWIM_SPEED = { swim: 1.05, sprint: 1.7, ring: 0.6 } as const;
 
 export const NO_WALK: WalkInput = { forward: 0, right: 0, run: false, yaw: 0 };
 
@@ -142,8 +147,15 @@ export function stepWalker(
     iz /= len;
   }
   // Wading is slow.
-  const wading = state.surface === 'water';
-  const top = (input.run && !wading ? RUN_SPEED : WALK_SPEED) * (wading ? 0.6 : 1);
+  const wading = state.surface === 'water' || input.water === 'wade';
+  const top =
+    input.water === 'swim'
+      ? input.run
+        ? SWIM_SPEED.sprint
+        : SWIM_SPEED.swim
+      : input.water === 'ring'
+        ? SWIM_SPEED.ring
+        : (input.run && !wading ? RUN_SPEED : WALK_SPEED) * (wading ? 0.6 : 1);
   const tx = ix * top;
   const tz = iz * top;
   const dvx = tx - state.vx;

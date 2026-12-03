@@ -16,7 +16,10 @@ export function mayHavePeople(file: string): boolean {
 }
 
 /** Takes the people and bicycles out of a loaded model's meshes; null when it has none. */
-export function cutBaked(root: Object3D): BakedFound | null {
+export function cutBaked(
+  root: Object3D,
+  isWater?: (x: number, y: number, z: number) => boolean,
+): BakedFound | null {
   root.updateMatrixWorld(true);
   const meshes: Mesh[] = [];
   root.traverse((o) => {
@@ -43,7 +46,7 @@ export function cutBaked(root: Object3D): BakedFound | null {
     const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as Material;
     return { material: material.name, positions: out };
   });
-  const scan = scanBaked(baked);
+  const scan = scanBaked(baked, isWater);
   meshes.forEach((mesh, k) => {
     const taken = scan.taken[k]!;
     if (!taken.some((t) => t === 1)) return;
@@ -58,5 +61,7 @@ export function cutBaked(root: Object3D): BakedFound | null {
     // Nothing left of it: not drawn at all.
     if (kept.length === 0) mesh.visible = false;
   });
-  return { people: scan.people, bikes: scan.bikes, riders: scan.riders };
+  const { taken: _taken, ...found } = scan;
+  void _taken;
+  return found;
 }
