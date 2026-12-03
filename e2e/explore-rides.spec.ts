@@ -71,15 +71,33 @@ async function runFrom(
     ([x, y, a]) => window.__cityBuilder!.exploreTeleport(x!, y!, a!, -0.25),
     [corner.x + u - 0.5, corner.y + v - 0.5, yaw],
   );
+  // The highest point is kept in the page every frame: reads from here, a quarter of a second
+  // apart on a slow runner, can fall either side of a bridge's crown.
+  await page.evaluate(() => {
+    const w = window as unknown as { __runTop: number; __running: boolean };
+    w.__runTop = 0;
+    w.__running = true;
+    const frame = (): void => {
+      const y = window.__cityBuilder?.explore()?.position.y ?? 0;
+      w.__runTop = Math.max(w.__runTop, y);
+      if (w.__running) requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  });
   await page.keyboard.down('Shift');
   await page.keyboard.down('KeyW');
-  let top = 0;
+  // Paced as before (each read takes a moment), so each run goes as far as it did.
   for (let t = 0; t < seconds * 4; t++) {
     await page.waitForTimeout(250);
-    top = Math.max(top, (await debug(page)).position.y);
+    await debug(page);
   }
   await page.keyboard.up('KeyW');
   await page.keyboard.up('Shift');
+  const top = await page.evaluate(() => {
+    const w = window as unknown as { __runTop: number; __running: boolean };
+    w.__running = false;
+    return w.__runTop;
+  });
   const p = (await debug(page)).position;
   return { u: p.x / 13 - corner.x, v: p.z / 13 - corner.y, top };
 }
@@ -148,16 +166,25 @@ test('rides the funfair: coaster, drop tower, carousel and helter-skelter', asyn
   // The roller coaster: up the lift hill, round the track and back to the station.
   await board(page, 'coaster', /roller coaster/);
   await page.keyboard.press('KeyV');
+  // Up the lift hill: the highest point reached, as for the other rides (a slow runner can read
+  // the debug state either side of the top).
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
+    .poll(async () => (await debug(page)).ridden?.top ?? 0, { timeout: 200_000 * CI_SLOWDOWN })
     .toBeGreaterThan(18);
+  expect((await debug(page)).ridden?.kind).toBe('coaster');
   await page.screenshot({ path: info.outputPath('coaster-lift-hill.png') });
-  // Over the top and down: it runs on (the full lap is the unit tests').
+  // Over the top and down (the full lap is the unit tests'). On a slow runner the rest of the lap
+  // can pass between two reads, back to the station and off: that is down too.
   await expect
-    .poll(async () => (await debug(page)).ride?.height ?? 0, { timeout: 120_000 * CI_SLOWDOWN })
-    .toBeLessThan(10);
+    .poll(
+      async () => {
+        const d = await debug(page);
+        return d.mode !== 'ride' || (d.ride?.height ?? 0) < 10;
+      },
+      { timeout: 120_000 * CI_SLOWDOWN },
+    )
+    .toBe(true);
   await page.screenshot({ path: info.outputPath('coaster-running.png') });
-  expect((await debug(page)).mode).toBe('ride');
 });
 
 test('walks into the velodrome and the amphitheatre ruins, and over the Japanese garden bridge', async ({

@@ -3227,6 +3227,10 @@ export class ExploreSession {
     this.walker.y = tunnel?.y ?? this.city?.groundHeight(this.walker.x, this.walker.z) ?? 0;
     this.yaw = yaw;
     this.walker.facing = yaw;
+    // Standing still where it lands: no stride carried over from where it was.
+    this.walker.vx = 0;
+    this.walker.vz = 0;
+    this.walker.vy = 0;
   }
 
   /**
