@@ -40,8 +40,15 @@
     saveSpeedUnit(unit);
   }
 
-  const promptKey = $derived(ui.prompt ? ui.prompt.split(':')[0]! : '');
-  const promptText = $derived(ui.prompt ? ui.prompt.slice(ui.prompt.indexOf(':') + 1).trim() : '');
+  // "E: get in", perhaps after a note ("“Hello!” · E: chat"): the key, what it does, and the note.
+  const promptParts = $derived.by(() => {
+    const parts = (ui.prompt ?? '').split(' · ');
+    const last = parts[parts.length - 1] ?? '';
+    const m = /^([A-Z]): (.*)$/.exec(last);
+    return m
+      ? { note: parts.slice(0, -1).join(' · '), key: m[1]!, text: m[2]! }
+      : { note: parts.join(' · '), key: '', text: '' };
+  });
   const branchText = $derived(
     ui.branch === -1 ? 'Left branch' : ui.branch === 1 ? 'Right branch' : 'Straight on',
   );
@@ -215,8 +222,9 @@
     <div class="bottom" aria-live="polite">
       {#if ui.prompt && !touchMode}
         <span class="panel prompt" data-testid="explore-prompt">
-          <kbd>{promptKey}</kbd>
-          {promptText}
+          {#if promptParts.note}<span class="note">{promptParts.note}</span>{/if}
+          {#if promptParts.key}<kbd>{promptParts.key}</kbd>
+            {promptParts.text}{/if}
         </span>
       {/if}
     </div>
@@ -480,6 +488,11 @@
     font-size: 15px;
     font-weight: 600;
     color: var(--text);
+  }
+
+  /* What someone said, or where the Explorer is, before the key to press. */
+  .prompt .note {
+    font-weight: 500;
   }
   .gauge {
     position: absolute;

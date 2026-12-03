@@ -131,6 +131,12 @@ const MODEL_RIDES: readonly [string, Ride][] = [
     'tractor-blue',
     { style: 'seated', hip: [-0.87, 1.92], grips: [-0.5, 2.08], feet: [-0.3, 1.35], side: 0 },
   ],
+  // The Air ambulance base's hangar tug: a low seat over its back axle (the cushion from -1.27 to
+  // -0.57 m, its top at about 0.95), the wheel ahead of it.
+  [
+    'tractor-hangar-tug',
+    { style: 'seated', hip: [-0.95, 1.03], grips: [-0.4, 1.32], feet: [-0.3, 0.55], side: 0 },
+  ],
   [
     'tractor-vintage-grey',
     { style: 'seated', hip: [-0.55, 1.13], grips: [-0.12, 1.45], feet: [-0.05, 0.62], side: 0 },

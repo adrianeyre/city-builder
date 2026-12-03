@@ -509,6 +509,19 @@ export function poseJoints(
     set('elbow_r', -(MathUtils.degToRad(carry.elbow) + Math.max(0, pose.elbowR - 0.08) * swing));
   }
   set('spine', pose.lean);
+  // Turns about the other axes: the head, the torso's twist and the arms out to the side (the
+  // body faces +z with its left at +x, so the left arm swings out about +z, the right about -z).
+  const turn = (name: string, y: number, z: number): void => {
+    const o = j(name);
+    if (!o) return;
+    o.rotation.y = y;
+    o.rotation.z = z;
+  };
+  turn('spine', pose.twist ?? 0, 0);
+  turn('neck', pose.headYaw ?? 0, 0);
+  set('neck', pose.headPitch ?? 0);
+  turn('shoulder_l', 0, pose.raiseL ?? 0);
+  if (!carry) turn('shoulder_r', 0, -(pose.raiseR ?? 0));
   const pelvis = j('pelvis');
   const rest = build.joints['pelvis'] ?? DEFAULT_BUILD.joints['pelvis']!;
   if (pelvis) pelvis.position.y = rest[1] + pose.bob - 0.012 * Math.max(pose.kneeL, pose.kneeR);

@@ -151,14 +151,14 @@ export function withAirportVehicles(manifest: Manifest): Manifest {
 }
 
 /** Flat ground markings that may lie inside a box: left in the Airport's model. */
-const GROUND =
+export const GROUND =
   /^(lawn|grass|asphalt|tarmac|concrete|line_|paint_(white|yellow)|custom_pad|custom_glow_(rwy|appr))/;
 /** A triangle lower than this everywhere is lying on the apron (metres above its ground). */
-const FLAT = 0.04;
+export const FLAT = 0.04;
 /** The parts of a wheel, gathered into its own node to turn. */
 const WHEEL = /^(custom_)?(tyre|steel_wheel|hub_grey|rubber)/;
 
-interface Taken {
+export interface Taken {
   readonly material: Material;
   /** Unindexed positions and normals, in the vehicle's space. */
   readonly positions: number[];
@@ -268,7 +268,7 @@ interface Wheel {
 }
 
 /** A vehicle's model: its body, and each wheel as a `wheel_*` node about its centre. */
-function vehicleScene(parts: readonly Taken[]): Object3D {
+export function vehicleScene(parts: readonly Taken[]): Object3D {
   const scene = new Group();
   const body = new Group();
   body.name = 'model';

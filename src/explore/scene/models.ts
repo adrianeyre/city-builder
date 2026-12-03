@@ -34,6 +34,7 @@ import { isFlashMaterial } from '../speedCameras';
 import { signalLensOf, type SignalLens } from '../signalLenses';
 import type { ModelEntry } from '../manifest';
 import { isSoftPlanting, surfaceClass } from './surfaces';
+import { cutBaked, mayHavePeople, type BakedFound } from './bakedCut';
 
 /** Geometry of one kind of surface in a model, with colour and surface attributes baked in. */
 export interface Part {
@@ -439,6 +440,8 @@ export class ModelLibrary {
    */
   private readonly splits = new Map<string, (root: Object3D) => Map<string, Object3D>>();
   private readonly derivedFrom = new Map<string, string>();
+  /** The people and bicycles cut out of each Building's model as it loaded (`bakedCut.ts`). */
+  private readonly baked = new Map<string, BakedFound>();
   /** Bytes downloaded so far. */
   bytes = 0;
 
@@ -513,6 +516,10 @@ export class ModelLibrary {
             );
             this.ready.set(name, derived);
           }
+        if (mayHavePeople(file)) {
+          const found = cutBaked(gltf.scene);
+          if (found) this.baked.set(file, found);
+        }
         const model = prepareModel(gltf, url, keepApart, indexed);
         this.ready.set(file, model);
         return model;
@@ -528,6 +535,11 @@ export class ModelLibrary {
   /** A model already loaded, by its file. */
   get(file: string): PreparedModel | undefined {
     return this.ready.get(file);
+  }
+
+  /** The people and bicycles that were modelled into a loaded Building's file, if any. */
+  bakedOf(file: string): BakedFound | undefined {
+    return this.baked.get(file);
   }
 
   /** Loads the model for a frame from the manifest (and its distant stand-in when it has one). */

@@ -64,6 +64,14 @@ _Avoid_: Costume, clothes, skin
 A person walking the pavements, on the map and in Explore, each dressed at random from the Explorer's own Figures, hair styles and Outfits (and, in Explore, held items). Decoration only, like the moving vehicles: pedestrians are not simulated residents, never issue a Command and are not saved.
 _Avoid_: Citizen (citizens are simulated residents), NPC, walker (the Explorer walks), passer-by
 
+**Visitor**:
+A person at a Building in Explore, standing, sitting or queueing where the Building's model shows people, or in the Room inside it. Visitors queue, chat, dance, cheer, play, sit and stroll as suits the Building, and answer the Explorer who chats to them. Decoration only, like Pedestrians: not simulated residents and not saved.
+_Avoid_: NPC, citizen (citizens are simulated residents), Pedestrian (Pedestrians walk the pavements)
+
+**Room**:
+The inside of a Building in Explore, which the Explorer walks into from its wall: furnished for the kind of Building (a club's dance floor and bar, a theatre's seats and stage, a shop's aisles and till), with Visitors in it, seats to sit on and things to do. It is made up as the Explorer goes in, the same each time, and is not part of the city or its save. Open-air places (parks, pitches, plazas) have none: they are walked round.
+_Avoid_: Interior level, scene, indoor map
+
 **Layer**:
 A city-wide per-tile measure such as land value, pollution, crime or happiness, shown to the player as a heatmap.
 _Avoid_: Overlay (that is the visual of a layer), map

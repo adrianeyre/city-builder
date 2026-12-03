@@ -213,6 +213,10 @@ export interface DebugHooks {
    * given), parked emergency vehicle or train; false when there is none.
    */
   exploreStandBeside(kind: 'parked' | 'emergency' | 'train', model?: string): boolean;
+  /** Takes the Explorer into the room inside a Building with `frame`; false when it has none. */
+  exploreRoom(frame: string): boolean;
+  /** Inside a room, stands the Explorer where they can use a spot of `kind` (`dance`, `sit`...). */
+  exploreToSpot(kind: string): boolean;
   /** Puts the Explorer at the boarding point of the nearest ride of `kind` (`wheel`, `coaster`...). */
   exploreStandAtRide(kind: string): boolean;
   /** Opens Explore on a tile, as dropping the Explorer pin there does. */
@@ -646,6 +650,8 @@ export class Game implements InputTarget {
       exploreAt: (x, y) => this.enterExplore({ x, y }),
       exploreStandBeside: (kind, model) => this.exploreSession?.standBeside(kind, model) ?? false,
       exploreStandAtRide: (kind) => this.exploreSession?.standAtRide(kind) ?? false,
+      exploreRoom: (frame) => this.exploreSession?.enterRoom(frame) ?? false,
+      exploreToSpot: (kind) => this.exploreSession?.standAtSpot(kind) ?? false,
       saveHash: async () => {
         const save = await this.snapshot();
         const bytes = new TextEncoder().encode(JSON.stringify(save));
