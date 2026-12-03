@@ -6,6 +6,19 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.2.0](https://github.com/adrianeyre/city-builder/compare/v1.1.1...v1.2.0) (2026-12-03)
+
+### Features
+
+* **explore:** bring the attractions to life ([0963911](https://github.com/adrianeyre/city-builder/commit/09639112c390823f93b034d7d469e7c40fc72016))
+* **explore:** swim in pools, float in rubber rings and wade with a splash ([f7eb374](https://github.com/adrianeyre/city-builder/commit/f7eb3744664f71ccbce3b9f3accec5c931636746))
+* **explore:** warm the animals ahead of need, lift the butterflies into view, and list the new controls ([6e8c807](https://github.com/adrianeyre/city-builder/commit/6e8c8079b723aa142f1b60f4dd7bac892a14a065))
+
+### Bug Fixes
+
+* **explore:** reach a ridden bicycle's handlebars, and fold its kickstand up ([c91d06b](https://github.com/adrianeyre/city-builder/commit/c91d06be93c11def9fe17976605dcd660971a851))
+* **explore:** stand on pavements and asphalt on foot; name where the Explorer is; keep the top bar one length ([335811b](https://github.com/adrianeyre/city-builder/commit/335811bef9971a73990ae5c7bb9964a8118384e9))
+
 ## [1.1.1](https://github.com/adrianeyre/city-builder/compare/v1.1.0...v1.1.1) (2026-12-03)
 
 ### Bug Fixes
