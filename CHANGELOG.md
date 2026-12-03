@@ -6,6 +6,18 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.1.0](https://github.com/adrianeyre/city-builder/compare/v1.0.0...v1.1.0) (2026-12-03)
+
+### Features
+
+* **explore:** finish vehicles cut out of Buildings as vehicles ([2849eca](https://github.com/adrianeyre/city-builder/commit/2849eca9c483406ed822b79733203aa58d06a9e7))
+* **explore:** living visitors, drivable baked vehicles and rooms inside Buildings ([18dafb8](https://github.com/adrianeyre/city-builder/commit/18dafb8753f8384da4ee19a10099f3c4b85788f6))
+* **explore:** row the boating lake's boats, drive the circus wagon, tow the farm trailers ([a986318](https://github.com/adrianeyre/city-builder/commit/a9863186cacbf655e001b56b1d3df63c3bbce19a))
+
+### Bug Fixes
+
+* **footer:** open the Changelog when a version is listed twice ([c11c2dd](https://github.com/adrianeyre/city-builder/commit/c11c2dd57681454e1927f7ab1362ba796d41d3c0))
+
 ## 1.0.0 (2026-12-02)
 
 ### Features
