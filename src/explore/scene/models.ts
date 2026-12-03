@@ -35,6 +35,12 @@ import { signalLensOf, type SignalLens } from '../signalLenses';
 import type { ModelEntry } from '../manifest';
 import { isSoftPlanting, surfaceClass } from './surfaces';
 import { cutBaked, mayHavePeople, type BakedFound } from './bakedCut';
+import { inSheets, levelSheets, waterSheets } from './waters';
+import { courseFromRing, type Course } from '../racing';
+import { cutGate, hasGate } from './gates';
+import type { ModelGate } from '../gates';
+import type { ModelWater } from '../waters';
+import { cutKickstand, hasKickstand } from './kickstand';
 
 /** Geometry of one kind of surface in a model, with colour and surface attributes baked in. */
 export interface Part {
@@ -66,6 +72,11 @@ export interface PreparedModel {
   readonly min: Vector3;
   readonly max: Vector3;
   readonly triangles: number;
+}
+
+/** Glazed walls with no room modelled behind them: drawn solid. */
+export function isCurtainWall(material: string): boolean {
+  return /aqua_glass/.test(material);
 }
 
 /** The key speed cameras' flash lenses are gathered under. */
@@ -152,7 +163,10 @@ function addMesh(
   const index = geometry.index;
   const count = index ? index.count : pos.count;
   const name = material?.name ?? '';
-  const transparent = !!material && (material.transparent || material.opacity < 0.99);
+  // A Building's curtain wall (the aquarium's) is glazing with nothing modelled behind it: drawn
+  // as see-through it showed an empty shell, so it is drawn as solid, reflective glass.
+  const transparent =
+    !!material && (material.transparent || material.opacity < 0.99) && !isCurtainWall(name);
   const out = transparent ? clear : solid;
   const base3 = material?.color ?? new Color(1, 1, 1);
   const rough = material?.roughness ?? 0.8;
@@ -257,7 +271,7 @@ export type KeepApart = (name: string) => boolean;
  * propeller and engine fans (left in the body, these could never turn).
  */
 export const VEHICLE_NODES: KeepApart = (name) =>
-  /^(wheel_|car_\d|crank$|rotor$|tail_rotor$|prop$|fan_)/.test(name);
+  /^(wheel_|car_\d|crank$|stand$|gate$|rotor$|tail_rotor$|prop$|fan_)/.test(name);
 
 /**
  * Turns a loaded GLB into a prepared model. `indexed` keeps the GLB's indexing (each vertex once,
@@ -421,6 +435,31 @@ export function collisionTriangles(part: Part): { positions: Float32Array; soft:
   return { positions, soft };
 }
 
+/** Whether a model file is a go-kart circuit (full or distance model). */
+export function isKartTrack(file: string): boolean {
+  return /(^|\/)buildings\/gokart_/.test(file);
+}
+
+/**
+ * Paves a go-kart circuit: the art lays its run-off and infield as lawn, which reads as a field
+ * of green round a thin ribbon of track; a karting venue is tarmac all over. The lawn's meshes
+ * take the track's own tarmac material (and so its surface and colour).
+ */
+export function paveKartTrack(root: Object3D): number {
+  let tarmac: Material | null = null;
+  const lawn: Mesh[] = [];
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    const m = mesh.material as Material;
+    if (/kart_tarmac/.test(m.name)) tarmac = m;
+    else if (/^(lawn|lawn_tile|grass)$/.test(m.name)) lawn.push(mesh);
+  });
+  if (!tarmac) return 0;
+  for (const mesh of lawn) mesh.material = tarmac;
+  return lawn.length;
+}
+
 /**
  * Fetches and prepares GLB files with a few downloads at once, caching each file. One per Explore
  * visit: `dispose` frees everything it loaded.
@@ -442,6 +481,12 @@ export class ModelLibrary {
   private readonly derivedFrom = new Map<string, string>();
   /** The people and bicycles cut out of each Building's model as it loaded (`bakedCut.ts`). */
   private readonly baked = new Map<string, BakedFound>();
+  /** The gates cut out of each Building's model to swing open (`scene/gates.ts`). */
+  private readonly gates = new Map<string, ModelGate[]>();
+  /** The water sheets of each Building's model (`scene/waters.ts`). */
+  private readonly waters = new Map<string, ModelWater[]>();
+  /** The course round each racecourse's turf (`racing.ts`). */
+  private readonly courses = new Map<string, Course>();
   /** Bytes downloaded so far. */
   bytes = 0;
 
@@ -516,8 +561,27 @@ export class ModelLibrary {
             );
             this.ready.set(name, derived);
           }
+        // A go-kart circuit is paved all over: its lawn becomes the track's tarmac.
+        if (isKartTrack(file)) paveKartTrack(gltf.scene);
+        // A bicycle's kickstand is cut out to fold up while it is ridden.
+        if (hasKickstand(file)) cutKickstand(gltf.scene);
+        // A dog park's inner gate is cut out to swing open (`scene/gates.ts`).
+        if (hasGate(file)) {
+          const gate = cutGate(gltf.scene, file);
+          if (gate) this.gates.set(file, [gate]);
+        }
         if (mayHavePeople(file)) {
-          const found = cutBaked(gltf.scene);
+          const family = (file.split('/').pop() ?? '').split('_')[0] ?? '';
+          const sheets = waterSheets(gltf.scene, family);
+          if (sheets.length > 0) this.waters.set(file, sheets);
+          // A racecourse's turf: the horses race round it (`racing.ts`).
+          if (family === 'racecourse') {
+            const turf = levelSheets(gltf.scene, (m) => /rc_turf/.test(m));
+            const tris = turf.flatMap((t) => [...t.tris]);
+            const course = courseFromRing(tris, Math.max(0, ...turf.map((t) => t.y)));
+            if (course) this.courses.set(file, course);
+          }
+          const found = cutBaked(gltf.scene, (x, y, z) => inSheets(sheets, x, y, z));
           if (found) this.baked.set(file, found);
         }
         const model = prepareModel(gltf, url, keepApart, indexed);
@@ -537,9 +601,24 @@ export class ModelLibrary {
     return this.ready.get(file);
   }
 
+  /** The gates cut out of a loaded Building's file to swing open, if any. */
+  gatesOf(file: string): readonly ModelGate[] | undefined {
+    return this.gates.get(file);
+  }
+
   /** The people and bicycles that were modelled into a loaded Building's file, if any. */
   bakedOf(file: string): BakedFound | undefined {
     return this.baked.get(file);
+  }
+
+  /** The racing course round a loaded racecourse's turf, if it has one. */
+  courseOf(file: string): Course | undefined {
+    return this.courses.get(file);
+  }
+
+  /** The water sheets of a loaded Building's file, if it has any. */
+  watersOf(file: string): readonly ModelWater[] | undefined {
+    return this.waters.get(file);
   }
 
   /** Loads the model for a frame from the manifest (and its distant stand-in when it has one). */

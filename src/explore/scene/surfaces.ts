@@ -41,7 +41,7 @@ const RULES: readonly [RegExp, Surface][] = [
   [/^iris$/, Surface.Iris],
   [/^(grass|lawn)(_(dark|light|tile|tile_b))?$/, Surface.Lawn],
   [/^glass_tint/, Surface.Glazing],
-  [/^glass|window|skylight/, Surface.Glass],
+  [/^glass|window|skylight|aqua_glass/, Surface.Glass],
   [/brick/, Surface.Brick],
   [/^roof_(red|terracotta|tile)/, Surface.RoofTile],
   [/^roof_(slate|green|copper)|^slate/, Surface.Slate],

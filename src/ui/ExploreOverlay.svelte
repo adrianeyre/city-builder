@@ -49,6 +49,14 @@
       ? { note: parts.slice(0, -1).join(' · '), key: m[1]!, text: m[2]! }
       : { note: parts.join(' · '), key: '', text: '' };
   });
+  /** What the Explorer is doing when not on foot, in the Run button's place. */
+  const MODE_NAMES: Readonly<Record<string, string>> = {
+    walking: 'Walking',
+    driving: 'Driving',
+    flying: 'Flying',
+    train: 'On a train',
+    ride: 'On a ride',
+  };
   const branchText = $derived(
     ui.branch === -1 ? 'Left branch' : ui.branch === 1 ? 'Right branch' : 'Straight on',
   );
@@ -133,6 +141,12 @@
           <span>{ui.running ? 'Running' : 'Walking'}</span>
           <kbd>R</kbd>
         </button>
+      {:else}
+        <!-- The same width as the Run button, so the row never changes length. -->
+        <span class="panel chip run static" data-testid="explore-moving">
+          <Icon name="run" />
+          <span>{MODE_NAMES[ui.mode]}</span>
+        </span>
       {/if}
       <button
         type="button"
@@ -188,8 +202,35 @@
           <dd>
             <kbd>E</kbd> at an observation wheel's platform, or a funfair's carousel, roller
             coaster, drop tower or helter-skelter, to go on it; look round as it carries you, and
-            <kbd>E</kbd> to get off when it stops
+            <kbd>E</kbd> to get off when it stops (if the coaster's train is out, wait on the platform
+            for it)
           </dd>
+          <dt>Swim</dt>
+          <dd>
+            Walk into a pool to swim, <kbd>Shift</kbd> to swim fast; <kbd>E</kbd> to get into or out of
+            a rubber ring
+          </dd>
+          <dt>Horses</dt>
+          <dd>
+            <kbd>E</kbd> by a horse to ride it, <kbd>Shift</kbd> to gallop, <kbd>E</kbd> to get off
+          </dd>
+          <dt>Shows</dt>
+          <dd>
+            Walk into the circus or the football stadium, climb the stands and <kbd>E</kbd> by a free
+            seat to sit and watch
+          </dd>
+          <dt>Ice rink</dt>
+          <dd>
+            Walk onto the ice to skate: push off with the move keys, let go to glide, push back to
+            stop
+          </dd>
+          <dt>Skate park</dt>
+          <dd>
+            <kbd>E</kbd> by a skateboard, scooter or rollerskates to take them; push off with the
+            move keys, let go to roll on, push back to brake, <kbd>E</kbd> to put them down
+          </dd>
+          <dt>Gates</dt>
+          <dd><kbd>E</kbd> at the dog park's inner gate to open or shut it</dd>
           <dt>Explorer</dt>
           <dd><kbd>O</kbd> choose the Figure and Outfit</dd>
           <dt>Back</dt>
@@ -228,6 +269,13 @@
         </span>
       {/if}
     </div>
+
+    {#if ui.place && !touchMode && !(ui.mode === 'flying' && ui.aircraft)}
+      <div class="place panel" data-testid="explore-place" aria-live="polite">
+        <span class="label">You are at</span>
+        <strong>{ui.place}</strong>
+      </div>
+    {/if}
 
     {#if ui.mode === 'flying' && ui.aircraft && !touchMode}
       <section
@@ -406,6 +454,42 @@
   }
   .chip.static {
     font-weight: 500;
+  }
+  /* Fixed widths, so the row stays the same length whatever the chips say. */
+  [data-testid='explore-camera'] {
+    justify-content: center;
+    min-inline-size: 9.5rem;
+  }
+  .run {
+    justify-content: flex-start;
+    min-inline-size: 8.25rem;
+  }
+  /* Where the Explorer is: a card of one size in the bottom-right corner. */
+  .place {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: grid;
+    gap: 2px;
+    inline-size: 15rem;
+    padding: 10px 16px;
+  }
+  .place .label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .place strong {
+    overflow: hidden;
+    color: var(--text);
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 700px) {
+    .place {
+      display: none;
+    }
   }
   .back {
     padding-inline-start: 10px;

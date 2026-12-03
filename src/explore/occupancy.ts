@@ -433,9 +433,10 @@ export interface PlacedFootprint {
   readonly mask?: number;
   /**
    * Whether its floors are stood on (true when left out). A road or railway tile's surface is the
-   * ground's own, so only its obstacles count.
+   * ground's own as far as vehicles go, so only its obstacles count for them; people on foot stand
+   * on its pavements (`'walker'`).
    */
-  readonly floors?: boolean;
+  readonly floors?: boolean | 'walker';
 }
 
 /** A tree trunk (or post) to walk round: a circle in world metres. */
@@ -558,7 +559,12 @@ export class Obstacles {
           if (seen.has(p)) continue;
           seen.add(p);
           const ry = y - p.ground;
-          if (bit === BLOCK_WALKER && p.footprint.hasDeck && p.floors !== false) {
+          if (
+            bit === BLOCK_WALKER &&
+            p.footprint.hasDeck &&
+            p.floors !== false &&
+            p.floors !== 'walker'
+          ) {
             if (ry < -1.2 || ry > DECK_MAX + 1) continue;
             if (this.deckHits(p, x, z, r, ry)) return true;
             continue;
@@ -624,7 +630,13 @@ export class Obstacles {
    * The highest model floor (platform, kerb, step) at (x, z) no more than `reach` above `y`, as a
    * height in metres, or null when there is none.
    */
-  floorAt(x: number, z: number, y: number, reach: number): number | null {
+  floorAt(
+    x: number,
+    z: number,
+    y: number,
+    reach: number,
+    who: 'walker' | 'vehicle' = 'vehicle',
+  ): number | null {
     const s = this.tileSize;
     const tx = Math.floor(x / s);
     const ty = Math.floor(z / s);
@@ -632,6 +644,8 @@ export class Obstacles {
     let best: number | null = null;
     for (const p of this.byTile.get(this.key(tx, ty)) ?? []) {
       if (p.floors === false || Math.abs(p.ground - y) > FLOOR_MAX + 0.6) continue;
+      const walkway = p.floors === 'walker';
+      if (walkway && who !== 'walker') continue;
       const cell = cellAt(p, x, z);
       if (cell < 0) continue;
       const f = p.footprint.floor[cell]!;

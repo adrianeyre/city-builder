@@ -12,6 +12,15 @@
 import type { BakedPerson } from './bakedPeople';
 import { hash01 } from './parking';
 import type { Mood } from './visitors';
+import {
+  hitsBoards,
+  planCircus,
+  planGallery,
+  planMill,
+  planRink,
+  planStadium,
+  type Venue,
+} from './venues';
 
 /** The kinds of room. */
 export type InteriorKind =
@@ -32,7 +41,12 @@ export type InteriorKind =
   | 'garage'
   | 'works'
   | 'sport'
-  | 'hall';
+  | 'hall'
+  | 'circus'
+  | 'stadium'
+  | 'rink'
+  | 'mill'
+  | 'gallery';
 
 /** Each Building family's room; families missing here are open to the sky (parks, pitches...). */
 const KIND_OF: Readonly<Record<string, InteriorKind>> = {
@@ -44,7 +58,8 @@ const KIND_OF: Readonly<Record<string, InteriorKind>> = {
   concerthall: 'theatre',
   operahouse: 'theatre',
   conservatoire: 'theatre',
-  circus: 'theatre',
+  circus: 'circus',
+  stadium: 'stadium',
   courthouse: 'theatre',
   townhall: 'theatre',
   cinema: 'cinema',
@@ -91,9 +106,9 @@ const KIND_OF: Readonly<Record<string, InteriorKind>> = {
   observatory: 'museum',
   lighthouse: 'museum',
   clocktower: 'museum',
-  windmill: 'museum',
+  windmill: 'mill',
   watertower: 'museum',
-  obstower: 'museum',
+  obstower: 'gallery',
   butterflyhouse: 'museum',
   biodome: 'museum',
   palmhouse: 'museum',
@@ -127,13 +142,54 @@ const KIND_OF: Readonly<Record<string, InteriorKind>> = {
   solartower: 'works',
   prison: 'hall',
   sportscentre: 'sport',
-  icerink: 'sport',
+  icerink: 'rink',
   climbing: 'sport',
   velodrome: 'sport',
 };
 
 /** What a family is called, where its name is not just the family's own word. */
 const NAMES: Readonly<Record<string, string>> = {
+  abbeyruins: 'Abbey ruins',
+  adventureplay: 'Adventure playground',
+  arch: 'Memorial arch',
+  basketball: 'Basketball court',
+  bmx: 'BMX track',
+  boatinglake: 'Boating lake',
+  bowlinggreen: 'Bowling green',
+  busstop: 'Bus stop',
+  cityfarm: 'City farm',
+  climbing: 'Climbing centre',
+  communitygarden: 'Community garden',
+  cricket: 'Cricket ground',
+  dogpark: 'Dog park',
+  duckpond: 'Duck pond',
+  gallery: 'Art gallery',
+  gokart: 'Go-kart track',
+  golf: 'Golf course',
+  hedgemaze: 'Hedge maze',
+  japanesegarden: 'Japanese garden',
+  largepark: 'Park',
+  marketcross: 'Market cross',
+  meadow: 'Wildflower meadow',
+  minigolf: 'Mini golf',
+  observationwheel: 'Observation wheel',
+  outdoorgym: 'Outdoor gym',
+  picnic: 'Picnic area',
+  raintanks: 'Rain tanks',
+  rockgarden: 'Rock garden',
+  rosegarden: 'Rose garden',
+  sculpturegarden: 'Sculpture garden',
+  skatepark: 'Skate park',
+  smallpark: 'Park',
+  solarfarm: 'Solar farm',
+  splashpad: 'Splash pad',
+  stadium: 'Football stadium',
+  stonecircle: 'Stone circle',
+  tennis: 'Tennis courts',
+  waterpark: 'Water park',
+  windfarm: 'Wind farm',
+  windpump: 'Wind pump',
+  windturbine: 'Wind turbine',
   airambulance: 'Air ambulance base',
   ambulance: 'Ambulance station',
   artschool: 'Art school',
@@ -241,7 +297,15 @@ export type ItemType =
   | 'workbench'
   | 'treadmill'
   | 'cabinet'
-  | 'court';
+  | 'court'
+  | 'hoarding'
+  | 'millstone'
+  | 'shaft'
+  | 'sack'
+  | 'ladder'
+  | 'grainbin'
+  | 'liftcore'
+  | 'telescope';
 
 export interface Item {
   readonly type: ItemType;
@@ -276,7 +340,7 @@ export interface Spot {
   readonly seat?: { readonly height: number; readonly yaw: number };
 }
 
-export interface InteriorPlan {
+export interface InteriorPlan extends Venue {
   readonly kind: InteriorKind;
   readonly name: string;
   readonly mood: Mood;
@@ -369,8 +433,8 @@ class Planner {
   }
 
   /** A chair (or stool, sofa, pew place) at (x, z) facing `yaw`; someone sits in it at `busy`. */
-  seat(x: number, z: number, yaw: number, height: number, busy: number): void {
-    if (this.r() < busy) this.person(x, z, yaw, height);
+  seat(x: number, z: number, yaw: number, height: number, busy: number, y = 0): void {
+    if (this.r() < busy) this.person(x, z, yaw, y + height, y);
     else
       this.spots.push({
         kind: 'sit',
@@ -423,6 +487,15 @@ function roomSize(
   kind: InteriorKind,
   footprint: { x: number; y: number },
 ): { width: number; depth: number; height: number } {
+  // The big rooms are their own size.
+  const own: Partial<Record<InteriorKind, Size>> = {
+    circus: { width: 32, depth: 32, height: 14 },
+    stadium: { width: 72, depth: 104, height: 24 },
+    rink: { width: 34, depth: 48, height: 10 },
+    mill: { width: 11, depth: 11, height: 4.2 },
+    gallery: { width: 17, depth: 17, height: 3.4 },
+  };
+  if (own[kind]) return own[kind]!;
   const tall: Partial<Record<InteriorKind, number>> = {
     theatre: 7,
     cinema: 6.5,
@@ -470,6 +543,11 @@ const MOODS: Readonly<Record<InteriorKind, Mood>> = {
   works: 'calm',
   sport: 'exercise',
   hall: 'calm',
+  circus: 'audience',
+  stadium: 'sport',
+  rink: 'exercise',
+  mill: 'calm',
+  gallery: 'calm',
 };
 
 /** The room inside a Building (`frame`), the same each time for the same `seed`. */
@@ -556,7 +634,44 @@ function dining(p: Planner, x: number, z: number, busy: number, round = false): 
     if (p.add('chair', cx, cz, yaw, 0.5, 0.5, 0.9)) p.seat(cx, cz, yaw, SEAT.chair, busy);
 }
 
-const LAYOUTS: Readonly<Record<InteriorKind, (p: Planner, s: Size, family: string) => Style>> = {
+const LAYOUTS: Readonly<
+  Record<InteriorKind, (p: Planner, s: Size, family: string) => Style & Venue>
+> = {
+  circus: (p) => ({
+    ...planCircus(p),
+    floor: 'wood',
+    wall: 0xc8202f,
+    accent: 0xf4c430,
+    light: 'dim',
+  }),
+  stadium: (p) => ({
+    ...planStadium(p),
+    floor: 'stone',
+    wall: 0x2b4f8e,
+    accent: 0xd33b2c,
+    light: 'cool',
+  }),
+  rink: (p) => ({
+    ...planRink(p),
+    floor: 'tile',
+    wall: 0x9fb8cf,
+    accent: 0x2d4f8e,
+    light: 'cool',
+  }),
+  mill: (p) => ({
+    ...planMill(p),
+    floor: 'wood',
+    wall: 0x8f4a35,
+    accent: 0x5a3b22,
+    light: 'warm',
+  }),
+  gallery: (p) => ({
+    ...planGallery(p),
+    floor: 'stone',
+    wall: 0xe8edf2,
+    accent: 0x2f6fb5,
+    light: 'cool',
+  }),
   club(p, s) {
     // The dance floor in the middle, the DJ at the back, the bar down one side, booths down the other.
     const fw = Math.min(8, s.width - 7);
@@ -1261,6 +1376,18 @@ export function interiorHits(plan: InteriorPlan, x: number, z: number, r: number
   if (x < r || x > plan.width - r || z > plan.depth - r) return true;
   // The door's gap in the near wall lets nobody out: the Explorer leaves with E.
   if (z < r) return true;
+  // Round walls (a tent, a mill, a gallery); the doorway is where the circle meets the near wall.
+  if (plan.round !== undefined) {
+    const d = Math.hypot(x - plan.width / 2, z - plan.depth / 2);
+    if (d > plan.round - r && !(z < 2 && Math.abs(x - plan.door.x) < DOOR.width / 2)) return true;
+  }
+  const show = plan.show;
+  // The ring's kerb: nobody but the artistes in the ring.
+  if (show?.kind === 'circus') {
+    const d = Math.hypot(x - show.ring.x, z - show.ring.z);
+    if (d < show.ring.r + 0.35 + r) return true;
+  }
+  if (show?.kind === 'skating' && hitsBoards(show.ice, x, z, r)) return true;
   for (const it of plan.items) {
     if (!it.solid) continue;
     const e = itemExtent(it);

@@ -183,6 +183,8 @@ export interface ExploreUi {
   readonly altitude: number;
   readonly throttle: number;
   readonly airborne: boolean;
+  /** The place the Explorer is at (a Building's grounds or its room), or null. */
+  readonly place: string | null;
 }
 
 /** The Explorer pin on its way to the map: the tile under it (null off the map). */

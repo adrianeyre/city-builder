@@ -15,6 +15,7 @@ import {
   createRide,
   DROP,
   DropRide,
+  MAT_FRAME,
   SlideRide,
   WheelRide,
 } from '../../src/explore/rides';
@@ -208,6 +209,49 @@ describe('roller coaster', () => {
   });
 });
 
+describe('roller coaster queue and seats', () => {
+  const spec = rideOf('buildings/funfair_l1_4x4_a', 'coaster');
+
+  it('lets the Explorer queue while the train is out, and seats them when it comes back', () => {
+    const c = new CoasterRide(spec);
+    // Wait for it to leave the station.
+    while (c.phase === 'wait') c.update(1 / 30);
+    expect(c.canBoard()).toBe(true);
+    expect(c.board()).toBe(true);
+    expect(c.label).toMatch(/Waiting/);
+    expect(c.rider()!.seat).toBeNull();
+    let t = 0;
+    while (c.label.startsWith('Waiting') && t < 60) {
+      c.update(1 / 30);
+      t += 1 / 30;
+    }
+    // Hurried back for them: well under a whole lap's time.
+    expect(t).toBeLessThan(30);
+    expect(c.rider()!.seat).not.toBeNull();
+    // Then off on the next lap with them aboard.
+    const stopped = (): boolean => c.phase === 'wait';
+    while (stopped() && t < 90) {
+      c.update(1 / 30);
+      t += 1 / 30;
+    }
+    expect(stopped()).toBe(false);
+  });
+
+  it('seats four to a car, two by two, above the rails and facing along them', () => {
+    const c = new CoasterRide(spec);
+    expect(c.seats).toBe(spec.cars * 4);
+    const { p, t } = c.carFrame(1);
+    const seats = [0, 1, 2, 3].map((k) => c.seat(1, k));
+    for (const s of seats) {
+      expect(s.at.y - p.y).toBeGreaterThan(0.5);
+      expect(new Vector3(0, 0, 1).applyQuaternion(s.turn).dot(t)).toBeGreaterThan(0.99);
+    }
+    // Side by side across the car, and one row behind the other.
+    expect(seats[0]!.at.distanceTo(seats[1]!.at)).toBeCloseTo(0.52, 1);
+    expect(seats[0]!.at.clone().sub(seats[2]!.at).dot(t)).toBeGreaterThan(0.6);
+  });
+});
+
 describe('helter-skelter', () => {
   const spec = rideOf('buildings/funfair_l1_4x4_a', 'slide');
 
@@ -236,6 +280,40 @@ describe('helter-skelter', () => {
     expect(turned).toBeGreaterThan(Math.PI * 4);
     expect(s.rider()!.at.y).toBeLessThan(1.5);
     expect(s.exitPoint().y).toBeLessThan(1.5);
+  });
+
+  it('banks the rider into the curve round the tower, leant back on a mat', () => {
+    const s = new SlideRide(spec);
+    s.board();
+    let banked = 0;
+    let mats = 0;
+    while (!s.done) {
+      s.update(1 / 60);
+      if (s.phase !== 'slide') continue;
+      const r = s.rider()!;
+      const up = new Vector3(0, 1, 0).applyQuaternion(r.turn);
+      banked = Math.max(banked, Math.acos(Math.min(1, up.y)));
+      mats = Math.max(mats, s.parts().filter((p) => p.frame === MAT_FRAME).length);
+    }
+    expect(banked).toBeGreaterThan(0.2);
+    expect(banked).toBeLessThan(1.2);
+    expect(mats).toBeGreaterThanOrEqual(1);
+  });
+
+  it('sends other people up and down it, one after another and never into each other', () => {
+    const s = new SlideRide(spec, 3);
+    let most = 0;
+    let closest = Infinity;
+    for (let t = 0; t < 120; t += 1 / 30) {
+      s.update(1 / 30);
+      const on = s.others.filter((o) => o.phase === 'slide' && o.s < s.track.length);
+      most = Math.max(most, on.length);
+      for (const a of on)
+        for (const b of on) if (a !== b) closest = Math.min(closest, Math.abs(a.s - b.s));
+    }
+    expect(most).toBeGreaterThanOrEqual(1);
+    expect(closest).toBeGreaterThan(1.5);
+    expect(s.sliders().every((x) => x.at.y > -0.5)).toBe(true);
   });
 });
 

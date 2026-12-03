@@ -42,9 +42,66 @@ export interface BakedBike {
   readonly yaw: number;
 }
 
+/**
+ * Someone in the water (swimming, floating, in a rubber ring): their middle on the water and the
+ * way their head is from it.
+ */
+export interface BakedSwimmer {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+  /** Floating in a rubber ring. */
+  readonly ring: boolean;
+}
+
+/** The animals the art models, told apart by their materials. */
+export type BakedSpecies =
+  | 'giraffe'
+  | 'elephant'
+  | 'monkey'
+  | 'penguin'
+  | 'seal'
+  | 'horse'
+  | 'pony'
+  | 'cow'
+  | 'sheep'
+  | 'pig'
+  | 'goat'
+  | 'dog'
+  | 'duck'
+  | 'hen';
+
+/** An animal found in a model: its middle on the ground (or water), heading and length. */
+export interface BakedAnimal {
+  readonly species: BakedSpecies;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly length: number;
+  /** A horse with its rider (a jockey at the racecourse, an officer of the mounted police). */
+  readonly ridden: boolean;
+  /** The colour of its coat, where the art says (a horse's bay, black or grey). */
+  readonly coat: string | null;
+}
+
+/** Butterflies modelled into a Building (their wings), where each one is. */
+export interface BakedButterfly {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly colour: string;
+}
+
 export interface BakedScan {
   readonly people: readonly BakedPerson[];
   readonly bikes: readonly BakedBike[];
+  /** People in the water, taken out to swim (only where `isWater` says the water is). */
+  readonly swimmers: readonly BakedSwimmer[];
+  /** Animals, taken out to live (`fauna`). */
+  readonly animals: readonly BakedAnimal[];
+  readonly butterflies: readonly BakedButterfly[];
   /** Riders taken out with their bicycles. */
   readonly riders: number;
   /** Per mesh (as passed), which of its triangles were taken out (1) and which stay (0). */
@@ -54,17 +111,43 @@ export interface BakedScan {
 /** The art's people-and-props materials. */
 export const BAKED_PREFIX = 'custom_pp_';
 
-/** Whether a material belongs to the art's people and props. */
+/** Whether a material belongs to the art's people and props (or its butterflies' wings). */
 export function isBakedMaterial(name: string): boolean {
-  return name.startsWith(BAKED_PREFIX);
+  return name.startsWith(BAKED_PREFIX) || isButterfly(name);
 }
+
+/** A butterfly's wing or body (the butterfly house's planting). */
+const isButterfly = (m: string): boolean => /^custom_plm_(wing_|bfly_)/.test(m);
 
 const isEye = (m: string): boolean => /^custom_pp_eye/.test(m);
 /** Skin: people have it, the animals the art also models with eyes (penguins, seals) do not. */
 const isSkin = (m: string): boolean => /^custom_pp_skin/.test(m);
 const isBikePart = (m: string): boolean => /^custom_pp_(tyre|bike_|chain)/.test(m);
-/** Animals, and the saddles of horses ridden: kept in the model, rider and all. */
-const isAnimal = (m: string): boolean => /^custom_pp_an_/.test(m);
+/** Animals (and the saddles of horses ridden), penguins, seals, ducks and hens. */
+const isAnimal = (m: string): boolean =>
+  /^custom_pp_(an_|peng_|seal_|duck_|hen_|fab_(mallard|duck_hen|plm_mallard|plm_hen|dog_|vm_rc_(bay|black|grey)|plm_pony|plm_goat))/.test(
+    m,
+  );
+
+/** Which animal a figure is, from its materials (null: none the game brings to life). */
+export function speciesOf(materials: readonly string[]): BakedSpecies | null {
+  const has = (re: RegExp): boolean => materials.some((m) => re.test(m));
+  if (has(/an_giraffe/)) return 'giraffe';
+  if (has(/an_elephant/)) return 'elephant';
+  if (has(/an_monkey/)) return 'monkey';
+  if (has(/peng_/)) return 'penguin';
+  if (has(/seal_/)) return 'seal';
+  if (has(/an_wool/)) return 'sheep';
+  if (has(/an_cow/)) return 'cow';
+  if (has(/an_pig|an_snout/)) return 'pig';
+  if (has(/an_goat|plm_goat/)) return 'goat';
+  if (has(/an_pony|plm_pony/)) return 'pony';
+  if (has(/an_mane|an_saddle|an_muzzle/)) return 'horse';
+  if (has(/hen_|plm_hen/)) return 'hen';
+  if (has(/duck_|mallard/)) return 'duck';
+  if (has(/dog_|an_dark/)) return 'dog';
+  return null;
+}
 
 /** The Explorer's average eye height (metres): `DEFAULT_BUILD`'s neck plus 12 cm. */
 const EYE_HEIGHT = 1.62;
@@ -82,7 +165,10 @@ interface Piece {
  * Finds the people and bicycles among a model's meshes. Only meshes with baked materials are
  * looked at; every other mesh keeps all its triangles.
  */
-export function scanBaked(meshes: readonly BakedMesh[]): BakedScan {
+export function scanBaked(
+  meshes: readonly BakedMesh[],
+  isWater?: (x: number, y: number, z: number) => boolean,
+): BakedScan {
   const taken = meshes.map((m) => new Uint8Array(Math.floor(m.positions.length / 9)));
   const pieces: Piece[] = [];
   meshes.forEach((m, k) => {
@@ -91,6 +177,9 @@ export function scanBaked(meshes: readonly BakedMesh[]): BakedScan {
   const figures = groupPieces(pieces, TOUCH);
   const people: BakedPerson[] = [];
   const bikes: BakedBike[] = [];
+  const swimmers: BakedSwimmer[] = [];
+  const animals: BakedAnimal[] = [];
+  const butterflies: BakedButterfly[] = [];
   let riders = 0;
   const take = (figure: readonly Piece[]): void => {
     for (const p of figure) for (const t of p.triangles) taken[p.mesh]![t] = 1;
@@ -100,7 +189,23 @@ export function scanBaked(meshes: readonly BakedMesh[]): BakedScan {
   const loose: Piece[] = [];
   for (const figure of figures) {
     const all = [...new Set(figure.map((p) => meshes[p.mesh]!.material))];
-    if (all.some(isAnimal)) continue;
+    if (all.some(isButterfly)) {
+      const b = butterflyOf(figure, all);
+      if (b) {
+        butterflies.push(b);
+        take(figure);
+      }
+      continue;
+    }
+    if (all.some(isAnimal)) {
+      const species = speciesOf(all);
+      const animal = species ? animalOf(species, figure, meshes, all) : null;
+      if (animal) {
+        animals.push(animal);
+        take(figure);
+      }
+      continue;
+    }
     if (!all.some(isEye)) {
       loose.push(...figure);
       continue;
@@ -115,8 +220,16 @@ export function scanBaked(meshes: readonly BakedMesh[]): BakedScan {
       continue;
     }
     const found = peopleOf(figure, meshes);
-    // Someone in it is not standing or sitting (lying down, swimming): all left as modelled.
-    if (!found) continue;
+    if (!found) {
+      // Not standing or sitting: someone in the water swims there; anyone else (lying on a
+      // lounger) is left as modelled.
+      const swimmer = isWater ? swimmerOf(figure, meshes, all) : null;
+      if (swimmer && isWater!(swimmer.x, swimmer.y, swimmer.z)) {
+        swimmers.push(swimmer);
+        take(figure);
+      }
+      continue;
+    }
     people.push(...found);
     take(figure);
   }
@@ -127,7 +240,163 @@ export function scanBaked(meshes: readonly BakedMesh[]): BakedScan {
     bikes.push(bike);
     take(figure);
   }
-  return { people, bikes, riders, taken };
+  return { people, bikes, swimmers, animals, butterflies, riders, taken };
+}
+
+/** Every vertex of a figure (xyz), with its material. */
+function* pointsOf(
+  figure: readonly Piece[],
+  meshes: readonly BakedMesh[],
+): Generator<[number, number, number, string]> {
+  for (const p of figure) {
+    const m = meshes[p.mesh]!;
+    for (const t of p.triangles)
+      for (let c = 0; c < 3; c++) {
+        const o = t * 9 + c * 3;
+        yield [m.positions[o]!, m.positions[o + 1]!, m.positions[o + 2]!, m.material];
+      }
+  }
+}
+
+/** A box round a figure: its middle, lowest and highest points. */
+function boxOf(figure: readonly Piece[]): {
+  min: [number, number, number];
+  max: [number, number, number];
+} {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const p of figure)
+    for (let a = 0; a < 3; a++) {
+      min[a] = Math.min(min[a]!, p.min[a]!);
+      max[a] = Math.max(max[a]!, p.max[a]!);
+    }
+  return { min, max };
+}
+
+/** The head end of an animal: its eyes, its beak or bill, or else its highest end. */
+const HEAD = /eye|beak|bill|muzzle|snout|face|tusk|comb|nose|horn/;
+
+/** An animal: its long axis across the ground is its heading, the head end its front. */
+function animalOf(
+  species: BakedSpecies,
+  figure: readonly Piece[],
+  meshes: readonly BakedMesh[],
+  materials: readonly string[],
+): BakedAnimal | null {
+  const pts: [number, number, number][] = [];
+  const head: [number, number][] = [];
+  let top = -Infinity;
+  let topAt: [number, number] = [0, 0];
+  for (const [x, y, z, m] of pointsOf(figure, meshes)) {
+    // A rider's own vertices (skin, clothes) say nothing of the horse's shape.
+    if (
+      /_(skin|hair|lip|jersey|riding_boot|sole|hat|fab_pp_|fab_paint)/.test(m) &&
+      species === 'horse'
+    )
+      continue;
+    pts.push([x, y, z]);
+    if (HEAD.test(m)) head.push([x, z]);
+    if (y > top) {
+      top = y;
+      topAt = [x, z];
+    }
+  }
+  if (pts.length < 12) return null;
+  let mx = 0;
+  let mz = 0;
+  let ground = Infinity;
+  for (const [x, y, z] of pts) {
+    mx += x;
+    mz += z;
+    ground = Math.min(ground, y);
+  }
+  mx /= pts.length;
+  mz /= pts.length;
+  let sxx = 0;
+  let szz = 0;
+  let sxz = 0;
+  for (const [x, , z] of pts) {
+    sxx += (x - mx) ** 2;
+    szz += (z - mz) ** 2;
+    sxz += (x - mx) * (z - mz);
+  }
+  const angle = 0.5 * Math.atan2(2 * sxz, sxx - szz);
+  let ax = Math.cos(angle);
+  let az = Math.sin(angle);
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const [x, , z] of pts) {
+    const d = (x - mx) * ax + (z - mz) * az;
+    lo = Math.min(lo, d);
+    hi = Math.max(hi, d);
+  }
+  // Which end is the head: where the eyes and muzzle are, else the higher end (a neck held up).
+  let hx = topAt[0];
+  let hz = topAt[1];
+  if (head.length > 0) {
+    hx = head.reduce((s, h) => s + h[0], 0) / head.length;
+    hz = head.reduce((s, h) => s + h[1], 0) / head.length;
+  }
+  if ((hx - mx) * ax + (hz - mz) * az < 0) {
+    ax = -ax;
+    az = -az;
+  }
+  const c = (lo + hi) / 2;
+  const coat = materials.find((m) => /vm_rc_(bay|black|grey)/.test(m));
+  return {
+    species,
+    x: mx + ax * c * (species === 'giraffe' ? 0 : 1),
+    y: ground,
+    z: mz + az * c * (species === 'giraffe' ? 0 : 1),
+    yaw: Math.atan2(ax, az),
+    length: hi - lo,
+    ridden: species === 'horse' && materials.some((m) => /_skin/.test(m)),
+    coat: coat ? (/bay/.test(coat) ? 'bay' : /black/.test(coat) ? 'black' : 'grey') : null,
+  };
+}
+
+/** Someone lying in the water: the way from their middle to their eyes is where they head. */
+function swimmerOf(
+  figure: readonly Piece[],
+  meshes: readonly BakedMesh[],
+  materials: readonly string[],
+): BakedSwimmer | null {
+  const { min, max } = boxOf(figure);
+  const mx = (min[0] + max[0]) / 2;
+  const mz = (min[2] + max[2]) / 2;
+  let ex = 0;
+  let ez = 0;
+  let n = 0;
+  for (const [x, , z, m] of pointsOf(figure, meshes))
+    if (isEye(m)) {
+      ex += x;
+      ez += z;
+      n += 1;
+    }
+  const yaw = n > 0 ? Math.atan2(ex / n - mx, ez / n - mz) : 0;
+  return {
+    x: mx,
+    y: min[1],
+    z: mz,
+    yaw,
+    ring: materials.some((m) => /ring/.test(m)),
+  };
+}
+
+/** A butterfly: where it is and the colour of its wings. */
+function butterflyOf(
+  figure: readonly Piece[],
+  materials: readonly string[],
+): BakedButterfly | null {
+  const { min, max } = boxOf(figure);
+  if (max[0] - min[0] > 0.6 || max[2] - min[2] > 0.6) return null;
+  const wing = materials.find((m) => /wing_/.test(m)) ?? 'wing_orange';
+  return {
+    x: (min[0] + max[0]) / 2,
+    y: (min[1] + max[1]) / 2,
+    z: (min[2] + max[2]) / 2,
+    colour: wing.replace(/^.*wing_/, ''),
+  };
 }
 
 /** A mesh's triangles joined into pieces by the corners they share (to the millimetre). */

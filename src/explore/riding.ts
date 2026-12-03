@@ -263,7 +263,7 @@ export function ridePose(ride: Ride, build: BuildEntry, crank = 0): RidePose {
   const sz = spineZ + Math.cos(lean) * torso;
   const arm = twoBone(upper, fore, ride.grips[0] - sf, ride.grips[1] - sz, false);
   // The forearm bends forward of the upper arm, so the elbow sits back and out.
-  const shoulder = arm.first - lean;
+  const shoulder = arm.first + lean;
 
   const pose: Pose = {
     hipL: left.hip,

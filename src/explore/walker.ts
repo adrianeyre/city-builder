@@ -12,6 +12,7 @@
  * - Water can be waded to `WADE_DEPTH` and no deeper; the map's edge stops everything.
  */
 import type { Surface } from './city';
+import { glide, rampSpeed, type Gear } from './skateGear';
 import { FLOOR_STEP } from './occupancy';
 import { ROCK_DEPTH, RUN_SPEED, STEP_METRES, WADE_DEPTH, WALK_SPEED, WATER_SURFACE } from './units';
 
@@ -55,7 +56,18 @@ export interface WalkInput {
   readonly run: boolean;
   /** The camera's yaw: forward moves away from the camera. */
   readonly yaw: number;
+  /** In the water (`waters.ts`): wading through a pond, swimming, or floating in a ring. */
+  readonly water?: 'wade' | 'swim' | 'ring' | undefined;
+  /** On a skateboard, a scooter or rollerskates (`skateGear.ts`): gliding with momentum. */
+  readonly gear?: Gear | undefined;
+  /** On horseback: walking on, or galloping with run. */
+  readonly horse?: boolean | undefined;
 }
+
+/** Swimming speeds (metres a second): the crawl, flat out, and paddling a ring. */
+export const SWIM_SPEED = { swim: 1.05, sprint: 1.7, ring: 0.6 } as const;
+/** A ridden horse's speeds (metres a second), and how fast it speeds up and slows (m/s²). */
+export const HORSE_SPEED = { walk: 2.1, gallop: 10, accel: 4 } as const;
 
 export const NO_WALK: WalkInput = { forward: 0, right: 0, run: false, yaw: 0 };
 
@@ -142,21 +154,35 @@ export function stepWalker(
     iz /= len;
   }
   // Wading is slow.
-  const wading = state.surface === 'water';
-  const top = (input.run && !wading ? RUN_SPEED : WALK_SPEED) * (wading ? 0.6 : 1);
+  const wading = state.surface === 'water' || input.water === 'wade';
+  const top = input.horse
+    ? input.run
+      ? HORSE_SPEED.gallop
+      : HORSE_SPEED.walk
+    : input.water === 'swim'
+      ? input.run
+        ? SWIM_SPEED.sprint
+        : SWIM_SPEED.swim
+      : input.water === 'ring'
+        ? SWIM_SPEED.ring
+        : (input.run && !wading ? RUN_SPEED : WALK_SPEED) * (wading ? 0.6 : 1);
   const tx = ix * top;
   const tz = iz * top;
   const dvx = tx - state.vx;
   const dvz = tz - state.vz;
   const dv = Math.hypot(dvx, dvz);
-  const maxDv = WALKER.accel * dt;
-  if (dv <= maxDv) {
+  // A horse takes a few strides to get up to a gallop, and to pull up.
+  const maxDv = (input.horse ? HORSE_SPEED.accel : WALKER.accel) * dt;
+  const gear = input.gear && !input.water && state.surface !== 'water' ? input.gear : undefined;
+  if (gear) [state.vx, state.vz] = glide(state.vx, state.vz, ix, iz, input.run, gear, dt);
+  else if (dv <= maxDv) {
     state.vx = tx;
     state.vz = tz;
   } else {
     state.vx += (dvx / dv) * maxDv;
     state.vz += (dvz / dv) * maxDv;
   }
+  const startY = state.y;
 
   // Move, sliding along whatever is in the way.
   const nx = state.x + state.vx * dt;
@@ -187,6 +213,17 @@ export function stepWalker(
       state.vy -= WALKER.gravity * dt;
       state.y = Math.max(s.y, state.y + state.vy * dt);
       if (state.y === s.y) state.vy = 0;
+    }
+  }
+
+  // Rolling: down a ramp speeds it up, up one slows it (not a fall off a ledge, or a kerb).
+  const rose = state.y - startY;
+  if (gear && Math.abs(rose) > 1e-4 && Math.abs(rose) < 0.25 && state.vy === 0) {
+    const was = Math.hypot(state.vx, state.vz);
+    if (was > 1e-6) {
+      const k = rampSpeed(was, rose) / was;
+      state.vx *= k;
+      state.vz *= k;
     }
   }
 
@@ -239,6 +276,10 @@ export class FixedStep {
 export { FLOOR_STEP };
 
 /** The movement world of a city: its surfaces and its obstacles, plus any moving hazards. */
+/** How far a road's asphalt stands above the ground under it (metres; the road models' own). */
+export const ASPHALT = 0.083;
+const ASPHALT_ON = new Set(['road', 'motorway']);
+
 export function moveWorldOf(
   city: {
     width: number;
@@ -247,10 +288,18 @@ export function moveWorldOf(
   },
   obstacles: {
     hits(x: number, z: number, y: number, r: number, who: 'walker' | 'vehicle'): boolean;
-    floorAt?(x: number, z: number, y: number, reach: number): number | null;
+    floorAt?(
+      x: number,
+      z: number,
+      y: number,
+      reach: number,
+      who?: 'walker' | 'vehicle',
+    ): number | null;
   },
   tileSize: number,
   extra?: (x: number, z: number, y: number, r: number, who: 'walker' | 'vehicle') => boolean,
+  /** Whose floors: people on foot also stand on roads' asphalt and pavements. */
+  floorsFor: 'walker' | 'vehicle' = 'vehicle',
 ): MoveWorld {
   return {
     sizeX: city.width * tileSize,
@@ -261,10 +310,13 @@ export function moveWorldOf(
       // Model floors (platforms, kerbs, steps) stand on the ground: up to about a metre can be
       // stepped or climbed onto.
       const reach = y + Math.max(climb, FLOOR_STEP) - base.y;
-      const f = obstacles.floorAt?.(x, z, base.y, reach) ?? null;
-      return f !== null && f > base.y
-        ? { kind: base.kind === 'water' ? 'ground' : base.kind, y: f, network: base.network }
-        : base;
+      const f = obstacles.floorAt?.(x, z, base.y, reach, floorsFor) ?? null;
+      if (f !== null && f > base.y)
+        return { kind: base.kind === 'water' ? 'ground' : base.kind, y: f, network: base.network };
+      // On foot in the road: on its asphalt, which stands a few centimetres proud of the ground.
+      if (floorsFor === 'walker' && base.kind === 'ground' && ASPHALT_ON.has(base.network ?? ''))
+        return { ...base, y: base.y + ASPHALT };
+      return base;
     },
     hits: (x, z, y, r, who) =>
       obstacles.hits(x, z, y, r, who) || (extra?.(x, z, y, r, who) ?? false),

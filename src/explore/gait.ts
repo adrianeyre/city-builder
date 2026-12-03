@@ -34,6 +34,9 @@ export interface Pose {
   readonly twist?: number;
   readonly raiseL?: number;
   readonly raiseR?: number;
+  /** Each leg out to its side (positive away from the body): a skater's push, a straddle. */
+  readonly spreadL?: number;
+  readonly spreadR?: number;
 }
 
 export const STANDING: Pose = {
