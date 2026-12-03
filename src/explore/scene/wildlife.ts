@@ -20,11 +20,25 @@ export class WildlifeLayer {
   private readonly creatures: readonly Creature[];
   private readonly splashes: Splashes | null;
   private readonly jumping = new Set<number>();
+  /**
+   * The species built ahead of need, one a frame, each kept so its shared geometry stays built:
+   * the first of a kind takes tens of milliseconds to sculpt.
+   */
+  private readonly warm: Animal[] = [];
+  private readonly toWarm: { species: Species; seed: number; variant: string | undefined }[];
 
   constructor(creatures: readonly Creature[], splashes: Splashes | null) {
     this.creatures = creatures;
     this.splashes = splashes;
     this.root.name = 'wildlife';
+    const seen = new Set<string>();
+    this.toWarm = [];
+    for (const c of creatures) {
+      const key = `${c.species}:${c.variant ?? c.seed % 4}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      this.toWarm.push({ species: c.species as Species, seed: c.seed, variant: c.variant });
+    }
   }
 
   /** A creature's animal, while it is drawn. */
@@ -39,6 +53,13 @@ export class WildlifeLayer {
 
   update(dt: number, time: number, focus: { x: number; z: number }, cap: number): void {
     let built = 0;
+    const next = this.toWarm.shift();
+    if (next) {
+      const a = createAnimal(next.species, next.seed, next.variant);
+      a.root.visible = false;
+      this.warm.push(a);
+      built += 1;
+    }
     const want = new Set<number>();
     const near = this.creatures
       .map((c) => ({ c, d: Math.hypot(c.x - focus.x, c.z - focus.z) }))
@@ -57,6 +78,9 @@ export class WildlifeLayer {
       if (!a) {
         if (built >= BUILDS_PER_FRAME) continue;
         a = createAnimal(c.species as Species, c.seed, c.variant);
+        // As big as the art draws them, so they show from the path.
+        const grow = GROW[c.species];
+        if (grow) a.root.scale.setScalar(grow);
         built += 1;
         this.animals.set(c.id, a);
         this.root.add(a.root);
@@ -88,11 +112,15 @@ export class WildlifeLayer {
   }
 
   dispose(): void {
+    for (const a of this.warm) a.dispose();
     for (const a of this.animals.values()) a.dispose();
     this.animals.clear();
     this.root.removeFromParent();
   }
 }
+
+/** Creatures drawn larger than life, as the art's own are. */
+const GROW: Partial<Record<Creature['species'], number>> = { butterfly: 3.2, fish: 1.5, koi: 1.2 };
 
 /** Small creatures are only worth drawing close by. */
 function small(c: Creature): boolean {

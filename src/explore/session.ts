@@ -377,6 +377,8 @@ export interface ExploreDebug {
     species: Record<string, number>;
     races: { phase: string; runners: number; lap: number; course: number; x: number; z: number }[];
     mounted: string | null;
+    /** The nearest few creatures: species, distance and height above the Explorer's feet. */
+    near: string[];
   };
   /** The water: sheets placed, swimmers, splashes alive, and what the Explorer is doing in it. */
   readonly water: {
@@ -3712,6 +3714,17 @@ export class ExploreSession {
           ),
         })),
         mounted: this.mounted?.species ?? null,
+        near: this.creatures
+          .map((c) => ({
+            c,
+            d: this.walker ? Math.hypot(c.x - this.walker.x, c.z - this.walker.z) : 0,
+          }))
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 6)
+          .map(
+            ({ c, d }) =>
+              `${c.species}@${d.toFixed(1)}m^${(c.y - (this.walker?.y ?? 0)).toFixed(1)}`,
+          ),
       },
       water: {
         sheets: this.waterLife?.waters.length ?? 0,

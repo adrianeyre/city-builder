@@ -152,7 +152,9 @@ export function placeCreatures(
     }
     for (const b of fauna?.butterflies ?? []) {
       const w = world(b);
-      add('butterfly', b.colour, w.x, w.y, w.z, rand() * Math.PI * 2);
+      // Down at the flowers, where people see them (the art hangs some high in the glasshouse).
+      const y = p.y + Math.min(1.6, Math.max(0.6, (w.y - p.y) * 0.45));
+      add('butterfly', b.colour, w.x, y, w.z, rand() * Math.PI * 2);
     }
     const stock = STOCKED[familyOf(p.frame)];
     if (stock) {

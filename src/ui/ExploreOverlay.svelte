@@ -202,7 +202,27 @@
           <dd>
             <kbd>E</kbd> at an observation wheel's platform, or a funfair's carousel, roller
             coaster, drop tower or helter-skelter, to go on it; look round as it carries you, and
-            <kbd>E</kbd> to get off when it stops
+            <kbd>E</kbd> to get off when it stops (if the coaster's train is out, wait on the platform
+            for it)
+          </dd>
+          <dt>Swim</dt>
+          <dd>
+            Walk into a pool to swim, <kbd>Shift</kbd> to swim fast; <kbd>E</kbd> to get into or out of
+            a rubber ring
+          </dd>
+          <dt>Horses</dt>
+          <dd>
+            <kbd>E</kbd> by a horse to ride it, <kbd>Shift</kbd> to gallop, <kbd>E</kbd> to get off
+          </dd>
+          <dt>Shows</dt>
+          <dd>
+            Walk into the circus or the football stadium, climb the stands and <kbd>E</kbd> by a free
+            seat to sit and watch
+          </dd>
+          <dt>Ice rink</dt>
+          <dd>
+            Walk onto the ice to skate: push off with the move keys, let go to glide, push back to
+            stop
           </dd>
           <dt>Skate park</dt>
           <dd>
