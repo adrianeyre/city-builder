@@ -42545,156 +42545,156 @@
         "name": "Slim",
         "height": 1.69,
         "joints": {
-          "pelvis": [0, 0.9218, 0],
-          "spine": [0, 1.037, 0],
-          "neck": [0, 1.4115, -0.008],
-          "shoulder_l": [0.1637, 1.3462, -0.006],
-          "shoulder_r": [-0.1637, 1.3462, -0.006],
-          "elbow_l": [0.2168, 1.0729, -0.0077],
-          "elbow_r": [-0.2168, 1.0729, -0.0077],
-          "wrist_l": [0.2708, 0.8392, 0.0019],
-          "wrist_r": [-0.2708, 0.8392, 0.0019],
-          "hip_l": [0.0859, 0.869, 0],
-          "hip_r": [-0.0859, 0.869, 0],
-          "knee_l": [0.0829, 0.4676, 0.004],
-          "knee_r": [-0.0829, 0.4676, 0.004],
-          "ankle_l": [0.0799, 0.0816, 0],
-          "ankle_r": [-0.0799, 0.0816, 0]
+          "pelvis": [0.0, 0.9585, 0.0],
+          "spine": [0.0, 1.0483, -0.0057],
+          "neck": [0.0, 1.4525, -0.0119],
+          "shoulder_l": [0.1624, 1.3381, 0.0077],
+          "elbow_l": [0.1845, 1.0851, 0.0026],
+          "wrist_l": [0.208, 0.8616, 0.0017],
+          "hip_l": [0.0963, 0.9013, 0.0],
+          "knee_l": [0.1081, 0.5021, 0.0305],
+          "ankle_l": [0.1062, 0.0702, 0.0033],
+          "shoulder_r": [-0.1624, 1.3381, 0.0077],
+          "elbow_r": [-0.1845, 1.0851, 0.0026],
+          "wrist_r": [-0.208, 0.8616, 0.0017],
+          "hip_r": [-0.0963, 0.9013, 0.0],
+          "knee_r": [-0.1081, 0.5021, 0.0305],
+          "ankle_r": [-0.1062, 0.0702, 0.0033]
         },
-        "legLength": 0.869,
+        "legLength": 0.9013,
         "grips": {
-          "grip": [-0.2713, 0.7436, 0.0058],
-          "hold": [-0.2348, 0.7711, 0.0047]
+          "grip": [-0.2343, 0.7818, -0.0147],
+          "hold": [-0.236, 0.7595, -0.0177]
         }
       },
       "average": {
         "name": "Average",
         "height": 1.76,
         "joints": {
-          "pelvis": [0, 0.96, 0],
-          "spine": [0, 1.08, 0],
-          "neck": [0, 1.47, -0.008],
-          "shoulder_l": [0.176, 1.402, -0.006],
-          "shoulder_r": [-0.176, 1.402, -0.006],
-          "elbow_l": [0.2313, 1.1173, -0.0077],
-          "elbow_r": [-0.2313, 1.1173, -0.0077],
-          "wrist_l": [0.2875, 0.8739, 0.0023],
-          "wrist_r": [-0.2875, 0.8739, 0.0023],
-          "hip_l": [0.091, 0.905, 0],
-          "hip_r": [-0.091, 0.905, 0],
-          "knee_l": [0.088, 0.487, 0.004],
-          "knee_r": [-0.088, 0.487, 0.004],
-          "ankle_l": [0.085, 0.085, 0],
-          "ankle_r": [-0.085, 0.085, 0]
+          "pelvis": [0.0, 1.0034, 0.0],
+          "spine": [0.0, 1.0989, -0.0049],
+          "neck": [0.0, 1.5198, 0.0028],
+          "shoulder_l": [0.1872, 1.3927, 0.0168],
+          "elbow_l": [0.2097, 1.1356, 0.0117],
+          "wrist_l": [0.2338, 0.8889, 0.0114],
+          "hip_l": [0.1051, 0.9432, 0.0],
+          "knee_l": [0.1118, 0.5226, 0.0285],
+          "ankle_l": [0.1155, 0.0749, 0.0035],
+          "shoulder_r": [-0.1872, 1.3927, 0.0168],
+          "elbow_r": [-0.2097, 1.1356, 0.0117],
+          "wrist_r": [-0.2338, 0.8889, 0.0114],
+          "hip_r": [-0.1051, 0.9432, 0.0],
+          "knee_r": [-0.1118, 0.5226, 0.0285],
+          "ankle_r": [-0.1155, 0.0749, 0.0035]
         },
-        "legLength": 0.905,
+        "legLength": 0.9432,
         "grips": {
-          "grip": [-0.2876, 0.7743, 0.0063],
-          "hold": [-0.2491, 0.8028, 0.0052]
+          "grip": [-0.2623, 0.7999, -0.0082],
+          "hold": [-0.264, 0.7751, -0.0122]
         }
       },
       "sturdy": {
         "name": "Sturdy",
         "height": 1.81,
         "joints": {
-          "pelvis": [0, 0.9873, 0],
-          "spine": [0, 1.1107, 0],
-          "neck": [0, 1.5118, -0.008],
-          "shoulder_l": [0.1936, 1.4418, -0.006],
-          "shoulder_r": [-0.1936, 1.4418, -0.006],
-          "elbow_l": [0.2505, 1.1491, -0.0078],
-          "elbow_r": [-0.2505, 1.1491, -0.0078],
-          "wrist_l": [0.3083, 0.8988, 0.0025],
-          "wrist_r": [-0.3083, 0.8988, 0.0025],
-          "hip_l": [0.0983, 0.9307, 0],
-          "hip_r": [-0.0983, 0.9307, 0],
-          "knee_l": [0.0953, 0.5008, 0.004],
-          "knee_r": [-0.0953, 0.5008, 0.004],
-          "ankle_l": [0.0923, 0.0874, 0],
-          "ankle_r": [-0.0923, 0.0874, 0]
+          "pelvis": [0.0, 1.0468, 0.0],
+          "spine": [0.0, 1.1474, -0.0038],
+          "neck": [0.0, 1.5753, 0.0174],
+          "shoulder_l": [0.1977, 1.4411, 0.025],
+          "elbow_l": [0.221, 1.175, 0.0196],
+          "wrist_l": [0.2455, 0.909, 0.0199],
+          "hip_l": [0.1109, 0.9848, 0.0],
+          "knee_l": [0.1136, 0.5408, 0.0274],
+          "ankle_l": [0.1218, 0.0792, 0.0036],
+          "shoulder_r": [-0.1977, 1.4411, 0.025],
+          "elbow_r": [-0.221, 1.175, 0.0196],
+          "wrist_r": [-0.2455, 0.909, 0.0199],
+          "hip_r": [-0.1109, 0.9848, 0.0],
+          "knee_r": [-0.1136, 0.5408, 0.0274],
+          "ankle_r": [-0.1218, 0.0792, 0.0036]
         },
-        "legLength": 0.9307,
+        "legLength": 0.9848,
         "grips": {
-          "grip": [-0.3071, 0.796, 0.0067],
-          "hold": [-0.2659, 0.8249, 0.0055]
+          "grip": [-0.2753, 0.8131, -0.0025],
+          "hold": [-0.2771, 0.7868, -0.0071]
         }
       },
       "petite": {
         "name": "Petite",
         "height": 1.6,
         "joints": {
-          "pelvis": [0, 0.8727, 0],
-          "spine": [0, 0.9818, 0],
-          "neck": [0, 1.3364, -0.008],
-          "shoulder_l": [0.1584, 1.2745, -0.006],
-          "shoulder_r": [-0.1584, 1.2745, -0.006],
-          "elbow_l": [0.2087, 1.0158, -0.0076],
-          "elbow_r": [-0.2087, 1.0158, -0.0076],
-          "wrist_l": [0.2598, 0.7945, 0.0015],
-          "wrist_r": [-0.2598, 0.7945, 0.0015],
-          "hip_l": [0.0837, 0.8227, 0],
-          "hip_r": [-0.0837, 0.8227, 0],
-          "knee_l": [0.0807, 0.4427, 0.004],
-          "knee_r": [-0.0807, 0.4427, 0.004],
-          "ankle_l": [0.0777, 0.0773, 0],
-          "ankle_r": [-0.0777, 0.0773, 0]
+          "pelvis": [0.0, 0.8667, 0.0],
+          "spine": [0.0, 0.9598, -0.0065],
+          "neck": [0.0, 1.3534, -0.0186],
+          "shoulder_l": [0.1605, 1.2384, 0.0046],
+          "elbow_l": [0.1811, 1.0024, -0.0001],
+          "wrist_l": [0.2026, 0.7994, -0.0004],
+          "hip_l": [0.0987, 0.812, 0.0],
+          "knee_l": [0.1113, 0.4603, 0.0293],
+          "ankle_l": [0.1076, 0.0698, 0.003],
+          "shoulder_r": [-0.1605, 1.2384, 0.0046],
+          "elbow_r": [-0.1811, 1.0024, -0.0001],
+          "wrist_r": [-0.2026, 0.7994, -0.0004],
+          "hip_r": [-0.0987, 0.812, 0.0],
+          "knee_r": [-0.1113, 0.4603, 0.0293],
+          "ankle_r": [-0.1076, 0.0698, 0.003]
         },
-        "legLength": 0.8227,
+        "legLength": 0.812,
         "grips": {
-          "grip": [-0.2586, 0.7037, 0.0052],
-          "hold": [-0.2219, 0.7291, 0.0042]
+          "grip": [-0.2293, 0.7206, -0.0133],
+          "hold": [-0.2304, 0.6982, -0.0153]
         }
       },
       "tall": {
         "name": "Tall",
         "height": 1.9,
         "joints": {
-          "pelvis": [0, 1.0364, 0],
-          "spine": [0, 1.1659, 0],
-          "neck": [0, 1.5869, -0.008],
-          "shoulder_l": [0.1813, 1.5135, -0.006],
-          "shoulder_r": [-0.1813, 1.5135, -0.006],
-          "elbow_l": [0.241, 1.2062, -0.0079],
-          "elbow_r": [-0.241, 1.2062, -0.0079],
-          "wrist_l": [0.3017, 0.9434, 0.0029],
-          "wrist_r": [-0.3017, 0.9434, 0.0029],
-          "hip_l": [0.0932, 0.977, 0],
-          "hip_r": [-0.0932, 0.977, 0],
-          "knee_l": [0.0902, 0.5257, 0.004],
-          "knee_r": [-0.0902, 0.5257, 0.004],
-          "ankle_l": [0.0872, 0.0918, 0],
-          "ankle_r": [-0.0872, 0.0918, 0]
+          "pelvis": [0.0, 1.1203, 0.0],
+          "spine": [0.0, 1.2165, -0.0046],
+          "neck": [0.0, 1.6562, 0.0022],
+          "shoulder_l": [0.187, 1.531, 0.0158],
+          "elbow_l": [0.213, 1.234, 0.0099],
+          "wrist_l": [0.2402, 0.9729, 0.0095],
+          "hip_l": [0.1055, 1.0555, 0.0],
+          "knee_l": [0.1135, 0.5745, 0.0345],
+          "ankle_l": [0.1172, 0.0794, 0.0039],
+          "shoulder_r": [-0.187, 1.531, 0.0158],
+          "elbow_r": [-0.213, 1.234, 0.0099],
+          "wrist_r": [-0.2402, 0.9729, 0.0095],
+          "hip_r": [-0.1055, 1.0555, 0.0],
+          "knee_r": [-0.1135, 0.5745, 0.0345],
+          "ankle_r": [-0.1172, 0.0794, 0.0039]
         },
-        "legLength": 0.977,
+        "legLength": 1.0555,
         "grips": {
-          "grip": [-0.304, 0.8365, 0.0073],
-          "hold": [-0.2656, 0.8679, 0.006]
+          "grip": [-0.2691, 0.8804, -0.0108],
+          "hold": [-0.272, 0.8552, -0.015]
         }
       },
       "broad": {
         "name": "Broad",
         "height": 1.84,
         "joints": {
-          "pelvis": [0, 1.0036, 0],
-          "spine": [0, 1.1291, 0],
-          "neck": [0, 1.5368, -0.008],
-          "shoulder_l": [0.2042, 1.4657, -0.006],
-          "shoulder_r": [-0.2042, 1.4657, -0.006],
-          "elbow_l": [0.262, 1.1681, -0.0078],
-          "elbow_r": [-0.262, 1.1681, -0.0078],
-          "wrist_l": [0.3208, 0.9137, 0.0026],
-          "wrist_r": [-0.3208, 0.9137, 0.0026],
-          "hip_l": [0.1026, 0.9461, 0],
-          "hip_r": [-0.1026, 0.9461, 0],
-          "knee_l": [0.0996, 0.5091, 0.004],
-          "knee_r": [-0.0996, 0.5091, 0.004],
-          "ankle_l": [0.0966, 0.0889, 0],
-          "ankle_r": [-0.0966, 0.0889, 0]
+          "pelvis": [0.0, 1.0727, 0.0],
+          "spine": [0.0, 1.174, -0.0036],
+          "neck": [0.0, 1.6056, 0.0188],
+          "shoulder_l": [0.1961, 1.472, 0.0254],
+          "elbow_l": [0.2203, 1.1956, 0.0198],
+          "wrist_l": [0.245, 0.9253, 0.0202],
+          "hip_l": [0.1114, 1.0099, 0.0],
+          "knee_l": [0.1138, 0.552, 0.0285],
+          "ankle_l": [0.1225, 0.0805, 0.0037],
+          "shoulder_r": [-0.1961, 1.472, 0.0254],
+          "elbow_r": [-0.2203, 1.1956, 0.0198],
+          "wrist_r": [-0.245, 0.9253, 0.0202],
+          "hip_r": [-0.1114, 1.0099, 0.0],
+          "knee_r": [-0.1138, 0.552, 0.0285],
+          "ankle_r": [-0.1225, 0.0805, 0.0037]
         },
-        "legLength": 0.9461,
+        "legLength": 1.0099,
         "grips": {
-          "grip": [-0.3191, 0.8091, 0.0069],
-          "hold": [-0.2765, 0.8383, 0.0057]
+          "grip": [-0.2748, 0.828, -0.0027],
+          "hold": [-0.2768, 0.8015, -0.0075]
         }
       }
     },
@@ -42720,7 +42720,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "mei",
@@ -42743,7 +42743,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "sam",
@@ -42766,7 +42766,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21682
+        "triangles": 33176
       },
       {
         "id": "priya",
@@ -42789,7 +42789,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21682
+        "triangles": 33176
       },
       {
         "id": "kofi",
@@ -42812,7 +42812,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "jonah",
@@ -42835,7 +42835,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21682
+        "triangles": 33176
       },
       {
         "id": "yuki",
@@ -42858,7 +42858,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "rosa",
@@ -42881,7 +42881,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 23710
+        "triangles": 35496
       },
       {
         "id": "amara",
@@ -42904,7 +42904,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "tomas",
@@ -42927,7 +42927,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 21681
+        "triangles": 33176
       },
       {
         "id": "malik",
@@ -42950,7 +42950,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 25252
+        "triangles": 50141
       },
       {
         "id": "arthur",
@@ -42973,7 +42973,7 @@
           "details": null,
           "earrings": null
         },
-        "triangles": 22933
+        "triangles": 35791
       }
     ],
     "hair": [
@@ -42995,18 +42995,18 @@
           "arthur": "models/explorer/hair-shaved_arthur.glb"
         },
         "triangles": {
-          "ana": 2888,
-          "mei": 2888,
-          "sam": 2888,
-          "priya": 2888,
-          "kofi": 2888,
-          "jonah": 2888,
-          "yuki": 2888,
-          "rosa": 2888,
-          "amara": 2888,
-          "tomas": 2888,
-          "malik": 2888,
-          "arthur": 2888
+          "ana": 12854,
+          "mei": 12849,
+          "sam": 12858,
+          "priya": 12857,
+          "kofi": 12857,
+          "jonah": 12857,
+          "yuki": 12850,
+          "rosa": 12856,
+          "amara": 12856,
+          "tomas": 12858,
+          "malik": 12857,
+          "arthur": 12858
         }
       },
       {
@@ -43027,18 +43027,18 @@
           "arthur": "models/explorer/hair-buzz_arthur.glb"
         },
         "triangles": {
-          "ana": 3384,
-          "mei": 3384,
-          "sam": 3383,
-          "priya": 3383,
-          "kofi": 3383,
-          "jonah": 3383,
-          "yuki": 3383,
-          "rosa": 3383,
-          "amara": 3384,
-          "tomas": 3384,
-          "malik": 3383,
-          "arthur": 3384
+          "ana": 13412,
+          "mei": 13425,
+          "sam": 13400,
+          "priya": 13405,
+          "kofi": 13403,
+          "jonah": 13403,
+          "yuki": 13422,
+          "rosa": 13408,
+          "amara": 13406,
+          "tomas": 13402,
+          "malik": 13405,
+          "arthur": 13404
         }
       },
       {
@@ -43059,18 +43059,18 @@
           "arthur": "models/explorer/hair-crop_arthur.glb"
         },
         "triangles": {
-          "ana": 3060,
-          "mei": 3060,
-          "sam": 3060,
-          "priya": 3059,
-          "kofi": 3059,
-          "jonah": 3060,
-          "yuki": 3060,
-          "rosa": 3060,
-          "amara": 3060,
-          "tomas": 3060,
-          "malik": 3060,
-          "arthur": 3060
+          "ana": 13791,
+          "mei": 13802,
+          "sam": 13760,
+          "priya": 13780,
+          "kofi": 13763,
+          "jonah": 13760,
+          "yuki": 13800,
+          "rosa": 13780,
+          "amara": 13760,
+          "tomas": 13760,
+          "malik": 13767,
+          "arthur": 13768
         }
       },
       {
@@ -43091,18 +43091,18 @@
           "arthur": "models/explorer/hair-curly_arthur.glb"
         },
         "triangles": {
-          "ana": 5024,
-          "mei": 5024,
-          "sam": 5024,
-          "priya": 5025,
-          "kofi": 5025,
-          "jonah": 5025,
-          "yuki": 5025,
-          "rosa": 5024,
-          "amara": 5025,
-          "tomas": 5024,
-          "malik": 5024,
-          "arthur": 5025
+          "ana": 13772,
+          "mei": 13798,
+          "sam": 13760,
+          "priya": 13762,
+          "kofi": 13761,
+          "jonah": 13760,
+          "yuki": 13802,
+          "rosa": 13769,
+          "amara": 13704,
+          "tomas": 13759,
+          "malik": 13764,
+          "arthur": 13762
         }
       },
       {
@@ -43123,18 +43123,18 @@
           "arthur": "models/explorer/hair-sidepart_arthur.glb"
         },
         "triangles": {
-          "ana": 3520,
-          "mei": 3519,
-          "sam": 3519,
-          "priya": 3519,
-          "kofi": 3520,
-          "jonah": 3519,
-          "yuki": 3519,
-          "rosa": 3520,
-          "amara": 3519,
-          "tomas": 3519,
-          "malik": 3520,
-          "arthur": 3520
+          "ana": 13848,
+          "mei": 13864,
+          "sam": 13820,
+          "priya": 13837,
+          "kofi": 13825,
+          "jonah": 13825,
+          "yuki": 13859,
+          "rosa": 13836,
+          "amara": 13836,
+          "tomas": 13820,
+          "malik": 13824,
+          "arthur": 13826
         }
       },
       {
@@ -43155,18 +43155,18 @@
           "arthur": "models/explorer/hair-quiff_arthur.glb"
         },
         "triangles": {
-          "ana": 3776,
-          "mei": 3775,
-          "sam": 3775,
-          "priya": 3775,
-          "kofi": 3776,
-          "jonah": 3776,
-          "yuki": 3775,
-          "rosa": 3775,
-          "amara": 3776,
-          "tomas": 3776,
-          "malik": 3776,
-          "arthur": 3775
+          "ana": 13851,
+          "mei": 13881,
+          "sam": 13835,
+          "priya": 13837,
+          "kofi": 13839,
+          "jonah": 13840,
+          "yuki": 13876,
+          "rosa": 13847,
+          "amara": 13844,
+          "tomas": 13834,
+          "malik": 13827,
+          "arthur": 13840
         }
       },
       {
@@ -43187,18 +43187,18 @@
           "arthur": "models/explorer/hair-undercut_arthur.glb"
         },
         "triangles": {
-          "ana": 4288,
-          "mei": 4288,
-          "sam": 4287,
-          "priya": 4288,
-          "kofi": 4288,
-          "jonah": 4288,
-          "yuki": 4287,
-          "rosa": 4287,
-          "amara": 4288,
-          "tomas": 4287,
-          "malik": 4288,
-          "arthur": 4287
+          "ana": 13760,
+          "mei": 13777,
+          "sam": 13729,
+          "priya": 13743,
+          "kofi": 13735,
+          "jonah": 13735,
+          "yuki": 13774,
+          "rosa": 13739,
+          "amara": 13735,
+          "tomas": 13735,
+          "malik": 13742,
+          "arthur": 13738
         }
       },
       {
@@ -43219,18 +43219,18 @@
           "arthur": "models/explorer/hair-cornrows_arthur.glb"
         },
         "triangles": {
-          "ana": 6264,
-          "mei": 6264,
-          "sam": 6263,
-          "priya": 6264,
-          "kofi": 6264,
-          "jonah": 6264,
-          "yuki": 6263,
-          "rosa": 6263,
-          "amara": 6264,
-          "tomas": 6264,
-          "malik": 6264,
-          "arthur": 6263
+          "ana": 12920,
+          "mei": 12891,
+          "sam": 12920,
+          "priya": 12921,
+          "kofi": 12921,
+          "jonah": 12921,
+          "yuki": 12874,
+          "rosa": 12920,
+          "amara": 12920,
+          "tomas": 12920,
+          "malik": 12921,
+          "arthur": 12920
         }
       },
       {
@@ -43251,18 +43251,18 @@
           "arthur": "models/explorer/hair-pixie_arthur.glb"
         },
         "triangles": {
-          "ana": 3894,
-          "mei": 3894,
-          "sam": 3894,
-          "priya": 3894,
-          "kofi": 3893,
-          "jonah": 3894,
-          "yuki": 3894,
-          "rosa": 3893,
-          "amara": 3894,
-          "tomas": 3894,
-          "malik": 3894,
-          "arthur": 3893
+          "ana": 13799,
+          "mei": 13822,
+          "sam": 13780,
+          "priya": 13791,
+          "kofi": 13785,
+          "jonah": 13782,
+          "yuki": 13820,
+          "rosa": 13799,
+          "amara": 13791,
+          "tomas": 13778,
+          "malik": 13787,
+          "arthur": 13786
         }
       },
       {
@@ -43283,18 +43283,18 @@
           "arthur": "models/explorer/hair-afro_arthur.glb"
         },
         "triangles": {
-          "ana": 5324,
-          "mei": 5324,
-          "sam": 5325,
-          "priya": 5325,
-          "kofi": 5325,
-          "jonah": 5325,
-          "yuki": 5325,
-          "rosa": 5325,
-          "amara": 5324,
-          "tomas": 5324,
-          "malik": 5324,
-          "arthur": 5325
+          "ana": 13930,
+          "mei": 13931,
+          "sam": 13918,
+          "priya": 13885,
+          "kofi": 13905,
+          "jonah": 13921,
+          "yuki": 13920,
+          "rosa": 13919,
+          "amara": 13835,
+          "tomas": 13915,
+          "malik": 13922,
+          "arthur": 13911
         }
       },
       {
@@ -43315,18 +43315,18 @@
           "arthur": "models/explorer/hair-manbun_arthur.glb"
         },
         "triangles": {
-          "ana": 4333,
-          "mei": 4333,
-          "sam": 4333,
-          "priya": 4334,
-          "kofi": 4333,
-          "jonah": 4334,
-          "yuki": 4334,
-          "rosa": 4334,
-          "amara": 4334,
-          "tomas": 4334,
-          "malik": 4334,
-          "arthur": 4334
+          "ana": 13572,
+          "mei": 13587,
+          "sam": 13560,
+          "priya": 13565,
+          "kofi": 13563,
+          "jonah": 13563,
+          "yuki": 13584,
+          "rosa": 13568,
+          "amara": 13566,
+          "tomas": 13560,
+          "malik": 13565,
+          "arthur": 13564
         }
       },
       {
@@ -43347,18 +43347,18 @@
           "arthur": "models/explorer/hair-bun_arthur.glb"
         },
         "triangles": {
-          "ana": 4333,
-          "mei": 4334,
-          "sam": 4334,
-          "priya": 4333,
-          "kofi": 4333,
-          "jonah": 4333,
-          "yuki": 4333,
-          "rosa": 4334,
-          "amara": 4334,
-          "tomas": 4333,
-          "malik": 4333,
-          "arthur": 4334
+          "ana": 13572,
+          "mei": 13587,
+          "sam": 13560,
+          "priya": 13565,
+          "kofi": 13563,
+          "jonah": 13563,
+          "yuki": 13584,
+          "rosa": 13568,
+          "amara": 13566,
+          "tomas": 13560,
+          "malik": 13565,
+          "arthur": 13564
         }
       },
       {
@@ -43379,50 +43379,18 @@
           "arthur": "models/explorer/hair-spacebuns_arthur.glb"
         },
         "triangles": {
-          "ana": 4783,
-          "mei": 4784,
-          "sam": 4784,
-          "priya": 4784,
-          "kofi": 4783,
-          "jonah": 4784,
-          "yuki": 4783,
-          "rosa": 4784,
-          "amara": 4784,
-          "tomas": 4784,
-          "malik": 4783,
-          "arthur": 4784
-        }
-      },
-      {
-        "id": "bob",
-        "name": "Bob",
-        "files": {
-          "ana": "models/explorer/hair-bob_ana.glb",
-          "mei": "models/explorer/hair-bob_mei.glb",
-          "sam": "models/explorer/hair-bob_sam.glb",
-          "priya": "models/explorer/hair-bob_priya.glb",
-          "kofi": "models/explorer/hair-bob_kofi.glb",
-          "jonah": "models/explorer/hair-bob_jonah.glb",
-          "yuki": "models/explorer/hair-bob_yuki.glb",
-          "rosa": "models/explorer/hair-bob_rosa.glb",
-          "amara": "models/explorer/hair-bob_amara.glb",
-          "tomas": "models/explorer/hair-bob_tomas.glb",
-          "malik": "models/explorer/hair-bob_malik.glb",
-          "arthur": "models/explorer/hair-bob_arthur.glb"
-        },
-        "triangles": {
-          "ana": 5707,
-          "mei": 5713,
-          "sam": 5650,
-          "priya": 5594,
-          "kofi": 5524,
-          "jonah": 5667,
-          "yuki": 5427,
-          "rosa": 5630,
-          "amara": 5554,
-          "tomas": 5601,
-          "malik": 5562,
-          "arthur": 5653
+          "ana": 13502,
+          "mei": 13515,
+          "sam": 13494,
+          "priya": 13497,
+          "kofi": 13497,
+          "jonah": 13495,
+          "yuki": 13512,
+          "rosa": 13500,
+          "amara": 13498,
+          "tomas": 13494,
+          "malik": 13497,
+          "arthur": 13496
         }
       },
       {
@@ -43443,18 +43411,18 @@
           "arthur": "models/explorer/hair-ponytail_arthur.glb"
         },
         "triangles": {
-          "ana": 4079,
-          "mei": 4080,
-          "sam": 4079,
-          "priya": 4080,
-          "kofi": 4080,
-          "jonah": 4080,
-          "yuki": 4080,
-          "rosa": 4079,
-          "amara": 4080,
-          "tomas": 4079,
-          "malik": 4080,
-          "arthur": 4079
+          "ana": 13444,
+          "mei": 13453,
+          "sam": 13436,
+          "priya": 13439,
+          "kofi": 13439,
+          "jonah": 13437,
+          "yuki": 13450,
+          "rosa": 13440,
+          "amara": 13440,
+          "tomas": 13436,
+          "malik": 13439,
+          "arthur": 13438
         }
       },
       {
@@ -43475,18 +43443,50 @@
           "arthur": "models/explorer/hair-highpony_arthur.glb"
         },
         "triangles": {
-          "ana": 4189,
-          "mei": 4189,
-          "sam": 4190,
-          "priya": 4190,
-          "kofi": 4189,
-          "jonah": 4189,
-          "yuki": 4190,
-          "rosa": 4190,
-          "amara": 4189,
-          "tomas": 4189,
-          "malik": 4190,
-          "arthur": 4190
+          "ana": 13444,
+          "mei": 13453,
+          "sam": 13436,
+          "priya": 13439,
+          "kofi": 13439,
+          "jonah": 13437,
+          "yuki": 13450,
+          "rosa": 13440,
+          "amara": 13440,
+          "tomas": 13436,
+          "malik": 13439,
+          "arthur": 13438
+        }
+      },
+      {
+        "id": "bob",
+        "name": "Bob",
+        "files": {
+          "ana": "models/explorer/hair-bob_ana.glb",
+          "mei": "models/explorer/hair-bob_mei.glb",
+          "sam": "models/explorer/hair-bob_sam.glb",
+          "priya": "models/explorer/hair-bob_priya.glb",
+          "kofi": "models/explorer/hair-bob_kofi.glb",
+          "jonah": "models/explorer/hair-bob_jonah.glb",
+          "yuki": "models/explorer/hair-bob_yuki.glb",
+          "rosa": "models/explorer/hair-bob_rosa.glb",
+          "amara": "models/explorer/hair-bob_amara.glb",
+          "tomas": "models/explorer/hair-bob_tomas.glb",
+          "malik": "models/explorer/hair-bob_malik.glb",
+          "arthur": "models/explorer/hair-bob_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13188,
+          "mei": 13191,
+          "sam": 13185,
+          "priya": 13186,
+          "kofi": 13184,
+          "jonah": 13187,
+          "yuki": 13190,
+          "rosa": 13187,
+          "amara": 13187,
+          "tomas": 13186,
+          "malik": 13187,
+          "arthur": 13184
         }
       },
       {
@@ -43507,18 +43507,18 @@
           "arthur": "models/explorer/hair-wavy_arthur.glb"
         },
         "triangles": {
-          "ana": 5637,
-          "mei": 5637,
-          "sam": 5670,
-          "priya": 5698,
-          "kofi": 5705,
-          "jonah": 5704,
-          "yuki": 5502,
-          "rosa": 5531,
-          "amara": 5791,
-          "tomas": 5764,
-          "malik": 5664,
-          "arthur": 5696
+          "ana": 14455,
+          "mei": 14471,
+          "sam": 14444,
+          "priya": 14449,
+          "kofi": 14447,
+          "jonah": 14447,
+          "yuki": 14466,
+          "rosa": 14451,
+          "amara": 14447,
+          "tomas": 14444,
+          "malik": 14449,
+          "arthur": 14446
         }
       },
       {
@@ -43539,18 +43539,18 @@
           "arthur": "models/explorer/hair-long_arthur.glb"
         },
         "triangles": {
-          "ana": 5324,
-          "mei": 5327,
-          "sam": 5386,
-          "priya": 5356,
-          "kofi": 5386,
-          "jonah": 5374,
-          "yuki": 5088,
-          "rosa": 5115,
-          "amara": 5496,
-          "tomas": 5551,
-          "malik": 5363,
-          "arthur": 5289
+          "ana": 14456,
+          "mei": 14471,
+          "sam": 14444,
+          "priya": 14449,
+          "kofi": 14447,
+          "jonah": 14447,
+          "yuki": 14466,
+          "rosa": 14450,
+          "amara": 14450,
+          "tomas": 14444,
+          "malik": 14449,
+          "arthur": 14445
         }
       },
       {
@@ -43571,18 +43571,18 @@
           "arthur": "models/explorer/hair-bangs_arthur.glb"
         },
         "triangles": {
-          "ana": 5324,
-          "mei": 5327,
-          "sam": 5385,
-          "priya": 5354,
-          "kofi": 5381,
-          "jonah": 5374,
-          "yuki": 5088,
-          "rosa": 5119,
-          "amara": 5523,
-          "tomas": 5523,
-          "malik": 5364,
-          "arthur": 5345
+          "ana": 15024,
+          "mei": 15231,
+          "sam": 14804,
+          "priya": 14947,
+          "kofi": 14863,
+          "jonah": 14891,
+          "yuki": 15216,
+          "rosa": 14698,
+          "amara": 14822,
+          "tomas": 14908,
+          "malik": 14837,
+          "arthur": 15102
         }
       },
       {
@@ -43603,18 +43603,18 @@
           "arthur": "models/explorer/hair-longcurly_arthur.glb"
         },
         "triangles": {
-          "ana": 5243,
-          "mei": 5271,
-          "sam": 5305,
-          "priya": 5247,
-          "kofi": 5308,
-          "jonah": 5304,
-          "yuki": 5118,
-          "rosa": 5085,
-          "amara": 5480,
-          "tomas": 5483,
-          "malik": 5276,
-          "arthur": 5317
+          "ana": 14456,
+          "mei": 14471,
+          "sam": 14444,
+          "priya": 14447,
+          "kofi": 14447,
+          "jonah": 14447,
+          "yuki": 14458,
+          "rosa": 14450,
+          "amara": 14449,
+          "tomas": 14444,
+          "malik": 14449,
+          "arthur": 14496
         }
       },
       {
@@ -43635,18 +43635,18 @@
           "arthur": "models/explorer/hair-braids_arthur.glb"
         },
         "triangles": {
-          "ana": 8848,
-          "mei": 8787,
-          "sam": 8958,
-          "priya": 8891,
-          "kofi": 9136,
-          "jonah": 8975,
-          "yuki": 8784,
-          "rosa": 9002,
-          "amara": 9296,
-          "tomas": 8845,
-          "malik": 9247,
-          "arthur": 8910
+          "ana": 13016,
+          "mei": 13017,
+          "sam": 13016,
+          "priya": 13017,
+          "kofi": 13017,
+          "jonah": 13017,
+          "yuki": 13016,
+          "rosa": 13016,
+          "amara": 13016,
+          "tomas": 13016,
+          "malik": 13017,
+          "arthur": 13016
         }
       },
       {
@@ -43667,18 +43667,210 @@
           "arthur": "models/explorer/hair-locs_arthur.glb"
         },
         "triangles": {
-          "ana": 7289,
-          "mei": 6722,
-          "sam": 6904,
-          "priya": 6904,
-          "kofi": 7196,
-          "jonah": 7077,
-          "yuki": 6831,
-          "rosa": 6851,
-          "amara": 6926,
-          "tomas": 6885,
-          "malik": 6934,
-          "arthur": 6962
+          "ana": 13076,
+          "mei": 13077,
+          "sam": 13076,
+          "priya": 13075,
+          "kofi": 13075,
+          "jonah": 13075,
+          "yuki": 13078,
+          "rosa": 13076,
+          "amara": 13076,
+          "tomas": 13076,
+          "malik": 13075,
+          "arthur": 13076
+        }
+      },
+      {
+        "id": "mohawk",
+        "name": "Mohawk",
+        "files": {
+          "ana": "models/explorer/hair-mohawk_ana.glb",
+          "mei": "models/explorer/hair-mohawk_mei.glb",
+          "sam": "models/explorer/hair-mohawk_sam.glb",
+          "priya": "models/explorer/hair-mohawk_priya.glb",
+          "kofi": "models/explorer/hair-mohawk_kofi.glb",
+          "jonah": "models/explorer/hair-mohawk_jonah.glb",
+          "yuki": "models/explorer/hair-mohawk_yuki.glb",
+          "rosa": "models/explorer/hair-mohawk_rosa.glb",
+          "amara": "models/explorer/hair-mohawk_amara.glb",
+          "tomas": "models/explorer/hair-mohawk_tomas.glb",
+          "malik": "models/explorer/hair-mohawk_malik.glb",
+          "arthur": "models/explorer/hair-mohawk_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13662,
+          "mei": 13726,
+          "sam": 13690,
+          "priya": 13681,
+          "kofi": 13692,
+          "jonah": 13700,
+          "yuki": 13670,
+          "rosa": 13690,
+          "amara": 13528,
+          "tomas": 13691,
+          "malik": 13688,
+          "arthur": 13696
+        }
+      },
+      {
+        "id": "slickback",
+        "name": "Slicked back",
+        "files": {
+          "ana": "models/explorer/hair-slickback_ana.glb",
+          "mei": "models/explorer/hair-slickback_mei.glb",
+          "sam": "models/explorer/hair-slickback_sam.glb",
+          "priya": "models/explorer/hair-slickback_priya.glb",
+          "kofi": "models/explorer/hair-slickback_kofi.glb",
+          "jonah": "models/explorer/hair-slickback_jonah.glb",
+          "yuki": "models/explorer/hair-slickback_yuki.glb",
+          "rosa": "models/explorer/hair-slickback_rosa.glb",
+          "amara": "models/explorer/hair-slickback_amara.glb",
+          "tomas": "models/explorer/hair-slickback_tomas.glb",
+          "malik": "models/explorer/hair-slickback_malik.glb",
+          "arthur": "models/explorer/hair-slickback_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13841,
+          "mei": 13853,
+          "sam": 13808,
+          "priya": 13829,
+          "kofi": 13813,
+          "jonah": 13812,
+          "yuki": 13852,
+          "rosa": 13831,
+          "amara": 13831,
+          "tomas": 13810,
+          "malik": 13813,
+          "arthur": 13815
+        }
+      },
+      {
+        "id": "mullet",
+        "name": "Mullet",
+        "files": {
+          "ana": "models/explorer/hair-mullet_ana.glb",
+          "mei": "models/explorer/hair-mullet_mei.glb",
+          "sam": "models/explorer/hair-mullet_sam.glb",
+          "priya": "models/explorer/hair-mullet_priya.glb",
+          "kofi": "models/explorer/hair-mullet_kofi.glb",
+          "jonah": "models/explorer/hair-mullet_jonah.glb",
+          "yuki": "models/explorer/hair-mullet_yuki.glb",
+          "rosa": "models/explorer/hair-mullet_rosa.glb",
+          "amara": "models/explorer/hair-mullet_amara.glb",
+          "tomas": "models/explorer/hair-mullet_tomas.glb",
+          "malik": "models/explorer/hair-mullet_malik.glb",
+          "arthur": "models/explorer/hair-mullet_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13261,
+          "mei": 13260,
+          "sam": 13256,
+          "priya": 13260,
+          "kofi": 13255,
+          "jonah": 13255,
+          "yuki": 13260,
+          "rosa": 13261,
+          "amara": 13258,
+          "tomas": 13256,
+          "malik": 13255,
+          "arthur": 13256
+        }
+      },
+      {
+        "id": "pigtails",
+        "name": "Pigtails",
+        "files": {
+          "ana": "models/explorer/hair-pigtails_ana.glb",
+          "mei": "models/explorer/hair-pigtails_mei.glb",
+          "sam": "models/explorer/hair-pigtails_sam.glb",
+          "priya": "models/explorer/hair-pigtails_priya.glb",
+          "kofi": "models/explorer/hair-pigtails_kofi.glb",
+          "jonah": "models/explorer/hair-pigtails_jonah.glb",
+          "yuki": "models/explorer/hair-pigtails_yuki.glb",
+          "rosa": "models/explorer/hair-pigtails_rosa.glb",
+          "amara": "models/explorer/hair-pigtails_amara.glb",
+          "tomas": "models/explorer/hair-pigtails_tomas.glb",
+          "malik": "models/explorer/hair-pigtails_malik.glb",
+          "arthur": "models/explorer/hair-pigtails_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13372,
+          "mei": 13379,
+          "sam": 13368,
+          "priya": 13369,
+          "kofi": 13369,
+          "jonah": 13369,
+          "yuki": 13378,
+          "rosa": 13370,
+          "amara": 13370,
+          "tomas": 13368,
+          "malik": 13369,
+          "arthur": 13370
+        }
+      },
+      {
+        "id": "curtains",
+        "name": "Curtains",
+        "files": {
+          "ana": "models/explorer/hair-curtains_ana.glb",
+          "mei": "models/explorer/hair-curtains_mei.glb",
+          "sam": "models/explorer/hair-curtains_sam.glb",
+          "priya": "models/explorer/hair-curtains_priya.glb",
+          "kofi": "models/explorer/hair-curtains_kofi.glb",
+          "jonah": "models/explorer/hair-curtains_jonah.glb",
+          "yuki": "models/explorer/hair-curtains_yuki.glb",
+          "rosa": "models/explorer/hair-curtains_rosa.glb",
+          "amara": "models/explorer/hair-curtains_amara.glb",
+          "tomas": "models/explorer/hair-curtains_tomas.glb",
+          "malik": "models/explorer/hair-curtains_malik.glb",
+          "arthur": "models/explorer/hair-curtains_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13240,
+          "mei": 13243,
+          "sam": 13237,
+          "priya": 13239,
+          "kofi": 13239,
+          "jonah": 13237,
+          "yuki": 13241,
+          "rosa": 13239,
+          "amara": 13238,
+          "tomas": 13232,
+          "malik": 13239,
+          "arthur": 13238
+        }
+      },
+      {
+        "id": "fade",
+        "name": "Skin fade",
+        "files": {
+          "ana": "models/explorer/hair-fade_ana.glb",
+          "mei": "models/explorer/hair-fade_mei.glb",
+          "sam": "models/explorer/hair-fade_sam.glb",
+          "priya": "models/explorer/hair-fade_priya.glb",
+          "kofi": "models/explorer/hair-fade_kofi.glb",
+          "jonah": "models/explorer/hair-fade_jonah.glb",
+          "yuki": "models/explorer/hair-fade_yuki.glb",
+          "rosa": "models/explorer/hair-fade_rosa.glb",
+          "amara": "models/explorer/hair-fade_amara.glb",
+          "tomas": "models/explorer/hair-fade_tomas.glb",
+          "malik": "models/explorer/hair-fade_malik.glb",
+          "arthur": "models/explorer/hair-fade_arthur.glb"
+        },
+        "triangles": {
+          "ana": 13652,
+          "mei": 13661,
+          "sam": 13630,
+          "priya": 13651,
+          "kofi": 13629,
+          "jonah": 13631,
+          "yuki": 13666,
+          "rosa": 13646,
+          "amara": 13608,
+          "tomas": 13632,
+          "malik": 13634,
+          "arthur": 13636
         }
       }
     ],
@@ -43696,7 +43888,7 @@
             "broad": "models/explorer/top-tshirt_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["torso", "upperarm_l", "upperarm_r"],
+          "nodes": ["head", "pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -43706,12 +43898,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2840,
-            "average": 2920,
-            "sturdy": 2920,
-            "petite": 2840,
-            "tall": 3000,
-            "broad": 2920
+            "slim": 10140,
+            "average": 10096,
+            "sturdy": 10078,
+            "petite": 10178,
+            "tall": 10086,
+            "broad": 10062
           }
         },
         {
@@ -43726,22 +43918,34 @@
             "broad": "models/explorer/top-hoodie_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4100,
-            "average": 4192,
-            "sturdy": 4192,
-            "petite": 4096,
-            "tall": 4272,
-            "broad": 4192
+            "slim": 10063,
+            "average": 10077,
+            "sturdy": 10305,
+            "petite": 10051,
+            "tall": 10083,
+            "broad": 10304
           },
           "covers": ["wrist"]
         },
@@ -43757,22 +43961,34 @@
             "broad": "models/explorer/top-jacket_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4100,
-            "average": 4180,
-            "sturdy": 4180,
-            "petite": 4100,
-            "tall": 4260,
-            "broad": 4180
+            "slim": 10245,
+            "average": 10191,
+            "sturdy": 10146,
+            "petite": 10272,
+            "tall": 10164,
+            "broad": 10137
           },
           "covers": ["wrist"]
         },
@@ -43788,22 +44004,34 @@
             "broad": "models/explorer/top-jumper_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 3652,
-            "average": 3732,
-            "sturdy": 3732,
-            "petite": 3652,
-            "tall": 3732,
-            "broad": 3732
+            "slim": 10026,
+            "average": 10188,
+            "sturdy": 10162,
+            "petite": 10074,
+            "tall": 10186,
+            "broad": 10162
           },
           "covers": ["wrist"]
         },
@@ -43819,7 +44047,7 @@
             "broad": "models/explorer/top-vest_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["torso"],
+          "nodes": ["pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -43829,12 +44057,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 640,
-            "average": 640,
-            "sturdy": 640,
-            "petite": 640,
-            "tall": 640,
-            "broad": 640
+            "slim": 10040,
+            "average": 10024,
+            "sturdy": 10018,
+            "petite": 10042,
+            "tall": 10018,
+            "broad": 10016
           }
         },
         {
@@ -43849,22 +44077,34 @@
             "broad": "models/explorer/top-shirt_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4692,
-            "average": 4692,
-            "sturdy": 4772,
-            "petite": 4612,
-            "tall": 4772,
-            "broad": 4772
+            "slim": 10128,
+            "average": 10101,
+            "sturdy": 10220,
+            "petite": 10071,
+            "tall": 10096,
+            "broad": 10217
           },
           "covers": ["wrist"]
         },
@@ -43880,7 +44120,7 @@
             "broad": "models/explorer/top-polo_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso", "upperarm_l", "upperarm_r"],
+          "nodes": ["head", "pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -43890,12 +44130,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 3480,
-            "average": 3480,
-            "sturdy": 3480,
-            "petite": 3400,
-            "tall": 3560,
-            "broad": 3560
+            "slim": 10244,
+            "average": 10180,
+            "sturdy": 10078,
+            "petite": 10194,
+            "tall": 10166,
+            "broad": 10062
           }
         },
         {
@@ -43910,7 +44150,7 @@
             "broad": "models/explorer/top-sports_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso", "upperarm_l", "upperarm_r"],
+          "nodes": ["head", "pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -43920,12 +44160,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2920,
-            "average": 2920,
-            "sturdy": 2920,
-            "petite": 2840,
-            "tall": 3000,
-            "broad": 2920
+            "slim": 10180,
+            "average": 10173,
+            "sturdy": 10126,
+            "petite": 10172,
+            "tall": 10171,
+            "broad": 10207
           }
         },
         {
@@ -43950,12 +44190,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2200,
-            "average": 2200,
-            "sturdy": 2200,
-            "petite": 2200,
-            "tall": 2200,
-            "broad": 2200
+            "slim": 9996,
+            "average": 9998,
+            "sturdy": 9996,
+            "petite": 9996,
+            "tall": 9998,
+            "broad": 9998
           }
         },
         {
@@ -43970,22 +44210,34 @@
             "broad": "models/explorer/top-turtleneck_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 3812,
-            "average": 3892,
-            "sturdy": 3892,
-            "petite": 3812,
-            "tall": 3892,
-            "broad": 3892
+            "slim": 10224,
+            "average": 10186,
+            "sturdy": 10132,
+            "petite": 10240,
+            "tall": 10174,
+            "broad": 10126
           },
           "covers": ["wrist"]
         },
@@ -44001,22 +44253,34 @@
             "broad": "models/explorer/top-cardigan_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4288,
-            "average": 4364,
-            "sturdy": 4364,
-            "petite": 4288,
-            "tall": 4448,
-            "broad": 4364
+            "slim": 9996,
+            "average": 10003,
+            "sturdy": 10038,
+            "petite": 10011,
+            "tall": 9999,
+            "broad": 10040
           },
           "covers": ["wrist"]
         },
@@ -44032,22 +44296,34 @@
             "broad": "models/explorer/top-denim_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4532,
-            "average": 4612,
-            "sturdy": 4612,
-            "petite": 4532,
-            "tall": 4692,
-            "broad": 4612
+            "slim": 10276,
+            "average": 10196,
+            "sturdy": 10194,
+            "petite": 10202,
+            "tall": 10196,
+            "broad": 10152
           },
           "covers": ["wrist"]
         },
@@ -44063,22 +44339,34 @@
             "broad": "models/explorer/top-puffer_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 3940,
-            "average": 3940,
-            "sturdy": 4020,
-            "petite": 3860,
-            "tall": 4020,
-            "broad": 4020
+            "slim": 10098,
+            "average": 10304,
+            "sturdy": 10264,
+            "petite": 10126,
+            "tall": 10292,
+            "broad": 10262
           },
           "covers": ["wrist"]
         },
@@ -44094,22 +44382,34 @@
             "broad": "models/explorer/top-blazer_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["forearm_l", "forearm_r", "torso", "upperarm_l", "upperarm_r"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["pelvis", "upperarm_l", "upperarm_r"],
+            "average": ["pelvis", "upperarm_l", "upperarm_r"],
+            "sturdy": ["pelvis", "upperarm_l", "upperarm_r"],
+            "petite": ["pelvis", "upperarm_l", "upperarm_r"],
+            "tall": ["pelvis", "upperarm_l", "upperarm_r"],
+            "broad": ["pelvis", "upperarm_l", "upperarm_r"]
           },
           "triangles": {
-            "slim": 4132,
-            "average": 4212,
-            "sturdy": 4212,
-            "petite": 4132,
-            "tall": 4292,
-            "broad": 4212
+            "slim": 10110,
+            "average": 10066,
+            "sturdy": 10122,
+            "petite": 10058,
+            "tall": 10062,
+            "broad": 10185
           },
           "covers": ["wrist"]
         },
@@ -44124,8 +44424,17 @@
             "tall": "models/explorer/top-dress_tall.glb",
             "broad": "models/explorer/top-dress_broad.glb"
           },
-          "tints": ["tint_a"],
-          "nodes": ["pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
           "hides": {
             "slim": [],
             "average": [],
@@ -44135,12 +44444,825 @@
             "broad": []
           },
           "triangles": {
-            "slim": 4432,
-            "average": 4512,
-            "sturdy": 4592,
-            "petite": 4432,
-            "tall": 4592,
-            "broad": 4592
+            "slim": 10030,
+            "average": 10036,
+            "sturdy": 10058,
+            "petite": 10040,
+            "tall": 10036,
+            "broad": 10092
+          },
+          "covers": ["bottom"]
+        },
+        {
+          "id": "longsleeve",
+          "name": "Long-sleeve tee",
+          "files": {
+            "slim": "models/explorer/top-longsleeve_slim.glb",
+            "average": "models/explorer/top-longsleeve_average.glb",
+            "sturdy": "models/explorer/top-longsleeve_sturdy.glb",
+            "petite": "models/explorer/top-longsleeve_petite.glb",
+            "tall": "models/explorer/top-longsleeve_tall.glb",
+            "broad": "models/explorer/top-longsleeve_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10248,
+            "average": 10174,
+            "sturdy": 10122,
+            "petite": 10278,
+            "tall": 10164,
+            "broad": 10120
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "henley",
+          "name": "Henley",
+          "files": {
+            "slim": "models/explorer/top-henley_slim.glb",
+            "average": "models/explorer/top-henley_average.glb",
+            "sturdy": "models/explorer/top-henley_sturdy.glb",
+            "petite": "models/explorer/top-henley_petite.glb",
+            "tall": "models/explorer/top-henley_tall.glb",
+            "broad": "models/explorer/top-henley_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10252,
+            "average": 10182,
+            "sturdy": 10126,
+            "petite": 10288,
+            "tall": 10168,
+            "broad": 10122
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "breton",
+          "name": "Breton stripe",
+          "files": {
+            "slim": "models/explorer/top-breton_slim.glb",
+            "average": "models/explorer/top-breton_average.glb",
+            "sturdy": "models/explorer/top-breton_sturdy.glb",
+            "petite": "models/explorer/top-breton_petite.glb",
+            "tall": "models/explorer/top-breton_tall.glb",
+            "broad": "models/explorer/top-breton_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10140,
+            "average": 10089,
+            "sturdy": 10080,
+            "petite": 10158,
+            "tall": 10072,
+            "broad": 10073
+          }
+        },
+        {
+          "id": "rugby",
+          "name": "Rugby shirt",
+          "files": {
+            "slim": "models/explorer/top-rugby_slim.glb",
+            "average": "models/explorer/top-rugby_average.glb",
+            "sturdy": "models/explorer/top-rugby_sturdy.glb",
+            "petite": "models/explorer/top-rugby_petite.glb",
+            "tall": "models/explorer/top-rugby_tall.glb",
+            "broad": "models/explorer/top-rugby_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10458,
+            "average": 10391,
+            "sturdy": 10235,
+            "petite": 10370,
+            "tall": 10382,
+            "broad": 10269
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "flannel",
+          "name": "Flannel shirt",
+          "files": {
+            "slim": "models/explorer/top-flannel_slim.glb",
+            "average": "models/explorer/top-flannel_average.glb",
+            "sturdy": "models/explorer/top-flannel_sturdy.glb",
+            "petite": "models/explorer/top-flannel_petite.glb",
+            "tall": "models/explorer/top-flannel_tall.glb",
+            "broad": "models/explorer/top-flannel_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10066,
+            "average": 10030,
+            "sturdy": 10244,
+            "petite": 10082,
+            "tall": 10032,
+            "broad": 10230
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "sweatshirt",
+          "name": "Sweatshirt",
+          "files": {
+            "slim": "models/explorer/top-sweatshirt_slim.glb",
+            "average": "models/explorer/top-sweatshirt_average.glb",
+            "sturdy": "models/explorer/top-sweatshirt_sturdy.glb",
+            "petite": "models/explorer/top-sweatshirt_petite.glb",
+            "tall": "models/explorer/top-sweatshirt_tall.glb",
+            "broad": "models/explorer/top-sweatshirt_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10026,
+            "average": 10188,
+            "sturdy": 10162,
+            "petite": 10074,
+            "tall": 10186,
+            "broad": 10162
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "ziphoodie",
+          "name": "Zip hoodie",
+          "files": {
+            "slim": "models/explorer/top-ziphoodie_slim.glb",
+            "average": "models/explorer/top-ziphoodie_average.glb",
+            "sturdy": "models/explorer/top-ziphoodie_sturdy.glb",
+            "petite": "models/explorer/top-ziphoodie_petite.glb",
+            "tall": "models/explorer/top-ziphoodie_tall.glb",
+            "broad": "models/explorer/top-ziphoodie_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10175,
+            "average": 10409,
+            "sturdy": 10377,
+            "petite": 10043,
+            "tall": 10415,
+            "broad": 10370
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "tracktop",
+          "name": "Track top",
+          "files": {
+            "slim": "models/explorer/top-tracktop_slim.glb",
+            "average": "models/explorer/top-tracktop_average.glb",
+            "sturdy": "models/explorer/top-tracktop_sturdy.glb",
+            "petite": "models/explorer/top-tracktop_petite.glb",
+            "tall": "models/explorer/top-tracktop_tall.glb",
+            "broad": "models/explorer/top-tracktop_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10242,
+            "average": 10180,
+            "sturdy": 10142,
+            "petite": 10266,
+            "tall": 10160,
+            "broad": 10128
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "windbreaker",
+          "name": "Windbreaker",
+          "files": {
+            "slim": "models/explorer/top-windbreaker_slim.glb",
+            "average": "models/explorer/top-windbreaker_average.glb",
+            "sturdy": "models/explorer/top-windbreaker_sturdy.glb",
+            "petite": "models/explorer/top-windbreaker_petite.glb",
+            "tall": "models/explorer/top-windbreaker_tall.glb",
+            "broad": "models/explorer/top-windbreaker_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10358,
+            "average": 10280,
+            "sturdy": 10224,
+            "petite": 10354,
+            "tall": 10252,
+            "broad": 10196
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "raincoat",
+          "name": "Raincoat",
+          "files": {
+            "slim": "models/explorer/top-raincoat_slim.glb",
+            "average": "models/explorer/top-raincoat_average.glb",
+            "sturdy": "models/explorer/top-raincoat_sturdy.glb",
+            "petite": "models/explorer/top-raincoat_petite.glb",
+            "tall": "models/explorer/top-raincoat_tall.glb",
+            "broad": "models/explorer/top-raincoat_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10135,
+            "average": 10135,
+            "sturdy": 10105,
+            "petite": 10106,
+            "tall": 10132,
+            "broad": 10094
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "trench",
+          "name": "Trench coat",
+          "files": {
+            "slim": "models/explorer/top-trench_slim.glb",
+            "average": "models/explorer/top-trench_average.glb",
+            "sturdy": "models/explorer/top-trench_sturdy.glb",
+            "petite": "models/explorer/top-trench_petite.glb",
+            "tall": "models/explorer/top-trench_tall.glb",
+            "broad": "models/explorer/top-trench_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10063,
+            "average": 10019,
+            "sturdy": 10085,
+            "petite": 10018,
+            "tall": 10032,
+            "broad": 10060
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "parka",
+          "name": "Parka",
+          "files": {
+            "slim": "models/explorer/top-parka_slim.glb",
+            "average": "models/explorer/top-parka_average.glb",
+            "sturdy": "models/explorer/top-parka_sturdy.glb",
+            "petite": "models/explorer/top-parka_petite.glb",
+            "tall": "models/explorer/top-parka_tall.glb",
+            "broad": "models/explorer/top-parka_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["torso", "upperarm_l", "upperarm_r"],
+            "average": ["torso", "upperarm_l", "upperarm_r"],
+            "sturdy": ["torso", "upperarm_l", "upperarm_r"],
+            "petite": ["torso", "upperarm_l", "upperarm_r"],
+            "tall": ["torso", "upperarm_l", "upperarm_r"],
+            "broad": ["torso", "upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10101,
+            "average": 10090,
+            "sturdy": 10075,
+            "petite": 10149,
+            "tall": 10081,
+            "broad": 10075
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "peacoat",
+          "name": "Peacoat",
+          "files": {
+            "slim": "models/explorer/top-peacoat_slim.glb",
+            "average": "models/explorer/top-peacoat_average.glb",
+            "sturdy": "models/explorer/top-peacoat_sturdy.glb",
+            "petite": "models/explorer/top-peacoat_petite.glb",
+            "tall": "models/explorer/top-peacoat_tall.glb",
+            "broad": "models/explorer/top-peacoat_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10067,
+            "average": 10093,
+            "sturdy": 10139,
+            "petite": 10026,
+            "tall": 10098,
+            "broad": 10075
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "gilet",
+          "name": "Quilted gilet",
+          "files": {
+            "slim": "models/explorer/top-gilet_slim.glb",
+            "average": "models/explorer/top-gilet_average.glb",
+            "sturdy": "models/explorer/top-gilet_sturdy.glb",
+            "petite": "models/explorer/top-gilet_petite.glb",
+            "tall": "models/explorer/top-gilet_tall.glb",
+            "broad": "models/explorer/top-gilet_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head", "pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": ["torso"],
+            "average": ["torso"],
+            "sturdy": ["torso"],
+            "petite": ["torso"],
+            "tall": ["torso"],
+            "broad": ["torso"]
+          },
+          "triangles": {
+            "slim": 10192,
+            "average": 10162,
+            "sturdy": 10128,
+            "petite": 10190,
+            "tall": 10154,
+            "broad": 10120
+          }
+        },
+        {
+          "id": "waistcoat",
+          "name": "Shirt and waistcoat",
+          "files": {
+            "slim": "models/explorer/top-waistcoat_slim.glb",
+            "average": "models/explorer/top-waistcoat_average.glb",
+            "sturdy": "models/explorer/top-waistcoat_sturdy.glb",
+            "petite": "models/explorer/top-waistcoat_petite.glb",
+            "tall": "models/explorer/top-waistcoat_tall.glb",
+            "broad": "models/explorer/top-waistcoat_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10074,
+            "average": 10054,
+            "sturdy": 10092,
+            "petite": 10105,
+            "tall": 10044,
+            "broad": 10149
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "labcoat",
+          "name": "Lab coat",
+          "files": {
+            "slim": "models/explorer/top-labcoat_slim.glb",
+            "average": "models/explorer/top-labcoat_average.glb",
+            "sturdy": "models/explorer/top-labcoat_sturdy.glb",
+            "petite": "models/explorer/top-labcoat_petite.glb",
+            "tall": "models/explorer/top-labcoat_tall.glb",
+            "broad": "models/explorer/top-labcoat_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "hand_l",
+            "hand_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10069,
+            "average": 10164,
+            "sturdy": 10187,
+            "petite": 10023,
+            "tall": 10164,
+            "broad": 10180
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "halter",
+          "name": "Halter top",
+          "files": {
+            "slim": "models/explorer/top-halter_slim.glb",
+            "average": "models/explorer/top-halter_average.glb",
+            "sturdy": "models/explorer/top-halter_sturdy.glb",
+            "petite": "models/explorer/top-halter_petite.glb",
+            "tall": "models/explorer/top-halter_tall.glb",
+            "broad": "models/explorer/top-halter_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head", "pelvis", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 5967,
+            "average": 6159,
+            "sturdy": 6205,
+            "petite": 6136,
+            "tall": 6072,
+            "broad": 6308
+          }
+        },
+        {
+          "id": "boatneck",
+          "name": "Boat-neck top",
+          "files": {
+            "slim": "models/explorer/top-boatneck_slim.glb",
+            "average": "models/explorer/top-boatneck_average.glb",
+            "sturdy": "models/explorer/top-boatneck_sturdy.glb",
+            "petite": "models/explorer/top-boatneck_petite.glb",
+            "tall": "models/explorer/top-boatneck_tall.glb",
+            "broad": "models/explorer/top-boatneck_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "head",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": ["upperarm_l", "upperarm_r"],
+            "average": ["upperarm_l", "upperarm_r"],
+            "sturdy": ["upperarm_l", "upperarm_r"],
+            "petite": ["upperarm_l", "upperarm_r"],
+            "tall": ["upperarm_l", "upperarm_r"],
+            "broad": ["upperarm_l", "upperarm_r"]
+          },
+          "triangles": {
+            "slim": 10156,
+            "average": 10106,
+            "sturdy": 10092,
+            "petite": 10162,
+            "tall": 10100,
+            "broad": 10080
+          }
+        },
+        {
+          "id": "sundress",
+          "name": "Sundress",
+          "files": {
+            "slim": "models/explorer/top-sundress_slim.glb",
+            "average": "models/explorer/top-sundress_average.glb",
+            "sturdy": "models/explorer/top-sundress_sturdy.glb",
+            "petite": "models/explorer/top-sundress_petite.glb",
+            "tall": "models/explorer/top-sundress_tall.glb",
+            "broad": "models/explorer/top-sundress_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 10018,
+            "average": 10012,
+            "sturdy": 10026,
+            "petite": 10022,
+            "tall": 10012,
+            "broad": 10060
+          },
+          "covers": ["bottom"]
+        },
+        {
+          "id": "maxidress",
+          "name": "Maxi dress",
+          "files": {
+            "slim": "models/explorer/top-maxidress_slim.glb",
+            "average": "models/explorer/top-maxidress_average.glb",
+            "sturdy": "models/explorer/top-maxidress_sturdy.glb",
+            "petite": "models/explorer/top-maxidress_petite.glb",
+            "tall": "models/explorer/top-maxidress_tall.glb",
+            "broad": "models/explorer/top-maxidress_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head", "pelvis", "thigh_l", "thigh_r", "torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 9994,
+            "average": 10022,
+            "sturdy": 10073,
+            "petite": 9990,
+            "tall": 10017,
+            "broad": 10073
           },
           "covers": ["bottom"]
         }
@@ -44158,22 +45280,31 @@
             "broad": "models/explorer/bottom-jeans_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r",
+            "torso"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2568,
-            "average": 2568,
-            "sturdy": 2568,
-            "petite": 2488,
-            "tall": 2568,
-            "broad": 2568
+            "slim": 8010,
+            "average": 8008,
+            "sturdy": 8009,
+            "petite": 8007,
+            "tall": 8007,
+            "broad": 8013
           }
         },
         {
@@ -44188,7 +45319,7 @@
             "broad": "models/explorer/bottom-shorts_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["pelvis", "thigh_l", "thigh_r"],
+          "nodes": ["pelvis", "thigh_l", "thigh_r", "torso"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44198,12 +45329,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1412,
-            "average": 1412,
-            "sturdy": 1412,
-            "petite": 1332,
-            "tall": 1412,
-            "broad": 1412
+            "slim": 7690,
+            "average": 7862,
+            "sturdy": 8051,
+            "petite": 7531,
+            "tall": 7885,
+            "broad": 8107
           }
         },
         {
@@ -44218,22 +45349,32 @@
             "broad": "models/explorer/bottom-chinos_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2928,
-            "average": 2928,
-            "sturdy": 2928,
-            "petite": 2848,
-            "tall": 2928,
-            "broad": 2928
+            "slim": 8037,
+            "average": 8022,
+            "sturdy": 8023,
+            "petite": 8033,
+            "tall": 8022,
+            "broad": 8029
           }
         },
         {
@@ -44248,7 +45389,7 @@
             "broad": "models/explorer/bottom-skirt_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "thigh_l", "thigh_r"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44258,12 +45399,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1752,
-            "average": 1832,
-            "sturdy": 1832,
-            "petite": 1752,
-            "tall": 1832,
-            "broad": 1832
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
           }
         },
         {
@@ -44278,22 +45419,22 @@
             "broad": "models/explorer/bottom-joggers_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": ["foot_l", "foot_r", "pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2632,
-            "average": 2632,
-            "sturdy": 2632,
-            "petite": 2552,
-            "tall": 2632,
-            "broad": 2632
+            "slim": 8005,
+            "average": 8147,
+            "sturdy": 8005,
+            "petite": 7996,
+            "tall": 8139,
+            "broad": 8003
           }
         },
         {
@@ -44308,22 +45449,32 @@
             "broad": "models/explorer/bottom-cargo_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2928,
-            "average": 2928,
-            "sturdy": 2928,
-            "petite": 2848,
-            "tall": 2928,
-            "broad": 2928
+            "slim": 8045,
+            "average": 8038,
+            "sturdy": 8037,
+            "petite": 8043,
+            "tall": 8036,
+            "broad": 8043
           }
         },
         {
@@ -44338,22 +45489,22 @@
             "broad": "models/explorer/bottom-leggings_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": ["foot_l", "foot_r", "pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "thigh_r"],
+            "average": ["thigh_l", "thigh_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "thigh_r"],
+            "tall": ["thigh_l", "thigh_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2568,
-            "average": 2568,
-            "sturdy": 2568,
-            "petite": 2488,
-            "tall": 2568,
-            "broad": 2568
+            "slim": 8001,
+            "average": 8003,
+            "sturdy": 8003,
+            "petite": 8006,
+            "tall": 8001,
+            "broad": 8005
           }
         },
         {
@@ -44368,7 +45519,7 @@
             "broad": "models/explorer/bottom-pleated_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "thigh_l", "thigh_r"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44378,12 +45529,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2232,
-            "average": 2312,
-            "sturdy": 2312,
-            "petite": 2232,
-            "tall": 2312,
-            "broad": 2312
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
           }
         },
         {
@@ -44398,22 +45549,32 @@
             "broad": "models/explorer/bottom-suit_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r"
+          ],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2928,
-            "average": 2928,
-            "sturdy": 2928,
-            "petite": 2848,
-            "tall": 2928,
-            "broad": 2928
+            "slim": 8025,
+            "average": 8023,
+            "sturdy": 8023,
+            "petite": 8030,
+            "tall": 8023,
+            "broad": 8029
           }
         },
         {
@@ -44430,20 +45591,20 @@
           "tints": ["tint_a"],
           "nodes": ["pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["thigh_l", "thigh_r"],
+            "average": ["thigh_l", "thigh_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "thigh_r"],
+            "tall": ["thigh_l", "thigh_r"],
+            "broad": ["thigh_l", "thigh_r"]
           },
           "triangles": {
-            "slim": 2408,
-            "average": 2408,
-            "sturdy": 2408,
-            "petite": 2328,
-            "tall": 2408,
-            "broad": 2408
+            "slim": 7995,
+            "average": 7993,
+            "sturdy": 7997,
+            "petite": 7996,
+            "tall": 7995,
+            "broad": 7993
           }
         },
         {
@@ -44458,6 +45619,243 @@
             "broad": "models/explorer/bottom-cutoffs_broad.glb"
           },
           "tints": ["tint_a"],
+          "nodes": ["pelvis", "thigh_l", "thigh_r", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6054,
+            "average": 6188,
+            "sturdy": 6423,
+            "petite": 5787,
+            "tall": 6377,
+            "broad": 6507
+          }
+        },
+        {
+          "id": "widelegs",
+          "name": "Wide-leg trousers",
+          "files": {
+            "slim": "models/explorer/bottom-widelegs_slim.glb",
+            "average": "models/explorer/bottom-widelegs_average.glb",
+            "sturdy": "models/explorer/bottom-widelegs_sturdy.glb",
+            "petite": "models/explorer/bottom-widelegs_petite.glb",
+            "tall": "models/explorer/bottom-widelegs_tall.glb",
+            "broad": "models/explorer/bottom-widelegs_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["foot_l", "foot_r", "pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8007,
+            "average": 8005,
+            "sturdy": 8005,
+            "petite": 8004,
+            "tall": 8003,
+            "broad": 8005
+          }
+        },
+        {
+          "id": "flares",
+          "name": "Flares",
+          "files": {
+            "slim": "models/explorer/bottom-flares_slim.glb",
+            "average": "models/explorer/bottom-flares_average.glb",
+            "sturdy": "models/explorer/bottom-flares_sturdy.glb",
+            "petite": "models/explorer/bottom-flares_petite.glb",
+            "tall": "models/explorer/bottom-flares_tall.glb",
+            "broad": "models/explorer/bottom-flares_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r",
+            "torso"
+          ],
+          "hides": {
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8010,
+            "average": 8008,
+            "sturdy": 8009,
+            "petite": 8007,
+            "tall": 8007,
+            "broad": 8013
+          }
+        },
+        {
+          "id": "skinny",
+          "name": "Skinny jeans",
+          "files": {
+            "slim": "models/explorer/bottom-skinny_slim.glb",
+            "average": "models/explorer/bottom-skinny_average.glb",
+            "sturdy": "models/explorer/bottom-skinny_sturdy.glb",
+            "petite": "models/explorer/bottom-skinny_petite.glb",
+            "tall": "models/explorer/bottom-skinny_tall.glb",
+            "broad": "models/explorer/bottom-skinny_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r",
+            "torso"
+          ],
+          "hides": {
+            "slim": ["thigh_l", "thigh_r"],
+            "average": ["thigh_l", "thigh_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "thigh_r"],
+            "tall": ["thigh_l", "thigh_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8000,
+            "average": 8006,
+            "sturdy": 8003,
+            "petite": 8007,
+            "tall": 8005,
+            "broad": 8007
+          }
+        },
+        {
+          "id": "bootcut",
+          "name": "Bootcut jeans",
+          "files": {
+            "slim": "models/explorer/bottom-bootcut_slim.glb",
+            "average": "models/explorer/bottom-bootcut_average.glb",
+            "sturdy": "models/explorer/bottom-bootcut_sturdy.glb",
+            "petite": "models/explorer/bottom-bootcut_petite.glb",
+            "tall": "models/explorer/bottom-bootcut_tall.glb",
+            "broad": "models/explorer/bottom-bootcut_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r",
+            "torso"
+          ],
+          "hides": {
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8010,
+            "average": 8008,
+            "sturdy": 8009,
+            "petite": 8007,
+            "tall": 8007,
+            "broad": 8013
+          }
+        },
+        {
+          "id": "trackpants",
+          "name": "Track pants",
+          "files": {
+            "slim": "models/explorer/bottom-trackpants_slim.glb",
+            "average": "models/explorer/bottom-trackpants_average.glb",
+            "sturdy": "models/explorer/bottom-trackpants_sturdy.glb",
+            "petite": "models/explorer/bottom-trackpants_petite.glb",
+            "tall": "models/explorer/bottom-trackpants_tall.glb",
+            "broad": "models/explorer/bottom-trackpants_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8005,
+            "average": 8147,
+            "sturdy": 8005,
+            "petite": 7997,
+            "tall": 8139,
+            "broad": 8003
+          }
+        },
+        {
+          "id": "bermuda",
+          "name": "Bermuda shorts",
+          "files": {
+            "slim": "models/explorer/bottom-bermuda_slim.glb",
+            "average": "models/explorer/bottom-bermuda_average.glb",
+            "sturdy": "models/explorer/bottom-bermuda_sturdy.glb",
+            "petite": "models/explorer/bottom-bermuda_petite.glb",
+            "tall": "models/explorer/bottom-bermuda_tall.glb",
+            "broad": "models/explorer/bottom-bermuda_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "shin_l", "shin_r", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 8065,
+            "average": 8074,
+            "sturdy": 8065,
+            "petite": 8007,
+            "tall": 8042,
+            "broad": 8061
+          }
+        },
+        {
+          "id": "running",
+          "name": "Running shorts",
+          "files": {
+            "slim": "models/explorer/bottom-running_slim.glb",
+            "average": "models/explorer/bottom-running_average.glb",
+            "sturdy": "models/explorer/bottom-running_sturdy.glb",
+            "petite": "models/explorer/bottom-running_petite.glb",
+            "tall": "models/explorer/bottom-running_tall.glb",
+            "broad": "models/explorer/bottom-running_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
           "nodes": ["pelvis", "thigh_l", "thigh_r"],
           "hides": {
             "slim": [],
@@ -44468,12 +45866,232 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1412,
-            "average": 1412,
-            "sturdy": 1412,
-            "petite": 1332,
-            "tall": 1412,
-            "broad": 1412
+            "slim": 5063,
+            "average": 5187,
+            "sturdy": 5389,
+            "petite": 4810,
+            "tall": 5371,
+            "broad": 5423
+          }
+        },
+        {
+          "id": "boardshorts",
+          "name": "Board shorts",
+          "files": {
+            "slim": "models/explorer/bottom-boardshorts_slim.glb",
+            "average": "models/explorer/bottom-boardshorts_average.glb",
+            "sturdy": "models/explorer/bottom-boardshorts_sturdy.glb",
+            "petite": "models/explorer/bottom-boardshorts_petite.glb",
+            "tall": "models/explorer/bottom-boardshorts_tall.glb",
+            "broad": "models/explorer/bottom-boardshorts_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7243,
+            "average": 7457,
+            "sturdy": 7567,
+            "petite": 7140,
+            "tall": 7407,
+            "broad": 7617
+          }
+        },
+        {
+          "id": "mini",
+          "name": "Mini skirt",
+          "files": {
+            "slim": "models/explorer/bottom-mini_slim.glb",
+            "average": "models/explorer/bottom-mini_average.glb",
+            "sturdy": "models/explorer/bottom-mini_sturdy.glb",
+            "petite": "models/explorer/bottom-mini_petite.glb",
+            "tall": "models/explorer/bottom-mini_tall.glb",
+            "broad": "models/explorer/bottom-mini_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
+          }
+        },
+        {
+          "id": "midi",
+          "name": "Midi skirt",
+          "files": {
+            "slim": "models/explorer/bottom-midi_slim.glb",
+            "average": "models/explorer/bottom-midi_average.glb",
+            "sturdy": "models/explorer/bottom-midi_sturdy.glb",
+            "petite": "models/explorer/bottom-midi_petite.glb",
+            "tall": "models/explorer/bottom-midi_tall.glb",
+            "broad": "models/explorer/bottom-midi_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
+          }
+        },
+        {
+          "id": "maxi",
+          "name": "Maxi skirt",
+          "files": {
+            "slim": "models/explorer/bottom-maxi_slim.glb",
+            "average": "models/explorer/bottom-maxi_average.glb",
+            "sturdy": "models/explorer/bottom-maxi_sturdy.glb",
+            "petite": "models/explorer/bottom-maxi_petite.glb",
+            "tall": "models/explorer/bottom-maxi_tall.glb",
+            "broad": "models/explorer/bottom-maxi_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7680,
+            "average": 7680,
+            "sturdy": 7680,
+            "petite": 7680,
+            "tall": 7680,
+            "broad": 7680
+          }
+        },
+        {
+          "id": "wrapskirt",
+          "name": "Wrap skirt",
+          "files": {
+            "slim": "models/explorer/bottom-wrapskirt_slim.glb",
+            "average": "models/explorer/bottom-wrapskirt_average.glb",
+            "sturdy": "models/explorer/bottom-wrapskirt_sturdy.glb",
+            "petite": "models/explorer/bottom-wrapskirt_petite.glb",
+            "tall": "models/explorer/bottom-wrapskirt_tall.glb",
+            "broad": "models/explorer/bottom-wrapskirt_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
+          }
+        },
+        {
+          "id": "kilt",
+          "name": "Kilt",
+          "files": {
+            "slim": "models/explorer/bottom-kilt_slim.glb",
+            "average": "models/explorer/bottom-kilt_average.glb",
+            "sturdy": "models/explorer/bottom-kilt_sturdy.glb",
+            "petite": "models/explorer/bottom-kilt_petite.glb",
+            "tall": "models/explorer/bottom-kilt_tall.glb",
+            "broad": "models/explorer/bottom-kilt_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "thigh_l", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 8112,
+            "average": 8112,
+            "sturdy": 8112,
+            "petite": 8112,
+            "tall": 8112,
+            "broad": 8112
+          }
+        },
+        {
+          "id": "dungarees",
+          "name": "Dungarees",
+          "files": {
+            "slim": "models/explorer/bottom-dungarees_slim.glb",
+            "average": "models/explorer/bottom-dungarees_average.glb",
+            "sturdy": "models/explorer/bottom-dungarees_sturdy.glb",
+            "petite": "models/explorer/bottom-dungarees_petite.glb",
+            "tall": "models/explorer/bottom-dungarees_tall.glb",
+            "broad": "models/explorer/bottom-dungarees_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": [
+            "foot_l",
+            "foot_r",
+            "head",
+            "pelvis",
+            "shin_l",
+            "shin_r",
+            "thigh_l",
+            "thigh_r",
+            "torso"
+          ],
+          "hides": {
+            "slim": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "average": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "sturdy": ["thigh_l", "thigh_r"],
+            "petite": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "tall": ["thigh_l", "shin_l", "thigh_r", "shin_r"],
+            "broad": ["thigh_l", "thigh_r"]
+          },
+          "triangles": {
+            "slim": 8004,
+            "average": 8018,
+            "sturdy": 8065,
+            "petite": 8011,
+            "tall": 8020,
+            "broad": 8087
           }
         }
       ],
@@ -44490,7 +46108,7 @@
             "broad": "models/explorer/shoes-trainers_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["foot_l", "foot_r"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44500,12 +46118,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 5822,
-            "average": 5845,
-            "sturdy": 5818,
-            "petite": 5780,
-            "tall": 5884,
-            "broad": 5830
+            "slim": 6984,
+            "average": 7214,
+            "sturdy": 7186,
+            "petite": 6982,
+            "tall": 6982,
+            "broad": 7088
           }
         },
         {
@@ -44522,20 +46140,20 @@
           "tints": ["tint_a", "tint_b"],
           "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
           },
           "triangles": {
-            "slim": 6180,
-            "average": 6178,
-            "sturdy": 6153,
-            "petite": 6175,
-            "tall": 6178,
-            "broad": 6137
+            "slim": 6980,
+            "average": 6978,
+            "sturdy": 6980,
+            "petite": 6956,
+            "tall": 6982,
+            "broad": 6980
           }
         },
         {
@@ -44549,8 +46167,8 @@
             "tall": "models/explorer/shoes-smart_tall.glb",
             "broad": "models/explorer/shoes-smart_broad.glb"
           },
-          "tints": ["tint_a"],
-          "nodes": ["foot_l", "foot_r"],
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44560,12 +46178,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 4490,
-            "average": 4477,
-            "sturdy": 4450,
-            "petite": 4482,
-            "tall": 4476,
-            "broad": 4451
+            "slim": 6980,
+            "average": 6984,
+            "sturdy": 7000,
+            "petite": 6984,
+            "tall": 6984,
+            "broad": 6992
           }
         },
         {
@@ -44579,7 +46197,7 @@
             "tall": "models/explorer/shoes-sandals_tall.glb",
             "broad": "models/explorer/shoes-sandals_broad.glb"
           },
-          "tints": ["tint_a", "tint_b"],
+          "tints": ["tint_a"],
           "nodes": ["foot_l", "foot_r"],
           "hides": {
             "slim": [],
@@ -44590,12 +46208,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2414,
-            "average": 2418,
-            "sturdy": 2420,
-            "petite": 2416,
-            "tall": 2416,
-            "broad": 2420
+            "slim": 6194,
+            "average": 5412,
+            "sturdy": 4934,
+            "petite": 6802,
+            "tall": 5084,
+            "broad": 4876
           }
         },
         {
@@ -44612,20 +46230,20 @@
           "tints": ["tint_a", "tint_b"],
           "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
           },
           "triangles": {
-            "slim": 4728,
-            "average": 4730,
-            "sturdy": 4730,
-            "petite": 4728,
-            "tall": 4730,
-            "broad": 4730
+            "slim": 7168,
+            "average": 7012,
+            "sturdy": 7070,
+            "petite": 7126,
+            "tall": 7124,
+            "broad": 7110
           }
         },
         {
@@ -44640,7 +46258,7 @@
             "broad": "models/explorer/shoes-runners_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["foot_l", "foot_r"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -44650,12 +46268,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 5363,
-            "average": 5374,
-            "sturdy": 5350,
-            "petite": 5308,
-            "tall": 5440,
-            "broad": 5358
+            "slim": 6982,
+            "average": 7134,
+            "sturdy": 6992,
+            "petite": 6932,
+            "tall": 6984,
+            "broad": 7020
           }
         },
         {
@@ -44680,12 +46298,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 3092,
-            "average": 3090,
-            "sturdy": 3082,
-            "petite": 3078,
-            "tall": 3094,
-            "broad": 3084
+            "slim": 7232,
+            "average": 6992,
+            "sturdy": 6992,
+            "petite": 7192,
+            "tall": 6994,
+            "broad": 6996
           }
         },
         {
@@ -44702,20 +46320,20 @@
           "tints": ["tint_a", "tint_b"],
           "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
           },
           "triangles": {
-            "slim": 4494,
-            "average": 4486,
-            "sturdy": 4462,
-            "petite": 4486,
-            "tall": 4490,
-            "broad": 4448
+            "slim": 7390,
+            "average": 7398,
+            "sturdy": 7484,
+            "petite": 7424,
+            "tall": 7456,
+            "broad": 7480
           }
         },
         {
@@ -44732,6 +46350,36 @@
           "tints": ["tint_a", "tint_b"],
           "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
           "hides": {
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
+          },
+          "triangles": {
+            "slim": 7020,
+            "average": 7030,
+            "sturdy": 7032,
+            "petite": 7024,
+            "tall": 7026,
+            "broad": 7036
+          }
+        },
+        {
+          "id": "canvas",
+          "name": "Canvas pumps",
+          "files": {
+            "slim": "models/explorer/shoes-canvas_slim.glb",
+            "average": "models/explorer/shoes-canvas_average.glb",
+            "sturdy": "models/explorer/shoes-canvas_sturdy.glb",
+            "petite": "models/explorer/shoes-canvas_petite.glb",
+            "tall": "models/explorer/shoes-canvas_tall.glb",
+            "broad": "models/explorer/shoes-canvas_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
             "slim": [],
             "average": [],
             "sturdy": [],
@@ -44740,12 +46388,342 @@
             "broad": []
           },
           "triangles": {
-            "slim": 3270,
-            "average": 3269,
-            "sturdy": 3270,
-            "petite": 3270,
-            "tall": 3269,
-            "broad": 3268
+            "slim": 6984,
+            "average": 7136,
+            "sturdy": 6990,
+            "petite": 6982,
+            "tall": 6986,
+            "broad": 7026
+          }
+        },
+        {
+          "id": "platforms",
+          "name": "Platform trainers",
+          "files": {
+            "slim": "models/explorer/shoes-platforms_slim.glb",
+            "average": "models/explorer/shoes-platforms_average.glb",
+            "sturdy": "models/explorer/shoes-platforms_sturdy.glb",
+            "petite": "models/explorer/shoes-platforms_petite.glb",
+            "tall": "models/explorer/shoes-platforms_tall.glb",
+            "broad": "models/explorer/shoes-platforms_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6986,
+            "average": 7214,
+            "sturdy": 7188,
+            "petite": 6984,
+            "tall": 6982,
+            "broad": 7088
+          }
+        },
+        {
+          "id": "brogues",
+          "name": "Brogues",
+          "files": {
+            "slim": "models/explorer/shoes-brogues_slim.glb",
+            "average": "models/explorer/shoes-brogues_average.glb",
+            "sturdy": "models/explorer/shoes-brogues_sturdy.glb",
+            "petite": "models/explorer/shoes-brogues_petite.glb",
+            "tall": "models/explorer/shoes-brogues_tall.glb",
+            "broad": "models/explorer/shoes-brogues_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6982,
+            "average": 6982,
+            "sturdy": 7022,
+            "petite": 6982,
+            "tall": 6986,
+            "broad": 7028
+          }
+        },
+        {
+          "id": "heels",
+          "name": "Heels",
+          "files": {
+            "slim": "models/explorer/shoes-heels_slim.glb",
+            "average": "models/explorer/shoes-heels_average.glb",
+            "sturdy": "models/explorer/shoes-heels_sturdy.glb",
+            "petite": "models/explorer/shoes-heels_petite.glb",
+            "tall": "models/explorer/shoes-heels_tall.glb",
+            "broad": "models/explorer/shoes-heels_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["foot_l", "foot_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6996,
+            "average": 6996,
+            "sturdy": 6996,
+            "petite": 6996,
+            "tall": 6996,
+            "broad": 6994
+          }
+        },
+        {
+          "id": "flats",
+          "name": "Ballet flats",
+          "files": {
+            "slim": "models/explorer/shoes-flats_slim.glb",
+            "average": "models/explorer/shoes-flats_average.glb",
+            "sturdy": "models/explorer/shoes-flats_sturdy.glb",
+            "petite": "models/explorer/shoes-flats_petite.glb",
+            "tall": "models/explorer/shoes-flats_tall.glb",
+            "broad": "models/explorer/shoes-flats_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6994,
+            "average": 6992,
+            "sturdy": 6992,
+            "petite": 6994,
+            "tall": 6992,
+            "broad": 6992
+          }
+        },
+        {
+          "id": "ankleboots",
+          "name": "Ankle boots",
+          "files": {
+            "slim": "models/explorer/shoes-ankleboots_slim.glb",
+            "average": "models/explorer/shoes-ankleboots_average.glb",
+            "sturdy": "models/explorer/shoes-ankleboots_sturdy.glb",
+            "petite": "models/explorer/shoes-ankleboots_petite.glb",
+            "tall": "models/explorer/shoes-ankleboots_tall.glb",
+            "broad": "models/explorer/shoes-ankleboots_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
+          },
+          "triangles": {
+            "slim": 7150,
+            "average": 7148,
+            "sturdy": 7150,
+            "petite": 7148,
+            "tall": 7148,
+            "broad": 7148
+          }
+        },
+        {
+          "id": "hikers",
+          "name": "Hiking boots",
+          "files": {
+            "slim": "models/explorer/shoes-hikers_slim.glb",
+            "average": "models/explorer/shoes-hikers_average.glb",
+            "sturdy": "models/explorer/shoes-hikers_sturdy.glb",
+            "petite": "models/explorer/shoes-hikers_petite.glb",
+            "tall": "models/explorer/shoes-hikers_tall.glb",
+            "broad": "models/explorer/shoes-hikers_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
+          },
+          "triangles": {
+            "slim": 6980,
+            "average": 7022,
+            "sturdy": 6978,
+            "petite": 6980,
+            "tall": 7014,
+            "broad": 7038
+          }
+        },
+        {
+          "id": "cowboy",
+          "name": "Cowboy boots",
+          "files": {
+            "slim": "models/explorer/shoes-cowboy_slim.glb",
+            "average": "models/explorer/shoes-cowboy_average.glb",
+            "sturdy": "models/explorer/shoes-cowboy_sturdy.glb",
+            "petite": "models/explorer/shoes-cowboy_petite.glb",
+            "tall": "models/explorer/shoes-cowboy_tall.glb",
+            "broad": "models/explorer/shoes-cowboy_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": ["foot_l", "foot_r"],
+            "average": ["foot_l", "foot_r"],
+            "sturdy": ["foot_l", "foot_r"],
+            "petite": ["foot_l", "foot_r"],
+            "tall": ["foot_l", "foot_r"],
+            "broad": ["foot_l", "foot_r"]
+          },
+          "triangles": {
+            "slim": 7152,
+            "average": 7146,
+            "sturdy": 7148,
+            "petite": 7154,
+            "tall": 7168,
+            "broad": 7152
+          }
+        },
+        {
+          "id": "flipflops",
+          "name": "Flip-flops",
+          "files": {
+            "slim": "models/explorer/shoes-flipflops_slim.glb",
+            "average": "models/explorer/shoes-flipflops_average.glb",
+            "sturdy": "models/explorer/shoes-flipflops_sturdy.glb",
+            "petite": "models/explorer/shoes-flipflops_petite.glb",
+            "tall": "models/explorer/shoes-flipflops_tall.glb",
+            "broad": "models/explorer/shoes-flipflops_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1920,
+            "average": 1920,
+            "sturdy": 1920,
+            "petite": 1920,
+            "tall": 1920,
+            "broad": 1920
+          }
+        },
+        {
+          "id": "mules",
+          "name": "Mules",
+          "files": {
+            "slim": "models/explorer/shoes-mules_slim.glb",
+            "average": "models/explorer/shoes-mules_average.glb",
+            "sturdy": "models/explorer/shoes-mules_sturdy.glb",
+            "petite": "models/explorer/shoes-mules_petite.glb",
+            "tall": "models/explorer/shoes-mules_tall.glb",
+            "broad": "models/explorer/shoes-mules_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["foot_l", "foot_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6996,
+            "tall": 6994,
+            "broad": 6998
+          }
+        },
+        {
+          "id": "clogs",
+          "name": "Clogs",
+          "files": {
+            "slim": "models/explorer/shoes-clogs_slim.glb",
+            "average": "models/explorer/shoes-clogs_average.glb",
+            "sturdy": "models/explorer/shoes-clogs_sturdy.glb",
+            "petite": "models/explorer/shoes-clogs_petite.glb",
+            "tall": "models/explorer/shoes-clogs_tall.glb",
+            "broad": "models/explorer/shoes-clogs_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["foot_l", "foot_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6996,
+            "sturdy": 6994,
+            "petite": 6996,
+            "tall": 6996,
+            "broad": 6996
+          }
+        },
+        {
+          "id": "skate",
+          "name": "Skate shoes",
+          "files": {
+            "slim": "models/explorer/shoes-skate_slim.glb",
+            "average": "models/explorer/shoes-skate_average.glb",
+            "sturdy": "models/explorer/shoes-skate_sturdy.glb",
+            "petite": "models/explorer/shoes-skate_petite.glb",
+            "tall": "models/explorer/shoes-skate_tall.glb",
+            "broad": "models/explorer/shoes-skate_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["foot_l", "foot_r", "shin_l", "shin_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6984,
+            "average": 7209,
+            "sturdy": 6986,
+            "petite": 6982,
+            "tall": 7217,
+            "broad": 6996
           }
         }
       ],
@@ -44761,7 +46739,7 @@
             "tall": "models/explorer/headwear-cap_tall.glb",
             "broad": "models/explorer/headwear-cap_broad.glb"
           },
-          "tints": ["tint_a", "tint_b"],
+          "tints": ["tint_a"],
           "nodes": ["head"],
           "hides": {
             "slim": [],
@@ -44772,12 +46750,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1744,
-            "average": 1744,
-            "sturdy": 1744,
-            "petite": 1744,
-            "tall": 1744,
-            "broad": 1744
+            "slim": 6990,
+            "average": 6990,
+            "sturdy": 6990,
+            "petite": 6990,
+            "tall": 6990,
+            "broad": 6990
           }
         },
         {
@@ -44802,12 +46780,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1400,
-            "average": 1400,
-            "sturdy": 1400,
-            "petite": 1400,
-            "tall": 1400,
-            "broad": 1400
+            "slim": 7000,
+            "average": 7000,
+            "sturdy": 7000,
+            "petite": 7000,
+            "tall": 7000,
+            "broad": 7000
           }
         },
         {
@@ -44832,12 +46810,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1960,
-            "average": 1960,
-            "sturdy": 1960,
-            "petite": 1960,
-            "tall": 1960,
-            "broad": 1960
+            "slim": 6992,
+            "average": 6992,
+            "sturdy": 6992,
+            "petite": 6992,
+            "tall": 6992,
+            "broad": 6992
           }
         },
         {
@@ -44862,12 +46840,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1528,
-            "average": 1528,
-            "sturdy": 1528,
-            "petite": 1528,
-            "tall": 1528,
-            "broad": 1528
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
           }
         },
         {
@@ -44881,7 +46859,7 @@
             "tall": "models/explorer/headwear-bucket_tall.glb",
             "broad": "models/explorer/headwear-bucket_broad.glb"
           },
-          "tints": ["tint_a", "tint_b"],
+          "tints": ["tint_a"],
           "nodes": ["head"],
           "hides": {
             "slim": [],
@@ -44892,12 +46870,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1960,
-            "average": 1960,
-            "sturdy": 1960,
-            "petite": 1960,
-            "tall": 1960,
-            "broad": 1960
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
           }
         },
         {
@@ -44922,12 +46900,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1960,
-            "average": 1960,
-            "sturdy": 1960,
-            "petite": 1960,
-            "tall": 1960,
-            "broad": 1960
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
           }
         },
         {
@@ -44952,12 +46930,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1608,
-            "average": 1608,
-            "sturdy": 1608,
-            "petite": 1608,
-            "tall": 1608,
-            "broad": 1608
+            "slim": 6992,
+            "average": 6992,
+            "sturdy": 6992,
+            "petite": 6992,
+            "tall": 6992,
+            "broad": 6992
           }
         },
         {
@@ -44982,12 +46960,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1480,
-            "average": 1480,
-            "sturdy": 1480,
-            "petite": 1480,
-            "tall": 1480,
-            "broad": 1480
+            "slim": 7000,
+            "average": 7000,
+            "sturdy": 7000,
+            "petite": 7000,
+            "tall": 7000,
+            "broad": 7000
           }
         },
         {
@@ -45012,12 +46990,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2128,
-            "average": 2128,
-            "sturdy": 2128,
-            "petite": 2128,
-            "tall": 2128,
-            "broad": 2128
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
           }
         },
         {
@@ -45042,12 +47020,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2464,
-            "average": 2464,
-            "sturdy": 2464,
-            "petite": 2464,
-            "tall": 2464,
-            "broad": 2464
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
           }
         },
         {
@@ -45061,6 +47039,96 @@
             "tall": "models/explorer/headwear-bandana_tall.glb",
             "broad": "models/explorer/headwear-bandana_broad.glb"
           },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7528,
+            "average": 7528,
+            "sturdy": 7528,
+            "petite": 7528,
+            "tall": 7528,
+            "broad": 7528
+          }
+        },
+        {
+          "id": "snapback",
+          "name": "Snapback",
+          "files": {
+            "slim": "models/explorer/headwear-snapback_slim.glb",
+            "average": "models/explorer/headwear-snapback_average.glb",
+            "sturdy": "models/explorer/headwear-snapback_sturdy.glb",
+            "petite": "models/explorer/headwear-snapback_petite.glb",
+            "tall": "models/explorer/headwear-snapback_tall.glb",
+            "broad": "models/explorer/headwear-snapback_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6958,
+            "average": 6958,
+            "sturdy": 6958,
+            "petite": 6958,
+            "tall": 6958,
+            "broad": 6958
+          }
+        },
+        {
+          "id": "visor",
+          "name": "Sun visor",
+          "files": {
+            "slim": "models/explorer/headwear-visor_slim.glb",
+            "average": "models/explorer/headwear-visor_average.glb",
+            "sturdy": "models/explorer/headwear-visor_sturdy.glb",
+            "petite": "models/explorer/headwear-visor_petite.glb",
+            "tall": "models/explorer/headwear-visor_tall.glb",
+            "broad": "models/explorer/headwear-visor_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 5420,
+            "average": 5420,
+            "sturdy": 5420,
+            "petite": 5420,
+            "tall": 5420,
+            "broad": 5420
+          }
+        },
+        {
+          "id": "panama",
+          "name": "Panama",
+          "files": {
+            "slim": "models/explorer/headwear-panama_slim.glb",
+            "average": "models/explorer/headwear-panama_average.glb",
+            "sturdy": "models/explorer/headwear-panama_sturdy.glb",
+            "petite": "models/explorer/headwear-panama_petite.glb",
+            "tall": "models/explorer/headwear-panama_tall.glb",
+            "broad": "models/explorer/headwear-panama_broad.glb"
+          },
           "tints": ["tint_a"],
           "nodes": ["head"],
           "hides": {
@@ -45072,12 +47140,345 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1632,
-            "average": 1632,
-            "sturdy": 1632,
-            "petite": 1632,
-            "tall": 1632,
-            "broad": 1632
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
+          }
+        },
+        {
+          "id": "cowboy",
+          "name": "Cowboy hat",
+          "files": {
+            "slim": "models/explorer/headwear-cowboy_slim.glb",
+            "average": "models/explorer/headwear-cowboy_average.glb",
+            "sturdy": "models/explorer/headwear-cowboy_sturdy.glb",
+            "petite": "models/explorer/headwear-cowboy_petite.glb",
+            "tall": "models/explorer/headwear-cowboy_tall.glb",
+            "broad": "models/explorer/headwear-cowboy_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
+          }
+        },
+        {
+          "id": "bobble",
+          "name": "Bobble hat",
+          "files": {
+            "slim": "models/explorer/headwear-bobble_slim.glb",
+            "average": "models/explorer/headwear-bobble_average.glb",
+            "sturdy": "models/explorer/headwear-bobble_sturdy.glb",
+            "petite": "models/explorer/headwear-bobble_petite.glb",
+            "tall": "models/explorer/headwear-bobble_tall.glb",
+            "broad": "models/explorer/headwear-bobble_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6980,
+            "average": 6980,
+            "sturdy": 6980,
+            "petite": 6980,
+            "tall": 6980,
+            "broad": 6980
+          }
+        },
+        {
+          "id": "trapper",
+          "name": "Trapper hat",
+          "files": {
+            "slim": "models/explorer/headwear-trapper_slim.glb",
+            "average": "models/explorer/headwear-trapper_average.glb",
+            "sturdy": "models/explorer/headwear-trapper_sturdy.glb",
+            "petite": "models/explorer/headwear-trapper_petite.glb",
+            "tall": "models/explorer/headwear-trapper_tall.glb",
+            "broad": "models/explorer/headwear-trapper_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
+          },
+          "covers": ["earrings"]
+        },
+        {
+          "id": "headband",
+          "name": "Headband",
+          "files": {
+            "slim": "models/explorer/headwear-headband_slim.glb",
+            "average": "models/explorer/headwear-headband_average.glb",
+            "sturdy": "models/explorer/headwear-headband_sturdy.glb",
+            "petite": "models/explorer/headwear-headband_petite.glb",
+            "tall": "models/explorer/headwear-headband_tall.glb",
+            "broad": "models/explorer/headwear-headband_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6336,
+            "average": 6336,
+            "sturdy": 6336,
+            "petite": 6336,
+            "tall": 6336,
+            "broad": 6336
+          }
+        },
+        {
+          "id": "headscarf",
+          "name": "Headscarf",
+          "files": {
+            "slim": "models/explorer/headwear-headscarf_slim.glb",
+            "average": "models/explorer/headwear-headscarf_average.glb",
+            "sturdy": "models/explorer/headwear-headscarf_sturdy.glb",
+            "petite": "models/explorer/headwear-headscarf_petite.glb",
+            "tall": "models/explorer/headwear-headscarf_tall.glb",
+            "broad": "models/explorer/headwear-headscarf_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7410,
+            "average": 7414,
+            "sturdy": 7412,
+            "petite": 7416,
+            "tall": 7414,
+            "broad": 7416
+          },
+          "covers": ["earrings"],
+          "hair": "none"
+        },
+        {
+          "id": "bowler",
+          "name": "Bowler",
+          "files": {
+            "slim": "models/explorer/headwear-bowler_slim.glb",
+            "average": "models/explorer/headwear-bowler_average.glb",
+            "sturdy": "models/explorer/headwear-bowler_sturdy.glb",
+            "petite": "models/explorer/headwear-bowler_petite.glb",
+            "tall": "models/explorer/headwear-bowler_tall.glb",
+            "broad": "models/explorer/headwear-bowler_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
+          }
+        },
+        {
+          "id": "boater",
+          "name": "Boater",
+          "files": {
+            "slim": "models/explorer/headwear-boater_slim.glb",
+            "average": "models/explorer/headwear-boater_average.glb",
+            "sturdy": "models/explorer/headwear-boater_sturdy.glb",
+            "petite": "models/explorer/headwear-boater_petite.glb",
+            "tall": "models/explorer/headwear-boater_tall.glb",
+            "broad": "models/explorer/headwear-boater_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6998,
+            "average": 6998,
+            "sturdy": 6998,
+            "petite": 6998,
+            "tall": 6998,
+            "broad": 6998
+          }
+        },
+        {
+          "id": "sailor",
+          "name": "Sailor hat",
+          "files": {
+            "slim": "models/explorer/headwear-sailor_slim.glb",
+            "average": "models/explorer/headwear-sailor_average.glb",
+            "sturdy": "models/explorer/headwear-sailor_sturdy.glb",
+            "petite": "models/explorer/headwear-sailor_petite.glb",
+            "tall": "models/explorer/headwear-sailor_tall.glb",
+            "broad": "models/explorer/headwear-sailor_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7000,
+            "average": 7000,
+            "sturdy": 7000,
+            "petite": 7000,
+            "tall": 7000,
+            "broad": 7000
+          }
+        },
+        {
+          "id": "party",
+          "name": "Party hat",
+          "files": {
+            "slim": "models/explorer/headwear-party_slim.glb",
+            "average": "models/explorer/headwear-party_average.glb",
+            "sturdy": "models/explorer/headwear-party_sturdy.glb",
+            "petite": "models/explorer/headwear-party_petite.glb",
+            "tall": "models/explorer/headwear-party_tall.glb",
+            "broad": "models/explorer/headwear-party_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6954,
+            "average": 6954,
+            "sturdy": 6954,
+            "petite": 6954,
+            "tall": 6954,
+            "broad": 6954
+          }
+        },
+        {
+          "id": "tiara",
+          "name": "Tiara",
+          "files": {
+            "slim": "models/explorer/headwear-tiara_slim.glb",
+            "average": "models/explorer/headwear-tiara_average.glb",
+            "sturdy": "models/explorer/headwear-tiara_sturdy.glb",
+            "petite": "models/explorer/headwear-tiara_petite.glb",
+            "tall": "models/explorer/headwear-tiara_tall.glb",
+            "broad": "models/explorer/headwear-tiara_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 4520,
+            "average": 4520,
+            "sturdy": 4520,
+            "petite": 4520,
+            "tall": 4520,
+            "broad": 4520
+          }
+        },
+        {
+          "id": "chefhat",
+          "name": "Chef's hat",
+          "files": {
+            "slim": "models/explorer/headwear-chefhat_slim.glb",
+            "average": "models/explorer/headwear-chefhat_average.glb",
+            "sturdy": "models/explorer/headwear-chefhat_sturdy.glb",
+            "petite": "models/explorer/headwear-chefhat_petite.glb",
+            "tall": "models/explorer/headwear-chefhat_tall.glb",
+            "broad": "models/explorer/headwear-chefhat_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 7000,
+            "average": 7000,
+            "sturdy": 7000,
+            "petite": 7000,
+            "tall": 7000,
+            "broad": 7000
           }
         }
       ],
@@ -45104,12 +47505,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 866,
-            "average": 866,
-            "sturdy": 866,
-            "petite": 866,
-            "tall": 866,
-            "broad": 866
+            "slim": 6000,
+            "average": 6000,
+            "sturdy": 6000,
+            "petite": 6000,
+            "tall": 6000,
+            "broad": 6000
           }
         },
         {
@@ -45134,12 +47535,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 5814,
-            "average": 6282,
-            "sturdy": 6894,
-            "petite": 5922,
-            "tall": 6174,
-            "broad": 7254
+            "slim": 5142,
+            "average": 5142,
+            "sturdy": 5142,
+            "petite": 5142,
+            "tall": 5142,
+            "broad": 5142
           }
         },
         {
@@ -45154,7 +47555,7 @@
             "broad": "models/explorer/neckwear-choker_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["head"],
+          "nodes": ["head", "torso"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45164,12 +47565,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 722,
-            "average": 722,
-            "sturdy": 722,
-            "petite": 722,
-            "tall": 722,
-            "broad": 722
+            "slim": 1300,
+            "average": 1300,
+            "sturdy": 1300,
+            "petite": 1300,
+            "tall": 1300,
+            "broad": 1300
           }
         },
         {
@@ -45184,7 +47585,7 @@
             "broad": "models/explorer/neckwear-scarf_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso"],
+          "nodes": ["head", "torso"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45194,12 +47595,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1908,
-            "average": 1908,
-            "sturdy": 1908,
-            "petite": 1908,
-            "tall": 1908,
-            "broad": 1908
+            "slim": 3608,
+            "average": 3608,
+            "sturdy": 3608,
+            "petite": 3608,
+            "tall": 3608,
+            "broad": 3608
           }
         },
         {
@@ -45214,6 +47615,216 @@
             "broad": "models/explorer/neckwear-neckerchief_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
+          "nodes": ["head", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1632,
+            "average": 1632,
+            "sturdy": 1632,
+            "petite": 1632,
+            "tall": 1632,
+            "broad": 1632
+          }
+        },
+        {
+          "id": "tie",
+          "name": "Tie",
+          "files": {
+            "slim": "models/explorer/neckwear-tie_slim.glb",
+            "average": "models/explorer/neckwear-tie_average.glb",
+            "sturdy": "models/explorer/neckwear-tie_sturdy.glb",
+            "petite": "models/explorer/neckwear-tie_petite.glb",
+            "tall": "models/explorer/neckwear-tie_tall.glb",
+            "broad": "models/explorer/neckwear-tie_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head", "pelvis", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1436,
+            "average": 1436,
+            "sturdy": 1436,
+            "petite": 1436,
+            "tall": 1436,
+            "broad": 1436
+          }
+        },
+        {
+          "id": "bowtie",
+          "name": "Bow tie",
+          "files": {
+            "slim": "models/explorer/neckwear-bowtie_slim.glb",
+            "average": "models/explorer/neckwear-bowtie_average.glb",
+            "sturdy": "models/explorer/neckwear-bowtie_sturdy.glb",
+            "petite": "models/explorer/neckwear-bowtie_petite.glb",
+            "tall": "models/explorer/neckwear-bowtie_tall.glb",
+            "broad": "models/explorer/neckwear-bowtie_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1008,
+            "average": 1008,
+            "sturdy": 1008,
+            "petite": 1008,
+            "tall": 1008,
+            "broad": 1008
+          }
+        },
+        {
+          "id": "lanyard",
+          "name": "Lanyard",
+          "files": {
+            "slim": "models/explorer/neckwear-lanyard_slim.glb",
+            "average": "models/explorer/neckwear-lanyard_average.glb",
+            "sturdy": "models/explorer/neckwear-lanyard_sturdy.glb",
+            "petite": "models/explorer/neckwear-lanyard_petite.glb",
+            "tall": "models/explorer/neckwear-lanyard_tall.glb",
+            "broad": "models/explorer/neckwear-lanyard_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1208,
+            "average": 1208,
+            "sturdy": 1208,
+            "petite": 1208,
+            "tall": 1208,
+            "broad": 1208
+          }
+        },
+        {
+          "id": "pearls",
+          "name": "Pearls",
+          "files": {
+            "slim": "models/explorer/neckwear-pearls_slim.glb",
+            "average": "models/explorer/neckwear-pearls_average.glb",
+            "sturdy": "models/explorer/neckwear-pearls_sturdy.glb",
+            "petite": "models/explorer/neckwear-pearls_petite.glb",
+            "tall": "models/explorer/neckwear-pearls_tall.glb",
+            "broad": "models/explorer/neckwear-pearls_broad.glb"
+          },
+          "tints": [],
+          "nodes": ["torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 5184,
+            "average": 5142,
+            "sturdy": 5142,
+            "petite": 5140,
+            "tall": 5142,
+            "broad": 5142
+          }
+        },
+        {
+          "id": "silkscarf",
+          "name": "Silk scarf",
+          "files": {
+            "slim": "models/explorer/neckwear-silkscarf_slim.glb",
+            "average": "models/explorer/neckwear-silkscarf_average.glb",
+            "sturdy": "models/explorer/neckwear-silkscarf_sturdy.glb",
+            "petite": "models/explorer/neckwear-silkscarf_petite.glb",
+            "tall": "models/explorer/neckwear-silkscarf_tall.glb",
+            "broad": "models/explorer/neckwear-silkscarf_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["head", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2048,
+            "average": 2048,
+            "sturdy": 2048,
+            "petite": 2048,
+            "tall": 2048,
+            "broad": 2048
+          }
+        },
+        {
+          "id": "snood",
+          "name": "Snood",
+          "files": {
+            "slim": "models/explorer/neckwear-snood_slim.glb",
+            "average": "models/explorer/neckwear-snood_average.glb",
+            "sturdy": "models/explorer/neckwear-snood_sturdy.glb",
+            "petite": "models/explorer/neckwear-snood_petite.glb",
+            "tall": "models/explorer/neckwear-snood_tall.glb",
+            "broad": "models/explorer/neckwear-snood_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head", "torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 6010,
+            "average": 6006,
+            "sturdy": 6004,
+            "petite": 6014,
+            "tall": 6006,
+            "broad": 6012
+          }
+        },
+        {
+          "id": "locket",
+          "name": "Locket",
+          "files": {
+            "slim": "models/explorer/neckwear-locket_slim.glb",
+            "average": "models/explorer/neckwear-locket_average.glb",
+            "sturdy": "models/explorer/neckwear-locket_sturdy.glb",
+            "petite": "models/explorer/neckwear-locket_petite.glb",
+            "tall": "models/explorer/neckwear-locket_tall.glb",
+            "broad": "models/explorer/neckwear-locket_broad.glb"
+          },
+          "tints": ["tint_a"],
           "nodes": ["torso"],
           "hides": {
             "slim": [],
@@ -45224,12 +47835,42 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1246,
-            "average": 1246,
-            "sturdy": 1246,
-            "petite": 1246,
-            "tall": 1246,
-            "broad": 1246
+            "slim": 1688,
+            "average": 1688,
+            "sturdy": 1688,
+            "petite": 1688,
+            "tall": 1688,
+            "broad": 1688
+          }
+        },
+        {
+          "id": "headphones",
+          "name": "Headphones",
+          "files": {
+            "slim": "models/explorer/neckwear-headphones_slim.glb",
+            "average": "models/explorer/neckwear-headphones_average.glb",
+            "sturdy": "models/explorer/neckwear-headphones_sturdy.glb",
+            "petite": "models/explorer/neckwear-headphones_petite.glb",
+            "tall": "models/explorer/neckwear-headphones_tall.glb",
+            "broad": "models/explorer/neckwear-headphones_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["head", "torso"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 3788,
+            "average": 3788,
+            "sturdy": 3788,
+            "petite": 3788,
+            "tall": 3788,
+            "broad": 3788
           }
         }
       ],
@@ -45246,7 +47887,7 @@
             "broad": "models/explorer/bag-backpack_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "torso", "upperarm_l", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45256,12 +47897,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 3812,
-            "average": 3854,
-            "sturdy": 3908,
-            "petite": 3782,
-            "tall": 3890,
-            "broad": 3950
+            "slim": 4576,
+            "average": 4576,
+            "sturdy": 4576,
+            "petite": 4576,
+            "tall": 4576,
+            "broad": 4576
           }
         },
         {
@@ -45276,7 +47917,7 @@
             "broad": "models/explorer/bag-satchel_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso"],
+          "nodes": ["forearm_r", "pelvis", "torso", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45286,12 +47927,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2094,
-            "average": 2094,
-            "sturdy": 2094,
-            "petite": 2094,
-            "tall": 2094,
-            "broad": 2094
+            "slim": 2700,
+            "average": 2700,
+            "sturdy": 2700,
+            "petite": 2700,
+            "tall": 2700,
+            "broad": 2700
           }
         },
         {
@@ -45306,7 +47947,7 @@
             "broad": "models/explorer/bag-tote_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["torso"],
+          "nodes": ["pelvis", "torso", "upperarm_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45316,12 +47957,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1844,
-            "average": 1844,
-            "sturdy": 1844,
-            "petite": 1844,
-            "tall": 1844,
-            "broad": 1844
+            "slim": 2108,
+            "average": 2108,
+            "sturdy": 2108,
+            "petite": 2108,
+            "tall": 2108,
+            "broad": 2108
           }
         },
         {
@@ -45336,7 +47977,7 @@
             "broad": "models/explorer/bag-bumbag_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["pelvis"],
+          "nodes": ["forearm_r", "pelvis"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45346,12 +47987,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 2292,
-            "average": 2310,
-            "sturdy": 2334,
-            "petite": 2286,
-            "tall": 2316,
-            "broad": 2352
+            "slim": 1500,
+            "average": 1500,
+            "sturdy": 1500,
+            "petite": 1500,
+            "tall": 1500,
+            "broad": 1500
           }
         },
         {
@@ -45376,12 +48017,261 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1946,
-            "average": 1946,
-            "sturdy": 1946,
-            "petite": 1946,
-            "tall": 1946,
-            "broad": 1946
+            "slim": 1792,
+            "average": 1792,
+            "sturdy": 1792,
+            "petite": 1792,
+            "tall": 1792,
+            "broad": 1792
+          }
+        },
+        {
+          "id": "messenger",
+          "name": "Messenger bag",
+          "files": {
+            "slim": "models/explorer/bag-messenger_slim.glb",
+            "average": "models/explorer/bag-messenger_average.glb",
+            "sturdy": "models/explorer/bag-messenger_sturdy.glb",
+            "petite": "models/explorer/bag-messenger_petite.glb",
+            "tall": "models/explorer/bag-messenger_tall.glb",
+            "broad": "models/explorer/bag-messenger_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r", "pelvis", "torso", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2648,
+            "average": 2648,
+            "sturdy": 2648,
+            "petite": 2648,
+            "tall": 2648,
+            "broad": 2648
+          }
+        },
+        {
+          "id": "duffel",
+          "name": "Duffel bag",
+          "files": {
+            "slim": "models/explorer/bag-duffel_slim.glb",
+            "average": "models/explorer/bag-duffel_average.glb",
+            "sturdy": "models/explorer/bag-duffel_sturdy.glb",
+            "petite": "models/explorer/bag-duffel_petite.glb",
+            "tall": "models/explorer/bag-duffel_tall.glb",
+            "broad": "models/explorer/bag-duffel_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r", "pelvis", "torso", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2224,
+            "average": 2224,
+            "sturdy": 2224,
+            "petite": 2224,
+            "tall": 2224,
+            "broad": 2224
+          }
+        },
+        {
+          "id": "sling",
+          "name": "Sling bag",
+          "files": {
+            "slim": "models/explorer/bag-sling_slim.glb",
+            "average": "models/explorer/bag-sling_average.glb",
+            "sturdy": "models/explorer/bag-sling_sturdy.glb",
+            "petite": "models/explorer/bag-sling_petite.glb",
+            "tall": "models/explorer/bag-sling_tall.glb",
+            "broad": "models/explorer/bag-sling_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r", "pelvis", "torso", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1704,
+            "average": 1704,
+            "sturdy": 1704,
+            "petite": 1704,
+            "tall": 1704,
+            "broad": 1704
+          }
+        },
+        {
+          "id": "gymsack",
+          "name": "Gym sack",
+          "files": {
+            "slim": "models/explorer/bag-gymsack_slim.glb",
+            "average": "models/explorer/bag-gymsack_average.glb",
+            "sturdy": "models/explorer/bag-gymsack_sturdy.glb",
+            "petite": "models/explorer/bag-gymsack_petite.glb",
+            "tall": "models/explorer/bag-gymsack_tall.glb",
+            "broad": "models/explorer/bag-gymsack_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "torso", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 3352,
+            "average": 3352,
+            "sturdy": 3352,
+            "petite": 3352,
+            "tall": 3352,
+            "broad": 3352
+          }
+        },
+        {
+          "id": "rolltop",
+          "name": "Roll-top backpack",
+          "files": {
+            "slim": "models/explorer/bag-rolltop_slim.glb",
+            "average": "models/explorer/bag-rolltop_average.glb",
+            "sturdy": "models/explorer/bag-rolltop_sturdy.glb",
+            "petite": "models/explorer/bag-rolltop_petite.glb",
+            "tall": "models/explorer/bag-rolltop_tall.glb",
+            "broad": "models/explorer/bag-rolltop_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "pelvis", "torso", "upperarm_l", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 3784,
+            "average": 3784,
+            "sturdy": 3784,
+            "petite": 3784,
+            "tall": 3784,
+            "broad": 3784
+          }
+        },
+        {
+          "id": "hiking",
+          "name": "Hiking pack",
+          "files": {
+            "slim": "models/explorer/bag-hiking_slim.glb",
+            "average": "models/explorer/bag-hiking_average.glb",
+            "sturdy": "models/explorer/bag-hiking_sturdy.glb",
+            "petite": "models/explorer/bag-hiking_petite.glb",
+            "tall": "models/explorer/bag-hiking_tall.glb",
+            "broad": "models/explorer/bag-hiking_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": [
+            "forearm_l",
+            "forearm_r",
+            "pelvis",
+            "thigh_l",
+            "thigh_r",
+            "torso",
+            "upperarm_l",
+            "upperarm_r"
+          ],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 5608,
+            "average": 5608,
+            "sturdy": 5608,
+            "petite": 5608,
+            "tall": 5608,
+            "broad": 5608
+          }
+        },
+        {
+          "id": "handbag",
+          "name": "Handbag",
+          "files": {
+            "slim": "models/explorer/bag-handbag_slim.glb",
+            "average": "models/explorer/bag-handbag_average.glb",
+            "sturdy": "models/explorer/bag-handbag_sturdy.glb",
+            "petite": "models/explorer/bag-handbag_petite.glb",
+            "tall": "models/explorer/bag-handbag_tall.glb",
+            "broad": "models/explorer/bag-handbag_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "pelvis", "torso", "upperarm_l"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2776,
+            "average": 2776,
+            "sturdy": 2776,
+            "petite": 2776,
+            "tall": 2776,
+            "broad": 2776
+          }
+        },
+        {
+          "id": "laptop",
+          "name": "Laptop bag",
+          "files": {
+            "slim": "models/explorer/bag-laptop_slim.glb",
+            "average": "models/explorer/bag-laptop_average.glb",
+            "sturdy": "models/explorer/bag-laptop_sturdy.glb",
+            "petite": "models/explorer/bag-laptop_petite.glb",
+            "tall": "models/explorer/bag-laptop_tall.glb",
+            "broad": "models/explorer/bag-laptop_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r", "pelvis", "torso", "upperarm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2112,
+            "average": 2112,
+            "sturdy": 2112,
+            "petite": 2112,
+            "tall": 2112,
+            "broad": 2112
           }
         }
       ],
@@ -45408,12 +48298,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1170,
-            "average": 1170,
-            "sturdy": 1170,
-            "petite": 1170,
-            "tall": 1170,
-            "broad": 1170
+            "slim": 904,
+            "average": 904,
+            "sturdy": 904,
+            "petite": 904,
+            "tall": 904,
+            "broad": 904
           }
         },
         {
@@ -45438,12 +48328,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 604,
-            "average": 604,
-            "sturdy": 604,
-            "petite": 604,
-            "tall": 604,
-            "broad": 604
+            "slim": 792,
+            "average": 792,
+            "sturdy": 792,
+            "petite": 792,
+            "tall": 792,
+            "broad": 792
           }
         },
         {
@@ -45458,7 +48348,7 @@
             "broad": "models/explorer/wrist-bangles_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["forearm_r"],
+          "nodes": ["forearm_r", "pelvis", "thigh_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45468,12 +48358,12 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1152,
-            "average": 1152,
-            "sturdy": 1152,
-            "petite": 1152,
-            "tall": 1152,
-            "broad": 1152
+            "slim": 2998,
+            "average": 3000,
+            "sturdy": 3000,
+            "petite": 3000,
+            "tall": 3000,
+            "broad": 3000
           }
         },
         {
@@ -45488,6 +48378,96 @@
             "broad": "models/explorer/wrist-bracelet_broad.glb"
           },
           "tints": ["tint_a"],
+          "nodes": ["forearm_r", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2568,
+            "average": 2570,
+            "sturdy": 2570,
+            "petite": 2570,
+            "tall": 2570,
+            "broad": 2570
+          }
+        },
+        {
+          "id": "smartwatch",
+          "name": "Smartwatch",
+          "files": {
+            "slim": "models/explorer/wrist-smartwatch_slim.glb",
+            "average": "models/explorer/wrist-smartwatch_average.glb",
+            "sturdy": "models/explorer/wrist-smartwatch_sturdy.glb",
+            "petite": "models/explorer/wrist-smartwatch_petite.glb",
+            "tall": "models/explorer/wrist-smartwatch_tall.glb",
+            "broad": "models/explorer/wrist-smartwatch_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["forearm_l"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1476,
+            "average": 1476,
+            "sturdy": 1476,
+            "petite": 1476,
+            "tall": 1476,
+            "broad": 1476
+          }
+        },
+        {
+          "id": "goldwatch",
+          "name": "Gold watch",
+          "files": {
+            "slim": "models/explorer/wrist-goldwatch_slim.glb",
+            "average": "models/explorer/wrist-goldwatch_average.glb",
+            "sturdy": "models/explorer/wrist-goldwatch_sturdy.glb",
+            "petite": "models/explorer/wrist-goldwatch_petite.glb",
+            "tall": "models/explorer/wrist-goldwatch_tall.glb",
+            "broad": "models/explorer/wrist-goldwatch_broad.glb"
+          },
+          "tints": [],
+          "nodes": ["forearm_l"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 776,
+            "average": 776,
+            "sturdy": 776,
+            "petite": 776,
+            "tall": 776,
+            "broad": 776
+          }
+        },
+        {
+          "id": "cuff",
+          "name": "Cuff",
+          "files": {
+            "slim": "models/explorer/wrist-cuff_slim.glb",
+            "average": "models/explorer/wrist-cuff_average.glb",
+            "sturdy": "models/explorer/wrist-cuff_sturdy.glb",
+            "petite": "models/explorer/wrist-cuff_petite.glb",
+            "tall": "models/explorer/wrist-cuff_tall.glb",
+            "broad": "models/explorer/wrist-cuff_broad.glb"
+          },
+          "tints": [],
           "nodes": ["forearm_r"],
           "hides": {
             "slim": [],
@@ -45498,12 +48478,102 @@
             "broad": []
           },
           "triangles": {
-            "slim": 1080,
-            "average": 1200,
-            "sturdy": 1380,
-            "petite": 1140,
-            "tall": 1140,
-            "broad": 1440
+            "slim": 1036,
+            "average": 1036,
+            "sturdy": 1036,
+            "petite": 1036,
+            "tall": 1036,
+            "broad": 1036
+          }
+        },
+        {
+          "id": "charm",
+          "name": "Charm bracelet",
+          "files": {
+            "slim": "models/explorer/wrist-charm_slim.glb",
+            "average": "models/explorer/wrist-charm_average.glb",
+            "sturdy": "models/explorer/wrist-charm_sturdy.glb",
+            "petite": "models/explorer/wrist-charm_petite.glb",
+            "tall": "models/explorer/wrist-charm_tall.glb",
+            "broad": "models/explorer/wrist-charm_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["forearm_r", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1184,
+            "average": 1184,
+            "sturdy": 1184,
+            "petite": 1184,
+            "tall": 1184,
+            "broad": 1184
+          }
+        },
+        {
+          "id": "sweatband",
+          "name": "Sweatband",
+          "files": {
+            "slim": "models/explorer/wrist-sweatband_slim.glb",
+            "average": "models/explorer/wrist-sweatband_average.glb",
+            "sturdy": "models/explorer/wrist-sweatband_sturdy.glb",
+            "petite": "models/explorer/wrist-sweatband_petite.glb",
+            "tall": "models/explorer/wrist-sweatband_tall.glb",
+            "broad": "models/explorer/wrist-sweatband_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1024,
+            "average": 1024,
+            "sturdy": 1024,
+            "petite": 1024,
+            "tall": 1024,
+            "broad": 1024
+          }
+        },
+        {
+          "id": "friendship",
+          "name": "Friendship bracelet",
+          "files": {
+            "slim": "models/explorer/wrist-friendship_slim.glb",
+            "average": "models/explorer/wrist-friendship_average.glb",
+            "sturdy": "models/explorer/wrist-friendship_sturdy.glb",
+            "petite": "models/explorer/wrist-friendship_petite.glb",
+            "tall": "models/explorer/wrist-friendship_tall.glb",
+            "broad": "models/explorer/wrist-friendship_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_r", "thigh_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 1952,
+            "average": 1952,
+            "sturdy": 1952,
+            "petite": 1952,
+            "tall": 1952,
+            "broad": 1952
           }
         }
       ],
@@ -45520,23 +48590,24 @@
             "broad": "models/explorer/gloves-knit_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "average": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "sturdy": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "petite": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "tall": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "broad": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"]
           },
           "triangles": {
-            "slim": 6800,
-            "average": 6800,
-            "sturdy": 6800,
-            "petite": 6800,
-            "tall": 6800,
-            "broad": 6800
-          }
+            "slim": 9036,
+            "average": 9042,
+            "sturdy": 9038,
+            "petite": 9044,
+            "tall": 9036,
+            "broad": 9036
+          },
+          "covers": ["wrist"]
         },
         {
           "id": "leather",
@@ -45550,22 +48621,22 @@
             "broad": "models/explorer/gloves-leather_broad.glb"
           },
           "tints": ["tint_a"],
-          "nodes": ["hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
           "hides": {
-            "slim": [],
-            "average": [],
-            "sturdy": [],
-            "petite": [],
-            "tall": [],
-            "broad": []
+            "slim": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "average": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "sturdy": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "petite": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "tall": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "broad": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"]
           },
           "triangles": {
-            "slim": 7248,
-            "average": 7248,
-            "sturdy": 7248,
-            "petite": 7248,
-            "tall": 7248,
-            "broad": 7248
+            "slim": 9114,
+            "average": 9102,
+            "sturdy": 9102,
+            "petite": 9116,
+            "tall": 9102,
+            "broad": 9102
           }
         },
         {
@@ -45580,7 +48651,7 @@
             "broad": "models/explorer/gloves-fingerless_broad.glb"
           },
           "tints": ["tint_a", "tint_b"],
-          "nodes": ["hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
           "hides": {
             "slim": [],
             "average": [],
@@ -45590,12 +48661,134 @@
             "broad": []
           },
           "triangles": {
-            "slim": 5782,
-            "average": 5728,
-            "sturdy": 5766,
-            "petite": 5908,
-            "tall": 5752,
-            "broad": 5758
+            "slim": 2605,
+            "average": 2033,
+            "sturdy": 1809,
+            "petite": 2760,
+            "tall": 1833,
+            "broad": 1783
+          }
+        },
+        {
+          "id": "winter",
+          "name": "Winter gloves",
+          "files": {
+            "slim": "models/explorer/gloves-winter_slim.glb",
+            "average": "models/explorer/gloves-winter_average.glb",
+            "sturdy": "models/explorer/gloves-winter_sturdy.glb",
+            "petite": "models/explorer/gloves-winter_petite.glb",
+            "tall": "models/explorer/gloves-winter_tall.glb",
+            "broad": "models/explorer/gloves-winter_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "hides": {
+            "slim": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "average": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "sturdy": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "petite": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "tall": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "broad": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"]
+          },
+          "triangles": {
+            "slim": 9036,
+            "average": 9042,
+            "sturdy": 9038,
+            "petite": 9044,
+            "tall": 9036,
+            "broad": 9036
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "cycling",
+          "name": "Cycling mitts",
+          "files": {
+            "slim": "models/explorer/gloves-cycling_slim.glb",
+            "average": "models/explorer/gloves-cycling_average.glb",
+            "sturdy": "models/explorer/gloves-cycling_sturdy.glb",
+            "petite": "models/explorer/gloves-cycling_petite.glb",
+            "tall": "models/explorer/gloves-cycling_tall.glb",
+            "broad": "models/explorer/gloves-cycling_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 2865,
+            "average": 2217,
+            "sturdy": 1905,
+            "petite": 2954,
+            "tall": 1945,
+            "broad": 1838
+          }
+        },
+        {
+          "id": "ski",
+          "name": "Ski gloves",
+          "files": {
+            "slim": "models/explorer/gloves-ski_slim.glb",
+            "average": "models/explorer/gloves-ski_average.glb",
+            "sturdy": "models/explorer/gloves-ski_sturdy.glb",
+            "petite": "models/explorer/gloves-ski_petite.glb",
+            "tall": "models/explorer/gloves-ski_tall.glb",
+            "broad": "models/explorer/gloves-ski_broad.glb"
+          },
+          "tints": ["tint_a", "tint_b"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "hides": {
+            "slim": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "average": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "sturdy": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "petite": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "tall": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"],
+            "broad": ["hand_l", "hand_r", "hand_grip_r", "hand_hold_r"]
+          },
+          "triangles": {
+            "slim": 9046,
+            "average": 9034,
+            "sturdy": 9034,
+            "petite": 9046,
+            "tall": 9044,
+            "broad": 9036
+          },
+          "covers": ["wrist"]
+        },
+        {
+          "id": "driving",
+          "name": "Driving gloves",
+          "files": {
+            "slim": "models/explorer/gloves-driving_slim.glb",
+            "average": "models/explorer/gloves-driving_average.glb",
+            "sturdy": "models/explorer/gloves-driving_sturdy.glb",
+            "petite": "models/explorer/gloves-driving_petite.glb",
+            "tall": "models/explorer/gloves-driving_tall.glb",
+            "broad": "models/explorer/gloves-driving_broad.glb"
+          },
+          "tints": ["tint_a"],
+          "nodes": ["forearm_l", "forearm_r", "hand_grip_r", "hand_hold_r", "hand_l", "hand_r"],
+          "hides": {
+            "slim": [],
+            "average": [],
+            "sturdy": [],
+            "petite": [],
+            "tall": [],
+            "broad": []
+          },
+          "triangles": {
+            "slim": 9087,
+            "average": 9090,
+            "sturdy": 9090,
+            "petite": 9094,
+            "tall": 9088,
+            "broad": 9092
           }
         }
       ]
@@ -45883,6 +49076,22 @@
         {
           "id": "sport",
           "name": "Sports wraps"
+        },
+        {
+          "id": "hexagon",
+          "name": "Hexagonal"
+        },
+        {
+          "id": "wayfarer",
+          "name": "Wayfarers"
+        },
+        {
+          "id": "halfmoon",
+          "name": "Half-moon readers"
+        },
+        {
+          "id": "shield",
+          "name": "Shield shades"
         }
       ],
       "details": [
@@ -45931,6 +49140,22 @@
         {
           "id": "dangles",
           "name": "Drop dangles"
+        },
+        {
+          "id": "drops",
+          "name": "Teardrops"
+        },
+        {
+          "id": "chandelier",
+          "name": "Chandeliers"
+        },
+        {
+          "id": "climbers",
+          "name": "Ear climbers"
+        },
+        {
+          "id": "tassels",
+          "name": "Tassels"
         }
       ]
     },

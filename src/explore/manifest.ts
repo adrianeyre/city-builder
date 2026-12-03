@@ -247,8 +247,8 @@ export interface StyleEntry {
   readonly tints: readonly string[];
   /** Slots and face features not shown while this is worn (a dress covers the bottom). */
   readonly covers: readonly string[];
-  /** Headwear: show the hair cropped to sit under it (`hat`), or no hair at all (`none`). */
-  readonly hair: 'hat' | 'none';
+  /** Headwear: show the hair cropped to sit under it (`hat`), as it is (`full`: headbands), or none. */
+  readonly hair: 'hat' | 'none' | 'full';
   /** Body nodes it hides completely, per build (they need not be drawn). */
   readonly hides: Readonly<Record<string, readonly string[]>>;
 }
@@ -492,7 +492,7 @@ function style(v: unknown): StyleEntry | null {
     files,
     tints,
     covers,
-    hair: v['hair'] === 'none' ? 'none' : 'hat',
+    hair: v['hair'] === 'none' ? 'none' : v['hair'] === 'full' ? 'full' : 'hat',
     hides,
   };
 }

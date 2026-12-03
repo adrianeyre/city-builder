@@ -1,7 +1,9 @@
 /**
  * The Explorer in 3D (#109): a Figure and its Outfit pieces, each a separate GLB swapped in at run
- * time and hung from a hierarchy of joint pivots built from the Figure's build. There is no rig:
- * the walk and run cycles (`gait.ts`) swing the limbs from their joints. Outfit pieces are tinted
+ * time and hung from a hierarchy of joint pivots (bones) built from the Figure's build. The walk
+ * and run cycles (`gait.ts`) swing the limbs from their joints. Art skinned to the joints (each
+ * vertex weighted over up to four of them, `skinJoints.ts`) bends smoothly at the shoulders,
+ * elbows, hips and knees; older rigid art hangs each part from its joint. Outfit pieces are tinted
  * with the player's colours. The Figure's GLB carries every choice of every face feature
  * (`face-<feature>-<choice>`) and closed right hands; the chosen ones are shown, and the skin, hair
  * and eyes are recoloured in the shader. A held item hangs from the right wrist, turned so that it
@@ -9,9 +11,13 @@
  * stand-in shape.
  */
 import {
+  Bone,
   CapsuleGeometry,
   type BufferGeometry,
   Color,
+  Matrix4,
+  Skeleton,
+  SkinnedMesh,
   Group,
   MathUtils,
   Mesh,
@@ -34,6 +40,7 @@ import {
 import { createCityMaterial, tintsOf } from './cityMaterial';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { ModelLibrary, Part, PreparedModel } from './models';
+import { SKIN_JOINTS } from './skinJoints';
 
 /** Body segments, and the joint each one turns about. */
 export const SEGMENT_JOINT: Readonly<Record<string, string>> = {
@@ -180,7 +187,10 @@ export function colourScale(from: string, to: string, out = new Color()): Color 
 /** The Explorer's 3D body, posed each frame. */
 export class ExplorerFigure {
   readonly root = new Group();
-  private readonly joints = new Map<string, Object3D>();
+  private readonly joints = new Map<string, Bone>();
+  /** Skinned pieces (hung from the root, bent by the joints), and the skeleton they share. */
+  private readonly skinned: SkinnedMesh[] = [];
+  private skeleton: Skeleton | null = null;
   private readonly material: MeshStandardMaterial;
   /** See-through parts of the Figure and held item (stubble, a lantern's glass). */
   private readonly clear: MeshStandardMaterial;
@@ -229,7 +239,8 @@ export class ExplorerFigure {
     // The hair style's own GLB; older art keeps each Figure's hair in its GLB.
     const hairPath = hairFile(art, look, figureEntry.id);
     const hairModel = hairPath ? library.get(hairPath) : undefined;
-    const hairNode = noHair ? null : hatOn ? 'hair_hat' : 'hair';
+    // Headbands and tiaras sit on the hair as it is; hats flatten it.
+    const hairNode = noHair ? null : hatOn && headwear?.hair !== 'full' ? 'hair_hat' : 'hair';
     // Body nodes the garments worn hide completely need not be drawn.
     const covered = new Set<string>();
     for (const slot of ALL_SLOTS)
@@ -317,6 +328,15 @@ export class ExplorerFigure {
       });
       joint.removeFromParent();
     }
+    for (const mesh of this.skinned) {
+      if (mesh.material !== this.material && mesh.material !== this.clear)
+        (mesh.material as Material).dispose();
+      if (mesh.userData['merged']) mesh.geometry.dispose();
+      mesh.removeFromParent();
+    }
+    this.skinned.length = 0;
+    this.skeleton?.dispose();
+    this.skeleton = null;
     this.joints.clear();
     this.held = null;
     this.carry = null;
@@ -328,7 +348,7 @@ export class ExplorerFigure {
       return new Vector3(p[0], p[1], p[2]);
     };
     for (const name of Object.keys(JOINT_PARENT)) {
-      const pivot = new Group();
+      const pivot = new Bone();
       pivot.name = `joint-${name}`;
       this.joints.set(name, pivot);
     }
@@ -338,6 +358,7 @@ export class ExplorerFigure {
       pivot.position.copy(local);
       (parent ? this.joints.get(parent)! : this.root).add(pivot);
     }
+    this.skeleton = restSkeleton((name) => this.joints.get(name)!, this.build);
   }
 
   /** Hangs a model's segments from their joints, tinting Outfit pieces. */
@@ -363,6 +384,16 @@ export class ExplorerFigure {
       if (!joint) continue;
       const rest = this.build.joints[jointName!] ?? DEFAULT_BUILD.joints[jointName!]!;
       for (const mesh of meshesOf(part, material, this.clear)) {
+        if (this.skeleton && isSkinned(mesh.geometry)) {
+          // Skinned: hung from the root where it was modelled, bent by every joint it is weighted to.
+          const skin = toSkinned(mesh);
+          skin.position.copy(origin);
+          this.root.add(skin);
+          skin.updateMatrix();
+          skin.bind(this.skeleton, skin.matrix);
+          this.skinned.push(skin);
+          continue;
+        }
         mesh.position.set(origin.x - rest[0], origin.y - rest[1], origin.z - rest[2]);
         joint.add(mesh);
       }
@@ -441,7 +472,66 @@ export class ExplorerFigure {
         joint.add(mesh);
       }
     }
+    this.compactSkinned();
     this.shadows = shadows;
+  }
+
+  /** Merges the skinned pieces sharing a material into one skinned mesh (see `compact`). */
+  private compactSkinned(): void {
+    const spent = new Set<Material>();
+    for (const mesh of this.skinned) {
+      const material = mesh.material as MeshStandardMaterial;
+      if (material === this.material || material === this.clear) continue;
+      const tints = material.userData['tints'] as ReturnType<typeof tintsOf> | undefined;
+      if (!tints) continue;
+      const baked = bakeTints(mesh.geometry, tints.tintA.value, tints.tintB.value);
+      if (mesh.userData['merged']) mesh.geometry.dispose();
+      mesh.geometry = baked;
+      mesh.userData['merged'] = true;
+      mesh.material = this.material;
+      spent.add(material);
+    }
+    for (const m of spent) m.dispose();
+    const groups = new Map<string, SkinnedMesh[]>();
+    for (const mesh of this.skinned) {
+      const attrs = Object.keys(mesh.geometry.attributes).sort().join(',');
+      const key = `${(mesh.material as Material).uuid}|${attrs}|${!!mesh.geometry.index}|${mesh.renderOrder}`;
+      const list = groups.get(key);
+      if (list) list.push(mesh);
+      else groups.set(key, [mesh]);
+    }
+    const out: SkinnedMesh[] = [];
+    for (const list of groups.values()) {
+      if (list.length < 2 || !this.skeleton) {
+        out.push(...list);
+        continue;
+      }
+      const parts = list.map((m) => {
+        m.updateMatrix();
+        return m.geometry.clone().applyMatrix4(m.matrix);
+      });
+      const merged = mergeGeometries(parts, false);
+      for (const p of parts) p.dispose();
+      if (!merged) {
+        out.push(...list);
+        continue;
+      }
+      for (const m of list) {
+        if (m.userData['merged']) m.geometry.dispose();
+        m.removeFromParent();
+      }
+      const first = list[0]!;
+      const mesh = new SkinnedMesh(merged, first.material);
+      mesh.renderOrder = first.renderOrder;
+      mesh.receiveShadow = first.receiveShadow;
+      mesh.frustumCulled = false;
+      mesh.userData['merged'] = true;
+      this.root.add(mesh);
+      mesh.bind(this.skeleton, new Matrix4());
+      out.push(mesh);
+    }
+    this.skinned.length = 0;
+    this.skinned.push(...out);
   }
 
   /** Whether the Figure casts a shadow (crowd Figures beyond the nearest few do not). */
@@ -580,4 +670,35 @@ export function bakeTints(geometry: BufferGeometry, a: Color, b: Color): BufferG
   colour.needsUpdate = true;
   surface.needsUpdate = true;
   return out;
+}
+
+/** Whether a piece of geometry is skinned to the joints (`models.ts` keeps the weights). */
+export function isSkinned(geometry: BufferGeometry): boolean {
+  return !!geometry.attributes['skinIndex'] && !!geometry.attributes['skinWeight'];
+}
+
+/** A skinned mesh standing in for a plain one (same geometry, material and shadow settings). */
+function toSkinned(mesh: Mesh): SkinnedMesh {
+  const skin = new SkinnedMesh(mesh.geometry, mesh.material);
+  skin.castShadow = mesh.castShadow;
+  skin.receiveShadow = mesh.receiveShadow;
+  skin.renderOrder = mesh.renderOrder;
+  // The skinned bounds move with the pose; a person is never worth culling piece by piece.
+  skin.frustumCulled = false;
+  return skin;
+}
+
+/**
+ * The skeleton of a body whose bones (by joint name, in `SKIN_JOINTS` order) stand at the build's
+ * rest pose. Each bone's inverse is taken from the build rather than from the bones' world
+ * matrices, relative to the body's root, so a skinned piece bound with its matrix in the root's
+ * space is right wherever the body stands or is turned.
+ */
+export function restSkeleton(bone: (name: string) => Bone, build: BuildEntry): Skeleton {
+  const bones = SKIN_JOINTS.map(bone);
+  const inverses = SKIN_JOINTS.map((name) => {
+    const p = build.joints[name] ?? DEFAULT_BUILD.joints[name]!;
+    return new Matrix4().makeTranslation(-p[0], -p[1], -p[2]);
+  });
+  return new Skeleton(bones, inverses);
 }

@@ -16,3 +16,8 @@ bench-results/
 # Local cache written by the Impeccable design plugin's hook; not part of the project.
 .impeccable/
 
+
+# The people generator's downloaded MakeHuman data, scratch output and Python caches.
+tools/people/.cache/
+tools/people/out/
+__pycache__/

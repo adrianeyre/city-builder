@@ -201,7 +201,7 @@ the next one.
 
 ## Explore: walk, drive, ride and fly through your city in 3D
 
-![The Explorer, seen from behind, walking down a city street in 3D between parked cars, with palm trees, a casino, glass office towers and a green-trimmed office block either side and traffic further down the road](images/screenshots/explore-street.webp)
+![The Explorer, seen from behind in a blue bomber jacket and knitted scarf with a takeaway coffee, walking down a city street in 3D between brick offices and houses, a parked car on the left, with glass towers, a monument and people on the pavements at the junction ahead](images/screenshots/explore-street.webp)
 
 **Explore** takes you down to street level, in 3D, as your **Explorer**. Every Building, road,
 railway, motorway, Bridge, tree, hill and Rock face is there, built from the same models as the
@@ -354,7 +354,7 @@ for every moving train, with their red lamps flashing, and the traffic waits unt
 
 ### Smoke, fire and disasters
 
-![The Explorer walking towards a burning house in 3D: flames through its roof, a column of dark smoke and embers above the street](images/screenshots/explore-fire.webp)
+![The Explorer walking down a street in 3D towards a burning block of flats: flames up its side and a column of dark smoke above the street](images/screenshots/explore-fire.webp)
 
 Factories and the smoking power plants send up smoke from their chimneys, as on the map. Any
 disaster under way when you open Explore is there too: burning Buildings blaze, with dark smoke,

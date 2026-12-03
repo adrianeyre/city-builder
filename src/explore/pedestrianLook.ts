@@ -3,8 +3,8 @@
  * the Explorer (any Figure, any hair style the art has for it, any skin, hair and eye colour, face
  * choices, and Outfit styles in palette colours). Unlike the Explorer panel's "surprise me"
  * (`randomLook`), it keeps to what people wear about town and to pieces cheap enough to draw many
- * of: no bags or chunky neckwear (each 18,000 to 78,000 triangles, more than a whole dressed
- * body), no hard hats or cycle helmets, rarely a top hat or gloves, and something in hand about a
+ * of: no bags or chunky neckwear (each made again for every kind of top), no hard hats, cycle
+ * helmets or fancy dress, rarely a top hat, cowboy hat or gloves, and something in hand about a
  * quarter of the time, from things people carry in the street. Pure.
  */
 import { hairStylesFor, type ExplorerLook, type SlotLook } from './look';
@@ -18,26 +18,52 @@ import {
 
 /** Styles never worn by a passer-by: too heavy to draw by the dozen, or not street wear. */
 export const STREET_EXCLUDED: ReadonlySet<string> = new Set([
-  // Bags: 27,000 to 58,000 triangles each.
+  // Bags: thousands of triangles each, and a version for every kind of top.
   'bag-backpack',
   'bag-bumbag',
   'bag-satchel',
   'bag-crossbody',
   'bag-tote',
-  // Neckwear over 15,000 triangles.
+  'bag-messenger',
+  'bag-duffel',
+  'bag-sling',
+  'bag-gymsack',
+  'bag-rolltop',
+  'bag-hiking',
+  'bag-handbag',
+  'bag-laptop',
+  // Chunky neckwear, and what is worn at work or with music on.
   'neckwear-beads',
   'neckwear-scarf',
   'neckwear-neckerchief',
-  // Work and sports headwear.
+  'neckwear-snood',
+  'neckwear-lanyard',
+  'neckwear-headphones',
+  // Work, sports and fancy-dress headwear.
   'headwear-hardhat',
   'headwear-helmet',
+  'headwear-chefhat',
+  'headwear-party',
+  'headwear-tiara',
+  // Work wear.
+  'top-labcoat',
 ]);
 
 /** Styles worn only now and then (the chance a pick is kept). */
 const RARE: Readonly<Record<string, number>> = {
   'headwear-tophat': 0.1,
   'headwear-bandana': 0.4,
+  'headwear-cowboy': 0.15,
+  'headwear-sailor': 0.15,
+  'headwear-boater': 0.2,
+  'headwear-bowler': 0.2,
+  'headwear-trapper': 0.3,
   'shoes-wellies': 0.3,
+  'shoes-cowboy': 0.2,
+  'shoes-clogs': 0.3,
+  'bottom-kilt': 0.3,
+  'bottom-dungarees': 0.5,
+  'gloves-ski': 0.2,
 };
 
 /** How often a slot is filled at all (garments always are). */
