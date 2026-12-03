@@ -18,7 +18,7 @@ exceeded and prints the table below.
 | Save size: under 2 MB compressed for a large city                         | `pnpm bench` (fails over 2 MB)                                  | **190 KiB** for a dense 256x256 city                |
 | Explore: 60 FPS at 128x128 on a mid-range laptop ([ADR-0014](architectural-decision-record/0014-explore-in-real-time-3d.md)) | By hand (headless Chromium, below); adaptive quality holds it on slower GPUs | **60 FPS** (vsync), 3.6 M triangles, 146 draw calls |
 | Explore: 30+ FPS at 256x256 on a mid-range laptop                         | By hand (headless Chromium, below)                              | **60 FPS** (vsync), 2.0 M triangles, 128 draw calls |
-| Explore's code and models load only when it opens | `pnpm budgets` keeps Explore's code and GLBs out of the first load and checks them against their own budget (220 MB) | **237.24 MB** of Explore files (budget 245 MB, raised from 220 MB for the 100 more vehicles), none in the first load (which grows 9.4 KiB, for the pin) |
+| Explore's code and models load only when it opens | `pnpm budgets` keeps Explore's code and GLBs out of the first load and checks them against their own budget (335 MB) | **324.73 MB** of Explore files (budget 335 MB, raised from 245 MB for the people built from MakeHuman and their 100 more things to wear), none in the first load (which grows 9.4 KiB, for the pin) |
 
 ## What counts
 
@@ -65,7 +65,7 @@ the frame rate stayed at 60 FPS (vsync).
 Explore ([ADR-0014](architectural-decision-record/0014-explore-in-real-time-3d.md)) is a second
 renderer, Three.js, in chunks of its own (`explore-*`) that load only when the player drops the
 Explorer pin. `pnpm budgets` reports them apart from the first load, with the GLB models and their
-manifest, against a budget of their own (220 MB; a visit downloads only the models its city uses and the Explorer pieces worn). It was raised from 90 MB to 115 MB for the street-level detail, then to 210 MB for the high-quality pass: rebuilt vehicles with distance copies, people, bikes and animals in 85 Buildings, and the Explorer's new bodies, hair and 109 more choices (one file per style and build). Then to 220 MB for the street-level pass on every placeable Building, the fleet vehicles that stand at them and the emergency vehicles.
+manifest, against a budget of their own (335 MB; a visit downloads only the models its city uses and the Explorer pieces worn). It was raised from 90 MB to 115 MB for the street-level detail, then to 210 MB for the high-quality pass: rebuilt vehicles with distance copies, people, bikes and animals in 85 Buildings, and the Explorer's new bodies, hair and 109 more choices (one file per style and build). Then to 220 MB for the street-level pass on every placeable Building, the fleet vehicles that stand at them and the emergency vehicles. Then to 245 MB for the hundred more road vehicles, and to 335 MB for the people built from the MakeHuman base mesh ([ADR-0019](architectural-decision-record/0019-people-generated-in-the-public-repo.md)) with 100 more things to wear (about 87 MB; a visit fetches only the Figure, hair and Outfit worn).
 
 Measured on 1 December 2026, from `pnpm build` then `pnpm budgets`, after the high-quality pass:
 

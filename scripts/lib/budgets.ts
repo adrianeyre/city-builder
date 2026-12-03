@@ -34,9 +34,12 @@ export const TOTAL_BUDGET = 290 * 1024 * 1024;
  * placeable Building, the fleet vehicles that only stand at Buildings (about 4 MB) and the 12
  * emergency vehicles (about 3.5 MB), which together came to 212 MB. Then to 245 MB for the
  * hundred more road vehicles with their distance copies (about 24 MB, 237 MB in all); a visit
- * fetches only the ones its streets show.
+ * fetches only the ones its streets show. Then to 335 MB for people built from the MakeHuman base
+ * mesh (ADR-0019) and 100 more things to wear: skinned bodies with detailed faces, hair grown on
+ * each Figure's scalp (with its cut-down copy for under hats) and clothes fitted to each build
+ * (about 87 MB, 325 MB in all); a visit still fetches only the Figure, hair and Outfit worn.
  */
-export const EXPLORE_BUDGET = 245 * 1024 * 1024;
+export const EXPLORE_BUDGET = 335 * 1024 * 1024;
 
 /** Files that only Explore downloads. */
 export function isExplore(path: string): boolean {
