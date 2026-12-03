@@ -48,6 +48,28 @@ Intro text with a [link](https://example.com).
     ]);
   });
 
+  it('reads semantic-release headings, links and bold', () => {
+    const releases = parseChangelog(`## 1.0.0 (2026-12-02)
+
+### Features
+
+* **explore:** add rides ([c4b2c16](https://github.com/x/y/commit/c4b2c16))
+
+## [1.1.0](https://github.com/x/y/compare/v1.0.0...v1.1.0) (2026-12-05)
+
+### Bug Fixes
+
+* fix it
+`);
+    expect(releases.map((r) => [r.version, r.date])).toEqual([
+      ['1.0.0', '2026-12-02'],
+      ['1.1.0', '2026-12-05'],
+    ]);
+    expect(releases[0]!.groups[0]!.items[0]).toEqual([
+      { text: 'explore: add rides (c4b2c16)', code: false },
+    ]);
+  });
+
   it('drops empty releases and groups', () => {
     expect(parseChangelog('## [1.0.0]\n\n### Added\n\n## [0.9.0]\n')).toEqual([]);
   });

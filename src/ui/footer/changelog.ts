@@ -1,8 +1,8 @@
 /**
  * Reads CHANGELOG.md (Keep a Changelog format) into data the Changelog modal renders as text,
  * so nothing from the file is ever inserted as HTML. Only what the file uses is understood:
- * `## [version] - date` releases, `### Group` headings, `- ` items (with wrapped lines) and
- * `inline code`.
+ * `## [version] - date` and `## version (date)` releases, `### Group` headings, `- ` or `* ` items
+ * (with wrapped lines), `inline code`, and links and bold read as plain text.
  */
 export type Segment = { readonly text: string; readonly code: boolean };
 
@@ -17,13 +17,20 @@ export interface Release {
   readonly groups: readonly ChangelogGroup[];
 }
 
-const RELEASE = /^##\s+\[?([^\]\s]+)\]?(?:\s+-\s+(\S+))?/;
+/**
+ * A release heading, as written by hand (`## [1.0.0] - 2026-11-27`) or by semantic-release
+ * (`## 1.0.0 (2026-12-02)`, `## [1.1.0](compare link) (2026-12-05)`).
+ */
+const RELEASE = /^##\s+\[?([^\]\s(]+)\]?(?:\([^)]*\))?(?:\s+(?:-\s+)?\(?(\d{4}-\d{2}-\d{2})\)?)?/;
 const GROUP = /^###\s+(.+)$/;
 const ITEM = /^[-*]\s+(.+)$/;
 
 /** Splits `a `b` c` into plain and code segments. */
 export function segments(text: string): Segment[] {
+  // Markdown links read as their text, and bold as plain (semantic-release writes both).
   return text
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\*\*/g, '')
     .split('`')
     .map((part, index) => ({ text: part, code: index % 2 === 1 }))
     .filter((segment) => segment.text !== '');

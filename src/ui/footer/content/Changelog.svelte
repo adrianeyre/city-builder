@@ -8,15 +8,16 @@
 </script>
 
 <div class="prose">
-  {#each releases as release (release.version)}
-    <section aria-labelledby={`release-${release.version}`}>
-      <h3 id={`release-${release.version}`}>
+  <!-- By position: a version can be listed twice (a hand-written and a released entry). -->
+  {#each releases as release, r (r)}
+    <section aria-labelledby={`release-${r}`}>
+      <h3 id={`release-${r}`}>
         {release.version === 'Unreleased' ? 'Coming next' : `Version ${release.version}`}
         {#if release.date}
           <span class="muted">· <time datetime={release.date}>{release.date}</time></span>
         {/if}
       </h3>
-      {#each release.groups as group (group.title)}
+      {#each release.groups as group, g (g)}
         <h4>{group.title}</h4>
         <ul>
           {#each group.items as item, index (index)}
