@@ -1,0 +1,254 @@
+{
+  "frames": {
+    "buildings/broadcasttower_l1_2x2_a_r2": {
+      "frame": {
+        "x": 2444,
+        "y": 868,
+        "w": 512,
+        "h": 792
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 792
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 792
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/cathedral_l1_3x4_a_r2": {
+      "frame": {
+        "x": 1544,
+        "y": 868,
+        "w": 896,
+        "h": 816
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 816
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 816
+      },
+      "anchor": {
+        "x": 0.42857142857142855,
+        "y": 1
+      }
+    },
+    "buildings/cricket_l1_6x6_a_r2": {
+      "frame": {
+        "x": 1804,
+        "y": 4,
+        "w": 1536,
+        "h": 830
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 830
+      },
+      "sourceSize": {
+        "w": 1536,
+        "h": 830
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/funfair_l1_4x4_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 1024,
+        "h": 860
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 860
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 860
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/golf_l1_6x6_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 868,
+        "w": 1536,
+        "h": 822
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1536,
+        "h": 822
+      },
+      "sourceSize": {
+        "w": 1536,
+        "h": 822
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/icerink_l1_5x6_a_r2": {
+      "frame": {
+        "x": 1032,
+        "y": 1694,
+        "w": 1408,
+        "h": 746
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1408,
+        "h": 746
+      },
+      "sourceSize": {
+        "w": 1408,
+        "h": 746
+      },
+      "anchor": {
+        "x": 0.45454545454545453,
+        "y": 1
+      }
+    },
+    "buildings/observationwheel_l1_4x4_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 1694,
+        "w": 1024,
+        "h": 768
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 768
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 768
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l3_2x2_a_r2": {
+      "frame": {
+        "x": 2960,
+        "y": 868,
+        "w": 512,
+        "h": 786
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 786
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 786
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l3_3x3_a_r2": {
+      "frame": {
+        "x": 1032,
+        "y": 4,
+        "w": 768,
+        "h": 856
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 856
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 856
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/solartower_l1_4x4_a_r2": {
+      "frame": {
+        "x": 2444,
+        "y": 1694,
+        "w": 1024,
+        "h": 738
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 738
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 738
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "meta": {
+    "app": "city-builder/scripts/build-atlas.ts",
+    "image": "view2@2x-1.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3476,
+      "h": 2472
+    },
+    "scale": "2"
+  }
+}
