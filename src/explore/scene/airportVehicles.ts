@@ -24,6 +24,7 @@ import {
 } from 'three';
 import type { Manifest, ModelEntry } from '../manifest';
 import type { CartSpec, TowSpec } from '../towing';
+import { isScenery, vehicleFinish } from './vehicleFinish';
 
 /** The Airport's frame and its model files, as the manifest names them. */
 export const AIRPORT_FRAME = 'buildings/airport_l1_6x10_a';
@@ -211,7 +212,8 @@ export function splitAirport(root: Object3D, keep = true): Map<string, Object3D>
           centroid.y <= v.max[1] &&
           centroid.z >= v.min[2] &&
           centroid.z <= v.max[2] &&
-          !(GROUND.test(name) && top < v.ground + FLAT),
+          !(GROUND.test(name) && top < v.ground + FLAT) &&
+          !isScenery(name),
       );
       if (k < 0) {
         kept.push(vertex(t), vertex(t + 1), vertex(t + 2));
@@ -246,7 +248,8 @@ export function splitAirport(root: Object3D, keep = true): Map<string, Object3D>
   const out = new Map<string, Object3D>();
   if (!keep) return out;
   AIRPORT_VEHICLES.forEach((v, k) => {
-    if (taken[k]!.length > 0) out.set(airportVehicleFile(v.model), vehicleScene(taken[k]!));
+    if (taken[k]!.length > 0)
+      out.set(airportVehicleFile(v.model), vehicleScene(vehicleFinish(taken[k]!)));
   });
   return out;
 }

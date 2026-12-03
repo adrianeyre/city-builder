@@ -16,6 +16,7 @@ import type { Manifest, ModelEntry } from '../manifest';
 import type { TowSpec } from '../towing';
 import { isBakedMaterial } from '../bakedPeople';
 import { FLAT, GROUND, vehicleScene, type Taken } from './airportVehicles';
+import { isScenery, vehicleFinish } from './vehicleFinish';
 
 /** A lake's water, its edge and the path and piles by it: never part of a boat. */
 const WATER = /^custom_(lp_lake|gravel|lp_stone_trim|timber_pile)/;
@@ -331,8 +332,9 @@ export function splitBakedVehicles(
         (v) =>
           insideBakedVehicle(v, centroid.x, centroid.y, centroid.z) &&
           !(GROUND.test(name) && top < v.ground + FLAT) &&
-          // A boat's lake stays where it is.
-          !WATER.test(name),
+          // A boat's lake stays where it is, and the scenery round a vehicle.
+          !WATER.test(name) &&
+          !isScenery(name),
       );
       if (k < 0) {
         kept.push(vertex(t), vertex(t + 1), vertex(t + 2));
@@ -369,7 +371,8 @@ export function splitBakedVehicles(
   const out = new Map<string, Object3D>();
   if (!keep) return out;
   vehicles.forEach((v, k) => {
-    if (taken[k]!.length > 0) out.set(bakedVehicleFile(v.model), vehicleScene(taken[k]!));
+    if (taken[k]!.length > 0)
+      out.set(bakedVehicleFile(v.model), vehicleScene(vehicleFinish(taken[k]!)));
   });
   return out;
 }
