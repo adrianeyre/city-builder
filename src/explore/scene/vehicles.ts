@@ -15,6 +15,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   Object3D,
+  Quaternion,
   Vector3,
   type Material,
 } from 'three';
@@ -23,6 +24,7 @@ import { VEHICLE_SPECS, vehicleKind, type VehicleSpec } from '../driving';
 import { AIRCRAFT_SPECS, aircraftType } from '../flying';
 import type { ModelEntry } from '../manifest';
 import { meshesOf } from './figure';
+import { STAND_NODE, foldTurn } from './kickstand';
 import { LightBar } from './lightBar';
 import type { ModelLibrary, PreparedModel } from './models';
 import { GEAR } from '../riding';
@@ -100,7 +102,9 @@ function spinAxis(name: string): 'x' | 'y' | 'z' | null {
 
 /** Nodes that stay with the body when a vehicle is drawn whole (parked). */
 function movingPart(name: string): boolean {
-  return name.startsWith('wheel_') || name === 'crank' || spinAxis(name) !== null;
+  return (
+    name.startsWith('wheel_') || name === 'crank' || name === STAND_NODE || spinAxis(name) !== null
+  );
 }
 
 /**
@@ -142,6 +146,8 @@ class RigDetail {
   readonly wheels: { pivot: Object3D; spin: Object3D; front: boolean }[] = [];
   /** A bicycle's chainring, cranks and pedals, turning with the wheels through the gears. */
   readonly crank: Object3D | null = null;
+  /** A bicycle's kickstand, and the turn that folds it up (null without one). */
+  readonly stand: { pivot: Object3D; up: Quaternion } | null = null;
   /** An aircraft's rotors, propeller or engine fans. */
   readonly spinners: Spinner[] = [];
 
@@ -177,6 +183,22 @@ class RigDetail {
       for (const mesh of meshesOf(crank.part, material, clear)) pivot.add(mesh);
       inner.add(pivot);
       this.crank = pivot;
+    }
+    const stand = model.nodes.get(STAND_NODE);
+    if (stand?.part.solid) {
+      const pivot = new Group();
+      pivot.position.copy(stand.origin);
+      for (const mesh of meshesOf(stand.part, material, clear)) pivot.add(mesh);
+      inner.add(pivot);
+      // Its foot: the far end from the pivot.
+      const pos = stand.part.solid.getAttribute('position');
+      const tip = new Vector3();
+      const p = new Vector3();
+      for (let k = 0; k < pos.count; k++) {
+        p.fromBufferAttribute(pos, k);
+        if (p.lengthSq() > tip.lengthSq()) tip.copy(p);
+      }
+      this.stand = { pivot, up: foldTurn(tip) };
     }
     for (const [name, { part, origin }] of model.nodes) {
       const axis = spinAxis(name);
@@ -284,6 +306,16 @@ export class VehicleRig {
       }
     for (const detail of this.far ? [this.full, this.far] : [this.full])
       if (detail.crank) detail.crank.rotation.z = -turn / GEAR;
+  }
+
+  /** Folds a bicycle's kickstand up (being ridden) or puts it down (left standing). */
+  setStand(up: boolean): void {
+    for (const detail of this.far ? [this.full, this.far] : [this.full]) {
+      const s = detail.stand;
+      if (!s) continue;
+      if (up) s.pivot.quaternion.copy(s.up);
+      else s.pivot.quaternion.identity();
+    }
   }
 
   /** Whether the vehicle has rotors, a propeller or fans to turn (it is an aircraft). */

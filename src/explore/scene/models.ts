@@ -35,6 +35,7 @@ import { signalLensOf, type SignalLens } from '../signalLenses';
 import type { ModelEntry } from '../manifest';
 import { isSoftPlanting, surfaceClass } from './surfaces';
 import { cutBaked, mayHavePeople, type BakedFound } from './bakedCut';
+import { cutKickstand, hasKickstand } from './kickstand';
 
 /** Geometry of one kind of surface in a model, with colour and surface attributes baked in. */
 export interface Part {
@@ -257,7 +258,7 @@ export type KeepApart = (name: string) => boolean;
  * propeller and engine fans (left in the body, these could never turn).
  */
 export const VEHICLE_NODES: KeepApart = (name) =>
-  /^(wheel_|car_\d|crank$|rotor$|tail_rotor$|prop$|fan_)/.test(name);
+  /^(wheel_|car_\d|crank$|stand$|rotor$|tail_rotor$|prop$|fan_)/.test(name);
 
 /**
  * Turns a loaded GLB into a prepared model. `indexed` keeps the GLB's indexing (each vertex once,
@@ -516,6 +517,8 @@ export class ModelLibrary {
             );
             this.ready.set(name, derived);
           }
+        // A bicycle's kickstand is cut out to fold up while it is ridden.
+        if (hasKickstand(file)) cutKickstand(gltf.scene);
         if (mayHavePeople(file)) {
           const found = cutBaked(gltf.scene);
           if (found) this.baked.set(file, found);

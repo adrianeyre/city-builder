@@ -2385,6 +2385,7 @@ export class ExploreSession {
     const spec = this.specOf(model);
     const rig = this.makeRig(model);
     if (!rig) return;
+    rig.setStand(true);
     this.driving = { model, spec, state, rig, flight: null, aircraft: null };
     this.beacons = { lights, siren: null };
     this.mode = 'driving';
@@ -2490,6 +2491,7 @@ export class ExploreSession {
       flight: d.flight,
     };
     this.loose.push(loose);
+    d.rig.setStand(false);
     // Out of a boat only onto the bank or the jetty: never into the water.
     const boat = vehicleKind(d.model) === 'boat';
     if (boat)
@@ -2536,6 +2538,7 @@ export class ExploreSession {
     }
     // Nowhere to stand: stay in.
     this.loose.pop();
+    d.rig.setStand(true);
     this.driving = d;
     if (boat) {
       this.flashedText = 'Row to the bank or the jetty to get out';
@@ -3213,6 +3216,13 @@ export class ExploreSession {
         }
     }
     return false;
+  }
+
+  /** Turns the camera (debug hooks): yaw, pitch, and how far behind it is (metres). */
+  aim(yaw: number, pitch: number, distance?: number): void {
+    this.yaw = yaw;
+    this.pitch = Math.min(CAMERA.maxPitch, Math.max(CAMERA.minPitch, pitch));
+    if (distance !== undefined) this.distance = distance;
   }
 
   teleport(x: number, y: number, yaw: number, pitch?: number, underground = false): void {

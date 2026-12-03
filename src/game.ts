@@ -221,6 +221,8 @@ export interface DebugHooks {
   exploreStandAtRide(kind: string): boolean;
   /** Opens Explore on a tile, as dropping the Explorer pin there does. */
   exploreAt(x: number, y: number): Promise<void>;
+  /** Turns the Explore camera: yaw (radians, 0 = +y), pitch, and its distance behind (metres). */
+  exploreLook(yaw: number, pitch: number, distance?: number): void;
   /** A hash of the city's save as the simulation would write it now (the city, not the UI). */
   saveHash(): Promise<string>;
 }
@@ -652,6 +654,7 @@ export class Game implements InputTarget {
       exploreStandAtRide: (kind) => this.exploreSession?.standAtRide(kind) ?? false,
       exploreRoom: (frame) => this.exploreSession?.enterRoom(frame) ?? false,
       exploreToSpot: (kind) => this.exploreSession?.standAtSpot(kind) ?? false,
+      exploreLook: (yaw, pitch, distance) => this.exploreSession?.aim(yaw, pitch, distance),
       saveHash: async () => {
         const save = await this.snapshot();
         const bytes = new TextEncoder().encode(JSON.stringify(save));
