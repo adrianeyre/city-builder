@@ -147,13 +147,13 @@ export class ExplorerPreview {
     requestAnimationFrame(this.loop);
     const dt = Math.min((now - this.last) / 1000, 0.1);
     this.last = now;
-    // A slow turn (a full one in about 14 seconds); still for reduced motion. Close up on the
-    // face it sways gently from side to side instead, so the face stays in view.
-    if (!this.reduceMotion) {
-      this.time += dt;
-      this.angle += dt * 0.45 * (1 - this.zoom);
-      this.zoom += (this.zoomTarget - this.zoom) * Math.min(1, dt * 5);
-    }
+    // A slow turn (a full one in about 14 seconds); still for reduced motion, when nothing changes
+    // between frames (a new look, framing or size draws it). Close up on the face it sways gently
+    // from side to side instead, so the face stays in view.
+    if (this.reduceMotion) return;
+    this.time += dt;
+    this.angle += dt * 0.45 * (1 - this.zoom);
+    this.zoom += (this.zoomTarget - this.zoom) * Math.min(1, dt * 5);
     this.draw();
   };
 

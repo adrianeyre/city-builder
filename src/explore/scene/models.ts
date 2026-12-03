@@ -41,6 +41,7 @@ import { cutGate, hasGate } from './gates';
 import type { ModelGate } from '../gates';
 import type { ModelWater } from '../waters';
 import { cutKickstand, hasKickstand } from './kickstand';
+import { jointMap } from './skinJoints';
 
 /** Geometry of one kind of surface in a model, with colour and surface attributes baked in. */
 export interface Part {
@@ -93,6 +94,14 @@ interface Bucket {
   uvs: number[] | null;
   /** Triangle indices, when the model is kept indexed (see `PrepareOptions.indexed`). */
   indices: number[] | null;
+  /**
+   * Skinned people's art: each vertex's four joints (indices into `SKIN_JOINTS`) and weights.
+   * Kept only while every mesh in the bucket has them (`skinned`); null once one has not.
+   */
+  joints: number[] | null;
+  weights: number[] | null;
+  /** Whether any mesh has gone into the bucket yet (the first decides whether it is skinned). */
+  started: boolean;
 }
 
 function bucket(indexed = false): Bucket {
@@ -103,6 +112,9 @@ function bucket(indexed = false): Bucket {
     surfaces: [],
     uvs: null,
     indices: indexed ? [] : null,
+    joints: null,
+    weights: null,
+    started: false,
   };
 }
 
@@ -113,6 +125,10 @@ function toGeometry(b: Bucket): BufferGeometry | null {
   g.setAttribute('normal', new BufferAttribute(new Float32Array(b.normals), 3));
   g.setAttribute('color', new BufferAttribute(new Float32Array(b.colors), 3));
   g.setAttribute('surface', new BufferAttribute(new Float32Array(b.surfaces), 4));
+  if (b.joints && b.weights) {
+    g.setAttribute('skinIndex', new BufferAttribute(new Uint8Array(b.joints), 4));
+    g.setAttribute('skinWeight', new BufferAttribute(new Float32Array(b.weights), 4));
+  }
   if (b.indices) {
     const big = b.positions.length / 3 > 65535;
     g.setIndex(
@@ -144,6 +160,7 @@ function addMesh(
   beacons?: number[],
   signals?: Map<string, number[]>,
   soft?: [number, number][],
+  joints?: Uint8Array,
 ): number {
   const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as
     MeshStandardMaterial | undefined;
@@ -195,6 +212,26 @@ function addMesh(
     for (let k = 0; k < count; k++) out.indices!.push(first + (index ? index.getX(k) : k));
   }
   const vertices = indexed ? pos.count : count;
+  // Skinned people's art: a bucket stays skinned only while every mesh in it is.
+  const skinIndex = geometry.attributes['_joints'];
+  const skinWeight = geometry.attributes['_weights'];
+  const skinned = !!(joints && skinIndex && skinWeight && indexed);
+  if (!out.started) {
+    out.started = true;
+    if (skinned) {
+      out.joints = [];
+      out.weights = [];
+    }
+  } else if (!skinned) {
+    out.joints = null;
+    out.weights = null;
+  }
+  if (out.joints && out.weights && skinIndex && skinWeight && joints)
+    for (let k = 0; k < vertices; k++)
+      for (let c = 0; c < 4; c++) {
+        out.joints.push(joints[skinIndex.getComponent(k, c)] ?? 0);
+        out.weights.push(skinWeight.getComponent(k, c));
+      }
   for (let k = 0; k < vertices; k++) {
     const i = indexed ? k : index ? index.getX(k) : k;
     v.fromBufferAttribute(pos, i).applyMatrix4(matrix);
@@ -239,6 +276,7 @@ function prepare(
   indexed = false,
   beacons?: number[],
   signals?: Map<string, number[]>,
+  joints?: Uint8Array,
 ): { part: Part; triangles: number } {
   const solid = bucket(indexed);
   const clear = bucket(indexed);
@@ -248,7 +286,7 @@ function prepare(
   const visit = (o: Object3D): void => {
     if (o !== root && skip(o)) return;
     if ((o as Mesh).isMesh)
-      triangles += addMesh(o as Mesh, base, solid, clear, textured, beacons, signals, soft);
+      triangles += addMesh(o as Mesh, base, solid, clear, textured, beacons, signals, soft, joints);
     for (const c of o.children) visit(c);
   };
   visit(root);
@@ -287,6 +325,9 @@ export function prepareModel(
 ): PreparedModel {
   const scene = gltf.scene;
   scene.updateMatrixWorld(true);
+  // People's art lists the joints its vertices are skinned to.
+  const extras = (gltf.asset as { extras?: { joints?: unknown } } | undefined)?.extras;
+  const joints = Array.isArray(extras?.joints) ? jointMap(extras.joints) : undefined;
   const kept = new Map<string, Object3D>();
   scene.traverse((o) => {
     if (
@@ -307,13 +348,14 @@ export function prepareModel(
     indexed,
     lamps,
     lenses,
+    joints,
   );
   const nodes = new Map<string, { part: Part; origin: Vector3 }>();
   let triangles = body.triangles;
   for (const [name, node] of kept) {
     const origin = new Vector3().setFromMatrixPosition(node.matrixWorld);
     const toLocal = new Matrix4().makeTranslation(-origin.x, -origin.y, -origin.z);
-    const p = prepare(node, toLocal, () => false, indexed);
+    const p = prepare(node, toLocal, () => false, indexed, undefined, undefined, joints);
     triangles += p.triangles;
     nodes.set(name, { part: p.part, origin });
   }

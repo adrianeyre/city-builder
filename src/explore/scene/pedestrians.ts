@@ -1,7 +1,8 @@
 /**
  * Pedestrians in 3D: each one is the Explorer's own art (a Figure, its hair, the Outfit pieces worn
  * and anything held, chosen exactly as `ExplorerFigure.dress` chooses them) merged into a single
- * skinned mesh, every vertex bound to the bone of the joint its body part turns about. The look's
+ * skinned mesh. Skinned art keeps its own weights (up to four joints a vertex, so the body bends
+ * smoothly); rigid art binds every vertex to the bone of the joint its body part turns about. The look's
  * colours (clothes, skin, hair and eyes) are baked into the vertex colours, so every pedestrian
  * shares one material and is one draw (two if it has see-through parts such as stubble or
  * glasses). The bones are posed with the Explorer's walk cycle (`poseJoints`).
@@ -44,9 +45,10 @@ import {
   RIGHT_HANDS,
 } from './figure';
 import type { ModelLibrary, Part } from './models';
+import { SKIN_JOINTS } from './skinJoints';
 
-/** Joints in bone order: the pelvis (the root) first. */
-export const BONES: readonly string[] = Object.keys(JOINT_PARENT);
+/** Joints in bone order: the pelvis (the root) first (the order skinned art's indices use). */
+export const BONES: readonly string[] = SKIN_JOINTS;
 
 /** How a part's colours are recoloured: as the body (skin, hair, eyes) or as a garment (tints). */
 interface Recolour {
@@ -78,8 +80,9 @@ function scaleFor(cls: number, c: Recolour): Color {
 }
 
 /**
- * Merges pieces into one indexed geometry with a bone per vertex (`skinIndex`, `skinWeight` of 1)
- * and the colours baked in. Null when there is nothing to merge.
+ * Merges pieces into one indexed geometry with the colours baked in, each vertex bound to the
+ * joints its piece is skinned to (or, for rigid pieces, wholly to the piece's own bone). Null when
+ * there is nothing to merge.
  */
 export function mergePieces(pieces: readonly Piece[]): BufferGeometry | null {
   let vertices = 0;
@@ -107,6 +110,8 @@ export function mergePieces(pieces: readonly Piece[]): BufferGeometry | null {
     const nor = g.attributes['normal'];
     const col = g.attributes['color'];
     const sur = g.attributes['surface'];
+    const sIndex = g.attributes['skinIndex'];
+    const sWeight = g.attributes['skinWeight'];
     nm.getNormalMatrix(p.matrix);
     for (let i = 0; i < pos.count; i++) {
       const k = base + i;
@@ -123,8 +128,20 @@ export function mergePieces(pieces: readonly Piece[]): BufferGeometry | null {
       color.set([r * s.r, gg * s.g, b * s.b], k * 3);
       if (sur) surface.set([sur.getX(i), sur.getY(i), sur.getZ(i), sur.getW(i)], k * 4);
       else surface.set([0.8, 0, 0, 0], k * 4);
-      skinIndex[k * 4] = p.bone;
-      skinWeight[k * 4] = 255;
+      if (sIndex && sWeight) {
+        // Weights to bytes, keeping each vertex's sum at exactly 255.
+        let sum = 0;
+        for (let c = 0; c < 4; c++) {
+          skinIndex[k * 4 + c] = sIndex.getComponent(i, c);
+          const w = Math.round(sWeight.getComponent(i, c) * 255);
+          skinWeight[k * 4 + c] = w;
+          sum += w;
+        }
+        skinWeight[k * 4] = Math.max(0, Math.min(255, skinWeight[k * 4]! + 255 - sum));
+      } else {
+        skinIndex[k * 4] = p.bone;
+        skinWeight[k * 4] = 255;
+      }
     }
     if (g.index) for (let i = 0; i < g.index.count; i++) index[at++] = base + g.index.getX(i);
     else for (let i = 0; i < pos.count; i++) index[at++] = base + i;
@@ -192,7 +209,7 @@ function collect(
   const noHair = headwear?.hair === 'none';
   const hairPath = hairFile(art, look, figureEntry.id);
   const hairModel = hairPath ? library.get(hairPath) : undefined;
-  const hairNode = noHair ? null : hatOn ? 'hair_hat' : 'hair';
+  const hairNode = noHair ? null : hatOn && headwear?.hair !== 'full' ? 'hair_hat' : 'hair';
   const covered = new Set<string>();
   for (const slot of ALL_SLOTS)
     if (!hidden.has(slot))

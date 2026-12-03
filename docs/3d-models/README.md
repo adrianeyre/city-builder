@@ -40,8 +40,8 @@ hair and clothes. The renderer adds ambient occlusion, surface relief and grass.
 | --- | --- |
 | <img src="../images/explore-hq/street-before.webp" alt="A street in Explore before: flat boxy buildings and cars" width="600"> | <img src="../images/explore-hq/street-after.webp" alt="The same street after: framed windows, shaded corners and rounded cars" width="600"> |
 | <img src="../images/explore-hq/car-before.webp" alt="A parked car before: a box with cylinder wheels" width="600"> | <img src="../images/explore-hq/car-after.webp" alt="The parked car after: a curved body, spoked wheels and seats seen through the glass" width="600"> |
-| <img src="../images/explore-hq/gym-before.webp" alt="The outdoor gym before: box figures and oversized equipment" width="600"> | <img src="../images/explore-hq/gym-after.webp" alt="The outdoor gym after: people exercising on equipment at real scale" width="600"> |
-| <img src="../images/explore-hq/bmx-before.webp" alt="The BMX start gate before: box riders on stick bikes" width="600"> | <img src="../images/explore-hq/bmx-after.webp" alt="The BMX start gate after: helmeted riders on spoked BMX bikes" width="600"> |
+| <img src="../images/explore-hq/gym-before.webp" alt="The outdoor gym before: box figures and oversized equipment" width="600"> | <img src="../images/explore-hq/gym-after.webp" alt="The outdoor gym after: people doing pull-ups, sit-ups and press-ups on equipment at real scale, the Explorer watching" width="600"> |
+| <img src="../images/explore-hq/bmx-before.webp" alt="The BMX start gate before: box riders on stick bikes" width="600"> | <img src="../images/explore-hq/bmx-after.webp" alt="The BMX track after: helmeted riders on spoked BMX bikes over the rollers, spectators cheering by the fence" width="600"> |
 | <img src="../images/explore-hq/explorers-before.webp" alt="The six Explorer Figures before" width="600"> | <img src="../images/explore-hq/explorers-after.webp" alt="Twelve Explorer Figures after, in different builds, hair and outfits" width="600"> |
 
 <img src="../images/explore-hq/cars-before-after.webp" alt="Every car before and after, in pairs" width="1200">
