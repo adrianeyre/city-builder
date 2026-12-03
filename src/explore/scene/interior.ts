@@ -33,9 +33,11 @@ import {
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DOOR, type InteriorPlan, type Item } from '../interiors';
+import { buildVenue, furnishVenue, type VenueExtras } from './venue';
+import { TankFish, type TankWater } from './tankFish';
 
 /** A seeded random number in [0, 1) for decoration (book colours, paintings). */
-function noise(seed: number): () => number {
+export function noise(seed: number): () => number {
   let s = seed >>> 0 || 1;
   return () => {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
@@ -44,7 +46,7 @@ function noise(seed: number): () => number {
 }
 
 /** Draws a texture on a canvas (the browser's), repeating. */
-function canvasTexture(
+export function canvasTexture(
   size: number,
   draw: (g: CanvasRenderingContext2D, size: number) => void,
   colour = true,
@@ -63,7 +65,7 @@ function canvasTexture(
 }
 
 /** The floor's texture and how many metres one repeat covers. */
-function floorTexture(
+export function floorTexture(
   kind: InteriorPlan['floor'],
   accent: number,
   seed: number,
@@ -297,13 +299,15 @@ function materials(plan: InteriorPlan) {
       transparent: true,
       opacity: 0.22,
     }),
+    // Clear, lit water, so the fish swimming in it show (`tankFish.ts`).
     water: new MeshStandardMaterial({
-      color: 0x0b5e8c,
-      emissive: 0x0a4f7a,
-      emissiveIntensity: 0.9,
-      roughness: 0.1,
+      color: 0x3aa7d8,
+      emissive: 0x0d5f8f,
+      emissiveIntensity: 0.45,
+      roughness: 0.05,
       transparent: true,
-      opacity: 0.75,
+      opacity: 0.34,
+      depthWrite: false,
     }),
     sand: std(0xd8c48e, 0.95),
     screen: glow(0xbfd8ff, 1.3),
@@ -325,10 +329,10 @@ function materials(plan: InteriorPlan) {
   };
 }
 
-type Mats = ReturnType<typeof materials>;
+export type Mats = ReturnType<typeof materials>;
 
 /** Collects pieces by material and merges them into one mesh each. */
-class Kit {
+export class Kit {
   private readonly parts = new Map<Material, BufferGeometry[]>();
   private readonly m = new Matrix4();
   private readonly q = new Quaternion();
@@ -370,15 +374,15 @@ class Kit {
   }
 }
 
-const BOX = new BoxGeometry(1, 1, 1);
-const CYL = new CylinderGeometry(0.5, 0.5, 1, 16);
-const BALL = new SphereGeometry(0.5, 16, 12);
+export const BOX = new BoxGeometry(1, 1, 1);
+export const CYL = new CylinderGeometry(0.5, 0.5, 1, 16);
+export const BALL = new SphereGeometry(0.5, 16, 12);
 const LEAF = new IcosahedronGeometry(0.5, 1);
 const GEM = new DodecahedronGeometry(0.5, 0);
 const RING = new TorusGeometry(0.35, 0.08, 10, 24);
 /** Lying flat, and a cylinder along x (a rail, a pipe). */
-const RING_FLAT = new TorusGeometry(0.35, 0.08, 10, 24).rotateX(Math.PI / 2);
-const ROD = new CylinderGeometry(0.5, 0.5, 1, 12).rotateZ(Math.PI / 2);
+export const RING_FLAT = new TorusGeometry(0.35, 0.08, 10, 24).rotateX(Math.PI / 2);
+export const ROD = new CylinderGeometry(0.5, 0.5, 1, 12).rotateZ(Math.PI / 2);
 
 export interface InteriorRoom {
   readonly root: Group;
@@ -392,6 +396,7 @@ export function buildInterior(
   plan: InteriorPlan,
   origin: { x: number; z: number },
   seed: number,
+  extras?: VenueExtras,
 ): InteriorRoom {
   const root = new Group();
   root.name = `interior:${plan.name}`;
@@ -418,107 +423,113 @@ export function buildInterior(
   const floorMesh = new Mesh(new BoxGeometry(W, 0.1, D), floorMat);
   floorMesh.position.set(W / 2, -0.05, D / 2);
   floorMesh.receiveShadow = true;
-  root.add(floorMesh);
+  // A round room's floor is round (`venue.ts`).
+  if (plan.round === undefined) root.add(floorMesh);
 
-  // Walls (the back one in the accent where the room has a feature wall), skirting and a dado rail.
-  const T = 0.2;
-  const feature = plan.kind === 'home' || plan.kind === 'office' || plan.kind === 'shop';
-  box(feature ? mats.accent : mats.wall, W / 2, H / 2, D + T / 2, W + 2 * T, H, T);
-  box(mats.wall, -T / 2, H / 2, D / 2, T, H, D);
-  box(mats.wall, W + T / 2, H / 2, D / 2, T, H, D);
-  // The near wall, with the doorway.
-  const side = (W - DOOR.width) / 2;
-  box(mats.wall, side / 2, H / 2, -T / 2, side, H, T);
-  box(mats.wall, W - side / 2, H / 2, -T / 2, side, H, T);
-  box(mats.wall, W / 2, (H + DOOR.height) / 2, -T / 2, DOOR.width, H - DOOR.height, T);
-  for (const [x, z, w, d] of [
-    [W / 2, D - 0.01, W, 0.02],
-    [0.01, D / 2, 0.02, D],
-    [W - 0.01, D / 2, 0.02, D],
-    [side / 2, 0.01, side, 0.02],
-    [W - side / 2, 0.01, side, 0.02],
-  ] as const) {
-    box(mats.skirting, x, 0.07, z, w, 0.14, d);
-    if (plan.kind !== 'club' && plan.kind !== 'works' && plan.kind !== 'garage')
-      box(mats.accent, x, 1.0, z, w, 0.06, d);
-  }
-  // The doors (shut behind the Explorer), their frame, and an exit sign above.
-  box(
-    mats.darkWood,
-    W / 2 - DOOR.width / 4,
-    DOOR.height / 2,
-    -0.05,
-    DOOR.width / 2 - 0.04,
-    DOOR.height,
-    0.06,
-  );
-  box(
-    mats.darkWood,
-    W / 2 + DOOR.width / 4,
-    DOOR.height / 2,
-    -0.05,
-    DOOR.width / 2 - 0.04,
-    DOOR.height,
-    0.06,
-  );
-  box(mats.metal, W / 2 - 0.12, 1.05, 0.0, 0.04, 0.3, 0.04);
-  box(mats.metal, W / 2 + 0.12, 1.05, 0.0, 0.04, 0.3, 0.04);
-  box(mats.skirting, W / 2 - DOOR.width / 2 - 0.05, DOOR.height / 2, 0.0, 0.1, DOOR.height, 0.08);
-  box(mats.skirting, W / 2 + DOOR.width / 2 + 0.05, DOOR.height / 2, 0.0, 0.1, DOOR.height, 0.08);
-  box(mats.skirting, W / 2, DOOR.height + 0.05, 0.0, DOOR.width + 0.2, 0.1, 0.08);
-  const exitTex = signTexture('EXIT', '#ffffff', '#0b8a3c');
-  textures.push(exitTex);
-  const exitMat = new MeshStandardMaterial({
-    map: exitTex,
-    emissive: 0xffffff,
-    emissiveMap: exitTex,
-    emissiveIntensity: 1.2,
-  });
-  own.push(exitMat);
-  const exit = new Mesh(new BoxGeometry(0.6, 0.25, 0.04), exitMat);
-  exit.position.set(W / 2, Math.min(H - 0.25, DOOR.height + 0.3), 0.05);
-  root.add(exit);
-  // Windows down the side walls, daylight through them (not in a club, theatre or tank hall).
-  if (plan.light === 'warm' || plan.light === 'cool') {
-    const wy = Math.min(1.9, H / 2 + 0.2);
-    const wh = Math.min(1.6, H - wy - 0.6);
-    for (let z = 3; z < D - 1.5; z += 3.5)
-      for (const x of [0.005, W - 0.005]) {
-        box(mats.window, x, wy, z, 0.02, wh, 1.6);
-        box(mats.white, x, wy - wh / 2 - 0.05, z, 0.12, 0.08, 1.75);
-        box(mats.white, x, wy + wh / 2 + 0.03, z, 0.06, 0.06, 1.7);
-        box(mats.white, x, wy, z, 0.06, wh, 0.05);
+  // The big rooms (a tent, a stadium, a mill, a gallery) have walls of their own (`venue.ts`).
+  const boxy = plan.round === undefined && !plan.open;
+  const lamps: { x: number; z: number }[] = [];
+  if (boxy) {
+    // Walls (the back one in the accent where the room has a feature wall), skirting and a dado rail.
+    const T = 0.2;
+    const feature = plan.kind === 'home' || plan.kind === 'office' || plan.kind === 'shop';
+    box(feature ? mats.accent : mats.wall, W / 2, H / 2, D + T / 2, W + 2 * T, H, T);
+    box(mats.wall, -T / 2, H / 2, D / 2, T, H, D);
+    box(mats.wall, W + T / 2, H / 2, D / 2, T, H, D);
+    // The near wall, with the doorway.
+    const side = (W - DOOR.width) / 2;
+    box(mats.wall, side / 2, H / 2, -T / 2, side, H, T);
+    box(mats.wall, W - side / 2, H / 2, -T / 2, side, H, T);
+    box(mats.wall, W / 2, (H + DOOR.height) / 2, -T / 2, DOOR.width, H - DOOR.height, T);
+    for (const [x, z, w, d] of [
+      [W / 2, D - 0.01, W, 0.02],
+      [0.01, D / 2, 0.02, D],
+      [W - 0.01, D / 2, 0.02, D],
+      [side / 2, 0.01, side, 0.02],
+      [W - side / 2, 0.01, side, 0.02],
+    ] as const) {
+      box(mats.skirting, x, 0.07, z, w, 0.14, d);
+      if (plan.kind !== 'club' && plan.kind !== 'works' && plan.kind !== 'garage')
+        box(mats.accent, x, 1.0, z, w, 0.06, d);
+    }
+    // The doors (shut behind the Explorer), their frame, and an exit sign above.
+    box(
+      mats.darkWood,
+      W / 2 - DOOR.width / 4,
+      DOOR.height / 2,
+      -0.05,
+      DOOR.width / 2 - 0.04,
+      DOOR.height,
+      0.06,
+    );
+    box(
+      mats.darkWood,
+      W / 2 + DOOR.width / 4,
+      DOOR.height / 2,
+      -0.05,
+      DOOR.width / 2 - 0.04,
+      DOOR.height,
+      0.06,
+    );
+    box(mats.metal, W / 2 - 0.12, 1.05, 0.0, 0.04, 0.3, 0.04);
+    box(mats.metal, W / 2 + 0.12, 1.05, 0.0, 0.04, 0.3, 0.04);
+    box(mats.skirting, W / 2 - DOOR.width / 2 - 0.05, DOOR.height / 2, 0.0, 0.1, DOOR.height, 0.08);
+    box(mats.skirting, W / 2 + DOOR.width / 2 + 0.05, DOOR.height / 2, 0.0, 0.1, DOOR.height, 0.08);
+    box(mats.skirting, W / 2, DOOR.height + 0.05, 0.0, DOOR.width + 0.2, 0.1, 0.08);
+    const exitTex = signTexture('EXIT', '#ffffff', '#0b8a3c');
+    textures.push(exitTex);
+    const exitMat = new MeshStandardMaterial({
+      map: exitTex,
+      emissive: 0xffffff,
+      emissiveMap: exitTex,
+      emissiveIntensity: 1.2,
+    });
+    own.push(exitMat);
+    const exit = new Mesh(new BoxGeometry(0.6, 0.25, 0.04), exitMat);
+    exit.position.set(W / 2, Math.min(H - 0.25, DOOR.height + 0.3), 0.05);
+    root.add(exit);
+    // Windows down the side walls, daylight through them (not in a club, theatre or tank hall).
+    if (plan.light === 'warm' || plan.light === 'cool') {
+      const wy = Math.min(1.9, H / 2 + 0.2);
+      const wh = Math.min(1.6, H - wy - 0.6);
+      for (let z = 3; z < D - 1.5; z += 3.5)
+        for (const x of [0.005, W - 0.005]) {
+          box(mats.window, x, wy, z, 0.02, wh, 1.6);
+          box(mats.white, x, wy - wh / 2 - 0.05, z, 0.12, 0.08, 1.75);
+          box(mats.white, x, wy + wh / 2 + 0.03, z, 0.06, 0.06, 1.7);
+          box(mats.white, x, wy, z, 0.06, wh, 0.05);
+        }
+    }
+
+    // A club's walls have neon strips round them.
+    if (plan.light === 'disco') {
+      const neon = new MeshStandardMaterial({
+        color: 0x000000,
+        emissive: plan.accent,
+        emissiveIntensity: 2.2,
+      });
+      own.push(neon);
+      for (const y of [1.2, H - 0.4]) {
+        box(neon, W / 2, y, D - 0.02, W, 0.05, 0.03);
+        box(neon, 0.02, y, D / 2, 0.03, 0.05, D);
+        box(neon, W - 0.02, y, D / 2, 0.03, 0.05, D);
+      }
+    }
+
+    // The ceiling and its lights.
+    box(mats.ceiling, W / 2, H + 0.05, D / 2, W + 2 * T, 0.1, D + 2 * T);
+    for (let x = 2.5; x < W - 1; x += 4)
+      for (let z = 2.5; z < D - 1; z += 4) {
+        lamps.push({ x, z });
+        if (plan.light === 'dim') kit.put(mats.lamp, CYL, id, x, H - 0.01, z, 0, 0.25, 0.02, 0.25);
+        else if (plan.light !== 'disco') box(mats.lamp, x, H - 0.01, z, 1.2, 0.02, 0.6);
       }
   }
-
-  // A club's walls have neon strips round them.
-  if (plan.light === 'disco') {
-    const neon = new MeshStandardMaterial({
-      color: 0x000000,
-      emissive: plan.accent,
-      emissiveIntensity: 2.2,
-    });
-    own.push(neon);
-    for (const y of [1.2, H - 0.4]) {
-      box(neon, W / 2, y, D - 0.02, W, 0.05, 0.03);
-      box(neon, 0.02, y, D / 2, 0.03, 0.05, D);
-      box(neon, W - 0.02, y, D / 2, 0.03, 0.05, D);
-    }
-  }
-
-  // The ceiling and its lights.
-  box(mats.ceiling, W / 2, H + 0.05, D / 2, W + 2 * T, 0.1, D + 2 * T);
-  const lamps: { x: number; z: number }[] = [];
-  for (let x = 2.5; x < W - 1; x += 4)
-    for (let z = 2.5; z < D - 1; z += 4) {
-      lamps.push({ x, z });
-      if (plan.light === 'dim') kit.put(mats.lamp, CYL, id, x, H - 0.01, z, 0, 0.25, 0.02, 0.25);
-      else if (plan.light !== 'disco') box(mats.lamp, x, H - 0.01, z, 1.2, 0.02, 0.6);
-    }
 
   // The furniture.
   const rand = noise(seed + 17);
   const paintings: Mesh[] = [];
+  const tanks: TankWater[] = [];
   for (const it of plan.items) {
     const frame = new Matrix4().compose(
       new Vector3(it.x, 0, it.z),
@@ -526,6 +537,15 @@ export function buildInterior(
       new Vector3(1, 1, 1),
     );
     furnish(kit, mats, it, frame, rand, plan);
+    // A fish tank's water has fish swimming in it (not the works' round vessels).
+    if (it.type === 'tank' && it.w !== it.d)
+      tanks.push({
+        frame,
+        y: 0.6 + (it.h - 0.6) / 2,
+        w: it.w - 0.1,
+        h: it.h - 0.75,
+        d: it.d - 0.1,
+      });
     if (it.type === 'frame') {
       const tex = paintingTexture(seed + paintings.length * 13);
       textures.push(tex);
@@ -540,6 +560,11 @@ export function buildInterior(
       paintings.push(canvas);
     }
   }
+  const fish = tanks.length > 0 ? new TankFish(tanks, seed) : null;
+  if (fish) root.add(fish.root);
+  const venue = buildVenue(plan, root, kit, mats, seed, extras);
+  own.push(...venue.materials);
+  textures.push(...venue.textures);
   kit.build(root);
 
   // Lights: a soft fill from all round and a few lamps (no shadows: the room is small and bright).
@@ -562,7 +587,7 @@ export function buildInterior(
           lamps[Math.floor(lamps.length / 3)]!,
           lamps[Math.floor((2 * lamps.length) / 3)]!,
         ];
-  if (plan.light !== 'disco')
+  if (plan.light !== 'disco' && boxy)
     for (const l of pick) {
       const p = new PointLight(
         warm ? 0xffe2b8 : 0xf3f7ff,
@@ -639,6 +664,8 @@ export function buildInterior(
   return {
     root,
     update(time, reduced) {
+      venue.update(time, reduced);
+      fish?.update(time, reduced);
       const beat = reduced ? 0 : time;
       disco.forEach((p, k) => {
         const a = beat * (0.6 + k * 0.17) + (k * Math.PI) / 2;
@@ -663,6 +690,8 @@ export function buildInterior(
       if (ball) ball.rotation.y = beat * 0.8;
     },
     dispose() {
+      venue.dispose();
+      fish?.dispose();
       root.traverse((o) => {
         const mesh = o as Mesh;
         if (mesh.isMesh) mesh.geometry.dispose();
@@ -993,18 +1022,19 @@ function furnish(
         b(m.darkWood, 0, 0.3, 0, w, 0.6, d);
         b(m.water, 0, 0.6 + (h - 0.6) / 2, 0, w - 0.06, h - 0.6, d - 0.06);
         b(m.sand, 0, 0.66, 0, w - 0.1, 0.1, d - 0.1);
-        for (let k = 0; k < 6; k++)
+        // Rocks on the sand (the fish swim round them: `tankFish.ts`).
+        for (let k = 0; k < 3; k++)
           kit.put(
-            [m.yellow, m.red, m.blue, m.white][k % 4]!,
+            m.white,
             BALL,
             f,
-            (rand() - 0.5) * (w - 0.5),
-            0.9 + rand() * (h - 1.3),
+            (rand() - 0.5) * (w - 0.6),
+            0.74,
             (rand() - 0.5) * (d - 0.3),
             0,
-            0.18,
-            0.1,
-            0.05,
+            0.22,
+            0.14,
+            0.16,
           );
         for (let k = 0; k < 4; k++)
           kit.put(
@@ -1072,5 +1102,7 @@ function furnish(
       );
       break;
     }
+    default:
+      furnishVenue(kit, m, it, f);
   }
 }

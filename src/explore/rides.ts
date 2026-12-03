@@ -32,7 +32,7 @@ export interface RiderPose {
 }
 
 /** How each ride seats its rider: the hips at the seat point, hands and feet round them. */
-const SEATS = {
+export const SEATS = {
   bench: { style: 'seated', hip: [0, 0.05], grips: [0.28, 0.25], feet: [0.42, -0.4], side: 0 },
   horse: { style: 'astride', hip: [0, 0.04], grips: [0.24, 0.42], feet: [0.08, -0.5], side: 0 },
   harness: { style: 'seated', hip: [0, 0.05], grips: [0.12, 0.5], feet: [0.3, -0.45], side: 0 },
@@ -90,7 +90,7 @@ export function createRide(spec: RideSpec, seed = 0): RideState {
     case 'coaster':
       return new CoasterRide(spec, seed);
     case 'slide':
-      return new SlideRide(spec);
+      return new SlideRide(spec, seed);
   }
 }
 
@@ -493,6 +493,14 @@ function carBasis(t: Vector3, u: Vector3): Matrix4 {
   return new Matrix4().makeBasis(t, u, z);
 }
 
+/**
+ * A coaster car's seats from its rail point (metres): the rows along the track, each seat out to
+ * the side, and the cushion's height.
+ */
+export const COASTER_SEAT = { front: 0.3, back: -0.5, side: 0.26, up: 0.74 } as const;
+/** The Explorer's seat: the second car's front row, on the left. */
+export const EXPLORER_SEAT = { car: 1, seat: 0 } as const;
+
 /** Roller coaster speeds and timings. */
 export const COASTER = {
   /** Seconds the train waits in the station. */
@@ -521,6 +529,8 @@ export class CoasterRide implements RideState {
   private readonly liftEnd: number;
   private readonly stationStart: number;
   private on = false;
+  /** Waiting on the platform for the train to come back (got on while it was out). */
+  private queued = false;
   private lap = 0;
   done = false;
 
@@ -546,9 +556,17 @@ export class CoasterRide implements RideState {
   }
 
   update(dt: number): void {
+    // With someone waiting for it, the train is soon back.
+    if (this.queued && this.phase === 'run') dt *= 3;
     if (this.phase === 'wait') {
       this.t += dt;
       this.speed = 0;
+      // Someone waiting on the platform gets on as the train comes in.
+      if (this.queued) {
+        this.queued = false;
+        this.on = true;
+        this.t = Math.min(this.t, COASTER.wait - 3);
+      }
       if (this.t >= COASTER.wait) {
         this.phase = 'run';
         this.lap = 0;
@@ -602,43 +620,108 @@ export class CoasterRide implements RideState {
     return out;
   }
 
+  /**
+   * Whether the Explorer can get on: always, unless on already. While the train is out they wait
+   * on the platform and get on when it comes back.
+   */
   canBoard(): boolean {
-    return !this.on && this.phase === 'wait' && this.t < COASTER.wait - 1.5;
+    return !this.on && !this.queued;
   }
 
   board(): boolean {
     if (!this.canBoard()) return false;
-    this.on = true;
     this.done = false;
+    if (this.phase === 'wait' && this.t < COASTER.wait - 1.5) this.on = true;
+    else this.queued = true;
+    // Time to sit down before it sets off.
+    if (this.on) this.t = Math.min(this.t, COASTER.wait - 3);
     return true;
   }
 
-  rider(): RiderPose | null {
-    if (!this.on) return null;
-    // In the front car's seat, facing along the track.
-    const { p, t, u } = this.carFrame(0);
-    const at = p.clone().addScaledVector(u, 0.5).addScaledVector(t, -0.15);
+  /**
+   * Seat `seat` (0 to 3: front row left and right, back row left and right) of car `car` (0 the
+   * front): the hips' point and the turn of someone sat in it, facing along the track.
+   */
+  seat(car: number, seat: number): { at: Vector3; turn: Quaternion } {
+    const { p, t, u } = this.carFrame(car);
     const x = new Vector3().crossVectors(u, t);
+    const row = seat < 2 ? COASTER_SEAT.front : COASTER_SEAT.back;
+    const side = seat % 2 === 0 ? COASTER_SEAT.side : -COASTER_SEAT.side;
+    const at = p
+      .clone()
+      .addScaledVector(u, COASTER_SEAT.up)
+      .addScaledVector(t, row)
+      .addScaledVector(x, side);
     const turn = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, u, t));
+    return { at, turn };
+  }
+
+  /** How many seats the train has (four a car). */
+  get seats(): number {
+    return this.spec.cars * 4;
+  }
+
+  /** Whether the train is going down steeply now (riders throw their arms up). */
+  get plunging(): boolean {
+    return this.phase === 'run' && this.track.frame(this.s - this.spec.spacing).t.y < -0.35;
+  }
+
+  rider(): RiderPose | null {
+    if (this.queued) {
+      // On the platform, facing the track.
+      const at = v3(this.spec.board);
+      const { p } = this.track.frame(this.stop);
+      return {
+        at,
+        turn: yawTurn(Math.atan2(p.x - at.x, p.z - at.z)),
+        seat: null,
+        eye: 1.6,
+        hidden: false,
+      };
+    }
+    if (!this.on) return null;
+    // In the second car's front row, so the car ahead is in view.
+    const { at, turn } = this.seat(EXPLORER_SEAT.car, EXPLORER_SEAT.seat);
     return { at, turn, seat: SEATS.car, eye: 0.8, hidden: false };
   }
 
   canLeave(): boolean {
-    return this.on && this.phase === 'wait';
+    return this.queued || (this.on && this.phase === 'wait');
   }
 
   leave(): void {
     this.on = false;
+    this.queued = false;
     this.done = false;
   }
 
   get label(): string {
+    if (this.queued) return 'Waiting for the train · E: leave the queue';
     return this.canLeave() ? 'E: get off' : 'Riding the roller coaster';
   }
 }
 
 /** The helter-skelter's climb (seconds) and the slide's speeds (m/s). */
-export const SLIDE = { climb: 3.5, minSpeed: 1.5, maxSpeed: 6.5, friction: 0.35 } as const;
+export const SLIDE = { climb: 3.5, minSpeed: 1.5, maxSpeed: 7.5, friction: 0.3 } as const;
+
+/** The coir mat a slider sits on: its frame among a ride's parts, and its size (metres). */
+export const MAT_FRAME = '@mat';
+export const MAT = { width: 0.55, length: 1.05, thick: 0.035 } as const;
+
+/** Someone on the slide (the Explorer, or one of the people going down it). */
+export interface Slider {
+  phase: 'climb' | 'slide';
+  /** Seconds climbing; then the distance down the slide and the speed. */
+  t: number;
+  s: number;
+  speed: number;
+  /** Arms up for the whole way down, or holding the mat. */
+  readonly whee: boolean;
+  readonly id: number;
+}
+
+/** How a slider sits on the mat: legs out in front, leant back, hands on the mat's front. */
+const MAT_LEAN = 0.32;
 
 /** A helter-skelter: up the stairs inside the tower, then round and round down the slide. */
 export class SlideRide implements RideState {
@@ -649,17 +732,29 @@ export class SlideRide implements RideState {
   s = 0;
   speed = 0;
   done = false;
+  /** The people going down it now (not the Explorer). */
+  readonly others: Slider[] = [];
+  private nextOther: number;
+  private seed: number;
+  private ids = 0;
 
-  constructor(spec: Spec<'slide'>) {
+  constructor(spec: Spec<'slide'>, seed = 0) {
     this.spec = spec;
     const points = spec.path.map(v3);
     const at = [0];
     for (let i = 1; i < points.length; i++)
       at.push(at[i - 1]! + points[i]!.distanceTo(points[i - 1]!));
     this.track = { points, at, length: at.at(-1)! };
+    this.seed = (seed * 9301 + 49297) % 233280 || 1;
+    this.nextOther = 1 + this.rand() * 4;
   }
 
-  /** The point and unit tangent `s` along the slide. */
+  private rand(): number {
+    this.seed = (this.seed * 9301 + 49297) % 233280;
+    return this.seed / 233280;
+  }
+
+  /** The point and unit tangent `s` along the slide, smoothed through its points. */
   frame(s: number): { p: Vector3; t: Vector3 } {
     const { points, at } = this.track;
     s = Math.min(Math.max(0, s), this.track.length);
@@ -667,9 +762,62 @@ export class SlideRide implements RideState {
     while (i < at.length - 2 && at[i + 1]! < s) i++;
     const seg = at[i + 1]! - at[i]!;
     const f = seg > 0 ? (s - at[i]!) / seg : 0;
-    const a = points[i]!;
-    const b = points[i + 1]!;
-    return { p: a.clone().lerp(b, f), t: b.clone().sub(a).normalize() };
+    const p0 = points[Math.max(0, i - 1)]!;
+    const p1 = points[i]!;
+    const p2 = points[i + 1]!;
+    const p3 = points[Math.min(points.length - 1, i + 2)]!;
+    // Catmull-Rom through the points: round the spiral smoothly, not in straight chords.
+    const f2 = f * f;
+    const f3 = f2 * f;
+    const p = new Vector3()
+      .addScaledVector(p0, -0.5 * f3 + f2 - 0.5 * f)
+      .addScaledVector(p1, 1.5 * f3 - 2.5 * f2 + 1)
+      .addScaledVector(p2, -1.5 * f3 + 2 * f2 + 0.5 * f)
+      .addScaledVector(p3, 0.5 * f3 - 0.5 * f2);
+    const t = new Vector3()
+      .addScaledVector(p0, -1.5 * f2 + 2 * f - 0.5)
+      .addScaledVector(p1, 4.5 * f2 - 5 * f)
+      .addScaledVector(p2, -4.5 * f2 + 4 * f + 0.5)
+      .addScaledVector(p3, 1.5 * f2 - f);
+    if (t.lengthSq() < 1e-9) t.copy(p2).sub(p1);
+    return { p, t: t.normalize() };
+  }
+
+  /**
+   * Where a slider `s` down the slide at `speed` sits, and their turn: facing down the slide,
+   * leant back on the mat and banked into the curve as the slide's wall pushes them round.
+   */
+  pose(s: number, speed: number): { at: Vector3; turn: Quaternion; bank: number } {
+    const { p, t } = this.frame(s);
+    const ahead = this.frame(s + 0.6).t;
+    // The horizontal turn per metre, signed (positive turning left).
+    const h0 = new Vector3(t.x, 0, t.z).normalize();
+    const h1 = new Vector3(ahead.x, 0, ahead.z).normalize();
+    const turnRate = Math.asin(Math.max(-1, Math.min(1, h0.x * h1.z - h0.z * h1.x))) / 0.6;
+    const bank = Math.max(-0.55, Math.min(0.55, Math.atan((speed * speed * -turnRate) / G)));
+    const forward = t.clone();
+    const side = new Vector3().crossVectors(UP, forward).normalize();
+    const up = new Vector3().crossVectors(forward, side).normalize();
+    const turn = new Quaternion()
+      .setFromRotationMatrix(new Matrix4().makeBasis(side, up, forward))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 0, 1), bank))
+      .multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -MAT_LEAN * 0.5));
+    const at = p.clone().addScaledVector(up, MAT.thick + 0.03);
+    return { at, turn, bank };
+  }
+
+  /** Moves a slider down: gravity along the slide, less friction; true when at the bottom. */
+  private slide(r: { s: number; speed: number }, dt: number): boolean {
+    const { t } = this.frame(r.s);
+    const a = -G * t.y - SLIDE.friction * r.speed - 0.04 * r.speed * r.speed;
+    // The run-out at the bottom slows them to a stop.
+    const left = this.track.length - r.s;
+    const top = left < 3 ? Math.max(SLIDE.minSpeed * 0.6, left * 1.4) : SLIDE.maxSpeed;
+    r.speed = Math.min(top, Math.max(SLIDE.minSpeed * (left < 3 ? 0.6 : 1), r.speed + a * dt));
+    r.s += r.speed * dt;
+    if (r.s < this.track.length) return false;
+    r.s = this.track.length;
+    return true;
   }
 
   update(dt: number): void {
@@ -681,19 +829,74 @@ export class SlideRide implements RideState {
         this.speed = SLIDE.minSpeed;
       }
     } else if (this.phase === 'slide') {
-      const { t } = this.frame(this.s);
-      const a = -G * t.y - SLIDE.friction * this.speed;
-      this.speed = Math.min(SLIDE.maxSpeed, Math.max(SLIDE.minSpeed, this.speed + a * dt));
-      this.s += this.speed * dt;
-      if (this.s >= this.track.length) {
-        this.s = this.track.length;
-        this.done = true;
+      if (this.slide(this, dt)) this.done = true;
+    }
+    // People climb up and slide down every few seconds, one after another.
+    this.nextOther -= dt;
+    const last = this.others.at(-1);
+    const clear = !last || (last.phase === 'slide' && last.s > 9);
+    if (this.nextOther <= 0 && clear && this.others.length < 4) {
+      this.others.push({
+        phase: 'climb',
+        t: 0,
+        s: 0,
+        speed: SLIDE.minSpeed,
+        whee: this.rand() < 0.45,
+        id: this.ids++,
+      });
+      this.nextOther = 4 + this.rand() * 7;
+    }
+    for (let k = this.others.length - 1; k >= 0; k--) {
+      const o = this.others[k]!;
+      if (o.phase === 'climb') {
+        o.t += dt;
+        if (o.t >= SLIDE.climb) o.phase = 'slide';
+        continue;
       }
+      // Waiting at the bottom a moment, then off.
+      if (o.s >= this.track.length) {
+        o.t += dt;
+        if (o.t > SLIDE.climb + 1.2) this.others.splice(k, 1);
+        continue;
+      }
+      // Not into the back of the one in front (or the Explorer).
+      const ahead = [...this.others.slice(0, k), ...(this.phase === 'slide' ? [this] : [])]
+        .filter((r) => r.s > o.s)
+        .reduce((m, r) => Math.min(m, r.s - o.s), Infinity);
+      if (ahead < 2.5) o.speed = Math.min(o.speed, SLIDE.minSpeed);
+      this.slide(o, dt);
     }
   }
 
+  /** The others on the slide now (out of the tower), and how each sits. */
+  sliders(): { slider: Slider; at: Vector3; turn: Quaternion; bank: number }[] {
+    return this.others
+      .filter((o) => o.phase === 'slide')
+      .map((o) => ({ slider: o, ...this.pose(o.s, o.speed) }));
+  }
+
+  /** The mats under everyone on the slide. */
   parts(): PartPose[] {
-    return [];
+    const out: PartPose[] = [];
+    const mat = (s: number): void => {
+      const { p, t } = this.frame(s);
+      // Lying on the slide (not leant back as the rider is): along the slide, centred under them.
+      const forward = t.clone();
+      const side = new Vector3().crossVectors(UP, forward).normalize();
+      const up = new Vector3().crossVectors(forward, side).normalize();
+      out.push({
+        frame: MAT_FRAME,
+        matrix: new Matrix4().makeBasis(side, up, forward).setPosition(
+          p
+            .clone()
+            .addScaledVector(up, MAT.thick / 2 + 0.005)
+            .addScaledVector(forward, 0.2),
+        ),
+      });
+    };
+    for (const o of this.others) if (o.phase === 'slide') mat(o.s);
+    if (this.phase === 'slide') mat(this.s);
+    return out;
   }
 
   canBoard(): boolean {
@@ -718,15 +921,8 @@ export class SlideRide implements RideState {
       const yaw = Math.atan2(first.t.x, first.t.z);
       return { at, turn: yawTurn(yaw), seat: null, eye: 1.6, hidden: true };
     }
-    const { p, t } = this.frame(this.s);
-    const at = p.clone().add(new Vector3(0, 0.05, 0));
-    return {
-      at,
-      turn: yawTurn(Math.atan2(t.x, t.z)),
-      seat: SEATS.mat,
-      eye: 0.75,
-      hidden: false,
-    };
+    const { at, turn } = this.pose(this.s, this.speed);
+    return { at, turn, seat: SEATS.mat, eye: 0.75, hidden: false };
   }
 
   canLeave(): boolean {

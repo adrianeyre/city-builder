@@ -88,7 +88,9 @@ export function cutKickstand(root: Object3D): boolean {
   stand.name = STAND_NODE;
   stand.position.copy(top);
   for (const p of pieces) {
-    const local = p.positions.map((c, k) => c - (k % 3 === 0 ? top.x : k % 3 === 1 ? top.y : top.z));
+    const local = p.positions.map(
+      (c, k) => c - (k % 3 === 0 ? top.x : k % 3 === 1 ? top.y : top.z),
+    );
     const g = new BufferGeometry();
     g.setAttribute('position', new Float32BufferAttribute(local, 3));
     g.computeVertexNormals();
@@ -127,8 +129,7 @@ function lowPieces(world: Float32Array, tris: number): Set<number> {
     }
   const low = new Set<number>();
   for (let t = 0; t < tris; t++)
-    for (let c = 0; c < 3; c++)
-      if (world[(t * 3 + c) * 3 + 1]! < STAND_REACH) low.add(find(t));
+    for (let c = 0; c < 3; c++) if (world[(t * 3 + c) * 3 + 1]! < STAND_REACH) low.add(find(t));
   const out = new Set<number>();
   for (let t = 0; t < tris; t++) if (low.has(find(t))) out.add(t);
   return out;

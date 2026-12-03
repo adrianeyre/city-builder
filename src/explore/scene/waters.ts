@@ -7,6 +7,14 @@ import { inTriangles, waterKindOf, type ModelWater } from '../waters';
 
 /** The water sheets of a loaded model (none when it has no water). */
 export function waterSheets(root: Object3D, family: string): ModelWater[] {
+  return levelSheets(root, (name) => waterKindOf(family, name) !== null);
+}
+
+/**
+ * The level sheets of a model's materials that pass `test` (water, a racecourse's turf), each
+ * material's triangles grouped by height.
+ */
+export function levelSheets(root: Object3D, test: (material: string) => boolean): ModelWater[] {
   root.updateMatrixWorld(true);
   const sheets = new Map<string, { material: string; tris: number[]; y: number }>();
   const a = new Vector3();
@@ -18,7 +26,7 @@ export function waterSheets(root: Object3D, family: string): ModelWater[] {
     const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as
       Material | undefined;
     const name = material?.name ?? '';
-    if (!waterKindOf(family, name)) return;
+    if (!test(name)) return;
     const g = mesh.geometry as BufferGeometry;
     const pos = g.getAttribute('position');
     if (!pos) return;
@@ -47,6 +55,7 @@ export function waterSheets(root: Object3D, family: string): ModelWater[] {
 
 /** Whether a point in model space is in (or on) one of the sheets: a swimmer, a duck. */
 export function inSheets(sheets: readonly ModelWater[], x: number, y: number, z: number): boolean {
-  for (const s of sheets) if (y < s.y + 0.6 && y > s.y - 2 && inTriangles(s.tris, x, z)) return true;
+  for (const s of sheets)
+    if (y < s.y + 0.6 && y > s.y - 2 && inTriangles(s.tris, x, z)) return true;
   return false;
 }

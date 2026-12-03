@@ -4,10 +4,19 @@
  * mesh for the whole city, its instances placed every frame from the ride's state and its
  * Building's matrix.
  */
-import { Group, InstancedMesh, Matrix4, Quaternion, Vector3, type Material } from 'three';
+import {
+  BoxGeometry,
+  Group,
+  InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  Quaternion,
+  Vector3,
+  type Material,
+} from 'three';
 import type { ModelEntry, RideSpec } from '../manifest';
 import type { Placement } from '../placements';
-import { createRide, type RideState } from '../rides';
+import { createRide, MAT, MAT_FRAME, type RideState } from '../rides';
 import { placementMatrix } from './instances';
 import type { Part, PreparedModel } from './models';
 
@@ -63,11 +72,33 @@ export class RideRigs {
     const counts = new Map<string, number>();
     for (const r of rides)
       for (const pose of r.state.parts()) counts.set(pose.frame, (counts.get(pose.frame) ?? 0) + 1);
+    // Every helter-skelter has mats for those going down it (one each, at most five at once).
+    const slides = rides.filter((r) => r.state.spec.kind === 'slide').length;
+    if (slides > 0) this.meshes.set(MAT_FRAME, [this.matMesh(slides * 5)]);
     for (const [frame, count] of counts) {
+      if (frame === MAT_FRAME) continue;
       const prepared = model(frame);
       if (prepared) this.meshes.set(frame, this.meshesFor(prepared.body, count, solid, clear));
     }
     this.update(0);
+  }
+
+  /** The coir mats: a slab of woven brown fibre, its corners rounded off. */
+  private matMesh(count: number): InstancedMesh {
+    const g = new BoxGeometry(MAT.width, MAT.thick, MAT.length, 1, 1, 4);
+    const mesh = new InstancedMesh(
+      g,
+      new MeshStandardMaterial({ color: 0x9a6b3a, roughness: 0.95 }),
+      count,
+    );
+    mesh.name = 'slide-mats';
+    mesh.count = 0;
+    mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.matrixAutoUpdate = false;
+    this.root.add(mesh);
+    return mesh;
   }
 
   private meshesFor(part: Part, count: number, solid: Material, clear: Material): InstancedMesh[] {
@@ -97,7 +128,7 @@ export class RideRigs {
       r.state.update(dt);
       for (const pose of r.state.parts()) {
         const list = this.meshes.get(pose.frame);
-        if (!list) continue;
+        if (!list || list[0]!.count >= list[0]!.instanceMatrix.count) continue;
         this.tmp.multiplyMatrices(r.matrix, pose.matrix);
         for (const m of list) {
           m.setMatrixAt(m.count, this.tmp);

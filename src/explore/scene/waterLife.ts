@@ -5,13 +5,7 @@
  */
 import type { Group, Mesh, MeshStandardMaterial } from 'three';
 import type { ExplorerManifest } from '../manifest';
-import {
-  advanceStroke,
-  randomFrom,
-  stepSwimmers,
-  type SwimStyle,
-  type Swimmer,
-} from '../swimming';
+import { advanceStroke, randomFrom, stepSwimmers, type SwimStyle, type Swimmer } from '../swimming';
 import { waterAt, type PlacedWater } from '../waters';
 import type { ModelLibrary } from './models';
 import { Splashes } from './splashes';
@@ -138,7 +132,9 @@ export class WaterLife {
     this.rippleTimer -= dt;
     if (speed > 0.3 && this.splashTimer <= 0) {
       const wading = water.kind === 'wade';
-      this.splashTimer = wading ? 0.36 / Math.max(0.6, speed / 1.4) : STROKE_HALF / Math.max(0.5, speed);
+      this.splashTimer = wading
+        ? 0.36 / Math.max(0.6, speed / 1.4)
+        : STROKE_HALF / Math.max(0.5, speed);
       const ahead = wading ? 0.15 : style === 'crawl' ? 0.9 : 0.3;
       this.splashes.splash(
         x + (this.rand() - 0.5) * 0.3 + Math.sin(yaw) * ahead,

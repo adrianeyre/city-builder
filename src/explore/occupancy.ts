@@ -559,7 +559,12 @@ export class Obstacles {
           if (seen.has(p)) continue;
           seen.add(p);
           const ry = y - p.ground;
-          if (bit === BLOCK_WALKER && p.footprint.hasDeck && p.floors !== false && p.floors !== 'walker') {
+          if (
+            bit === BLOCK_WALKER &&
+            p.footprint.hasDeck &&
+            p.floors !== false &&
+            p.floors !== 'walker'
+          ) {
             if (ry < -1.2 || ry > DECK_MAX + 1) continue;
             if (this.deckHits(p, x, z, r, ry)) return true;
             continue;

@@ -522,6 +522,13 @@ export function poseJoints(
   set('neck', pose.headPitch ?? 0);
   turn('shoulder_l', 0, pose.raiseL ?? 0);
   if (!carry) turn('shoulder_r', 0, -(pose.raiseR ?? 0));
+  // The legs out to the sides (left about +z, right about -z, as the arms).
+  const spread = (name: string, z: number): void => {
+    const o = j(name);
+    if (o) o.rotation.z = z;
+  };
+  spread('hip_l', pose.spreadL ?? 0);
+  spread('hip_r', -(pose.spreadR ?? 0));
   const pelvis = j('pelvis');
   const rest = build.joints['pelvis'] ?? DEFAULT_BUILD.joints['pelvis']!;
   if (pelvis) pelvis.position.y = rest[1] + pose.bob - 0.012 * Math.max(pose.kneeL, pose.kneeR);

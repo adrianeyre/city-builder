@@ -219,6 +219,8 @@ export interface DebugHooks {
   exploreToSpot(kind: string): boolean;
   /** Puts the Explorer at the boarding point of the nearest ride of `kind` (`wheel`, `coaster`...). */
   exploreStandAtRide(kind: string): boolean;
+  /** Stands the Explorer beside the nearest animal of `species` (`horse`, `duck`...). */
+  exploreStandByAnimal(species: string): boolean;
   /** Opens Explore on a tile, as dropping the Explorer pin there does. */
   exploreAt(x: number, y: number): Promise<void>;
   /** Turns the Explore camera: yaw (radians, 0 = +y), pitch, and its distance behind (metres). */
@@ -652,6 +654,7 @@ export class Game implements InputTarget {
       exploreAt: (x, y) => this.enterExplore({ x, y }),
       exploreStandBeside: (kind, model) => this.exploreSession?.standBeside(kind, model) ?? false,
       exploreStandAtRide: (kind) => this.exploreSession?.standAtRide(kind) ?? false,
+      exploreStandByAnimal: (species) => this.exploreSession?.standByAnimal(species) ?? false,
       exploreRoom: (frame) => this.exploreSession?.enterRoom(frame) ?? false,
       exploreToSpot: (kind) => this.exploreSession?.standAtSpot(kind) ?? false,
       exploreLook: (yaw, pitch, distance) => this.exploreSession?.aim(yaw, pitch, distance),

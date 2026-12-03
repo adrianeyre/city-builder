@@ -289,7 +289,10 @@ function animalOf(
   let topAt: [number, number] = [0, 0];
   for (const [x, y, z, m] of pointsOf(figure, meshes)) {
     // A rider's own vertices (skin, clothes) say nothing of the horse's shape.
-    if (/_(skin|hair|lip|jersey|riding_boot|sole|hat|fab_pp_|fab_paint)/.test(m) && species === 'horse')
+    if (
+      /_(skin|hair|lip|jersey|riding_boot|sole|hat|fab_pp_|fab_paint)/.test(m) &&
+      species === 'horse'
+    )
       continue;
     pts.push([x, y, z]);
     if (HEAD.test(m)) head.push([x, z]);
@@ -381,7 +384,10 @@ function swimmerOf(
 }
 
 /** A butterfly: where it is and the colour of its wings. */
-function butterflyOf(figure: readonly Piece[], materials: readonly string[]): BakedButterfly | null {
+function butterflyOf(
+  figure: readonly Piece[],
+  materials: readonly string[],
+): BakedButterfly | null {
   const { min, max } = boxOf(figure);
   if (max[0] - min[0] > 0.6 || max[2] - min[2] > 0.6) return null;
   const wing = materials.find((m) => /wing_/.test(m)) ?? 'wing_orange';

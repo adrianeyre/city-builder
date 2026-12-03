@@ -27,7 +27,12 @@ export interface SwimBody {
 export const STROKE = 2.2;
 
 /** Advances a stroke cycle (0 to 1) by `distance` metres swum, or by time when treading. */
-export function advanceStroke(phase: number, distance: number, dt: number, style: SwimStyle): number {
+export function advanceStroke(
+  phase: number,
+  distance: number,
+  dt: number,
+  style: SwimStyle,
+): number {
   const next = phase + (style === 'crawl' ? Math.max(distance / STROKE, dt * 0.25) : dt * 0.45);
   return next - Math.floor(next);
 }
@@ -185,7 +190,11 @@ export function placeSwimmers(
       const water = waterAt(waters, x, z, y, 2.5, 1.2);
       if (!water) continue;
       const id = out.length;
-      const style: SwimStyle = b.ring ? 'ring' : water.kind === 'swim' && rand() < 0.6 ? 'crawl' : 'tread';
+      const style: SwimStyle = b.ring
+        ? 'ring'
+        : water.kind === 'swim' && rand() < 0.6
+          ? 'crawl'
+          : 'tread';
       out.push({
         id,
         x,
@@ -257,6 +266,11 @@ export function stepSwimmers(
         if (s.style === 'crawl' && rand() < 0.5) s.style = 'tread';
       }
     }
-    s.phase = advanceStroke(s.phase, moved, dt, s.style === 'crawl' && s.speed < 0.2 ? 'tread' : s.style);
+    s.phase = advanceStroke(
+      s.phase,
+      moved,
+      dt,
+      s.style === 'crawl' && s.speed < 0.2 ? 'tread' : s.style,
+    );
   }
 }

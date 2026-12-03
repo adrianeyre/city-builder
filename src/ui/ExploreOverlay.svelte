@@ -204,6 +204,13 @@
             coaster, drop tower or helter-skelter, to go on it; look round as it carries you, and
             <kbd>E</kbd> to get off when it stops
           </dd>
+          <dt>Skate park</dt>
+          <dd>
+            <kbd>E</kbd> by a skateboard, scooter or rollerskates to take them; push off with the
+            move keys, let go to roll on, push back to brake, <kbd>E</kbd> to put them down
+          </dd>
+          <dt>Gates</dt>
+          <dd><kbd>E</kbd> at the dog park's inner gate to open or shut it</dd>
           <dt>Explorer</dt>
           <dd><kbd>O</kbd> choose the Figure and Outfit</dd>
           <dt>Back</dt>

@@ -6,6 +6,7 @@
  */
 import { type Group, type Material, Vector3 } from 'three';
 import { moverAt, type Mover } from '../actors';
+import { bumpSpeeds, contactOf, followStep, gapAhead, KART_RADIUS, type Body } from '../bumps';
 import type { ExplorerManifest, ModelEntry } from '../manifest';
 import type { ResolvedLook } from '../look';
 import { GEAR, rideFor, ridePose, riderPlacement } from '../riding';
@@ -27,6 +28,18 @@ interface Active {
   base: number;
   wheelTurn: number;
   shadow: boolean;
+  /** Pace as a share of its own (slowed by a bump, shoved on by one from behind; back to 1). */
+  pace: number;
+  /** Knocked off its line by a bump (metres, world x and z), easing back. */
+  offX: number;
+  offZ: number;
+}
+
+/** What a bump did to the player's vehicle: pushed it clear (metres) and its new speed. */
+export interface VehicleBump {
+  readonly dx: number;
+  readonly dz: number;
+  readonly speed: number;
 }
 
 /** Only the nearest few people cast shadows (each shadow is another draw per part). */
@@ -70,6 +83,28 @@ export class Crowd {
     this.clear = materials.clear;
   }
 
+  /** The people on foot drawn now: where each is. */
+  get walkers(): { x: number; z: number }[] {
+    const out: { x: number; z: number }[] = [];
+    for (const a of this.active.values())
+      if (!a.rig) out.push({ x: a.figure.root.position.x, z: a.figure.root.position.z });
+    return out;
+  }
+
+  /** The riders drawn now: where each is (as drawn) and what it rides. */
+  get riders(): { x: number; z: number; yaw: number; model: string }[] {
+    const out: { x: number; z: number; yaw: number; model: string }[] = [];
+    for (const a of this.active.values())
+      if (a.rig && a.mover.model)
+        out.push({
+          x: a.rig.root.position.x,
+          z: a.rig.root.position.z,
+          yaw: a.rig.root.rotation.y,
+          model: a.mover.model,
+        });
+    return out;
+  }
+
   /** How many are drawn now. */
   get drawn(): number {
     return this.active.size;
@@ -86,7 +121,8 @@ export class Crowd {
     cap: number,
     camera: Vector3,
     explorer: { x: number; z: number } | null,
-  ): void {
+    vehicle: Body | null = null,
+  ): VehicleBump | null {
     // Who is near enough: the clock's place for those not drawn, their own for those drawn.
     const near: { m: Mover; d: number }[] = [];
     if (cap > 0 && this.looks.length > 0)
@@ -118,16 +154,75 @@ export class Crowd {
       }
     }
     this.eye.copy(camera);
+    // Riders queue behind the one ahead of them on their line rather than drive through it.
+    const riders = [...this.active.values()].filter((a) => a.rig);
+    const at = new Map(riders.map((a) => [a, moverAt(a.mover, a.base + a.travelled)] as const));
+    const ahead = new Map<Active, number>();
+    for (const a of riders) {
+      const p = at.get(a)!;
+      let best = Infinity;
+      for (const b of riders) {
+        if (b === a) continue;
+        const q = at.get(b)!;
+        const gap = gapAhead(
+          { x: p.x + a.offX, z: p.z + a.offZ, yaw: p.yaw },
+          { x: q.x + b.offX, z: q.z + b.offZ, yaw: q.yaw },
+        );
+        if (gap < best) best = gap;
+      }
+      ahead.set(a, best);
+    }
+    let bump: VehicleBump | null = null;
+    let player = vehicle;
     for (const a of this.active.values()) {
       const m = a.mover;
-      let step = m.speed * dt;
+      a.pace += (1 - a.pace) * Math.min(1, dt * 0.8);
+      const ease = Math.min(1, dt * 1.5);
+      a.offX -= a.offX * ease;
+      a.offZ -= a.offZ * ease;
+      let step = m.speed * a.pace * dt;
+      const gap = ahead.get(a);
+      if (gap !== undefined && gap < Infinity) step = followStep(step, gap);
+      if (a.rig && player) {
+        // Slow for the player's vehicle just ahead on the line.
+        const next = moverAt(m, a.base + a.travelled + 1.8);
+        if (Math.hypot(next.x + a.offX - player.x, next.z + a.offZ - player.z) < KART_RADIUS * 2)
+          step = Math.min(step, Math.max(0, player.speed * Math.cos(player.yaw - next.yaw) * dt));
+      }
       if (explorer && m.kind !== 'ride') {
         // Wait for the Explorer rather than walk through them.
         const ahead = moverAt(m, a.base + a.travelled + 0.6);
         if (Math.hypot(ahead.x - explorer.x, ahead.z - explorer.z) < PERSONAL_SPACE) step = 0;
       }
       a.travelled += step;
-      const p = moverAt(m, a.base + a.travelled);
+      let p = moverAt(m, a.base + a.travelled);
+      if (a.rig && player) {
+        const me: Body = {
+          x: p.x + a.offX,
+          z: p.z + a.offZ,
+          yaw: p.yaw,
+          speed: dt > 0 ? step / dt : 0,
+          r: KART_RADIUS,
+        };
+        const c = contactOf(player, me);
+        if (c) {
+          const [ps, ms] = bumpSpeeds(player, me, c);
+          // Each pushed half the overlap apart; the rider knocked off its line, eased back later.
+          a.offX += c.nx * c.overlap * 0.5;
+          a.offZ += c.nz * c.overlap * 0.5;
+          a.pace = Math.max(0.15, Math.min(1.8, ms / Math.max(0.1, m.speed)));
+          const dx: number = (bump?.dx ?? 0) - c.nx * c.overlap * 0.5;
+          const dz: number = (bump?.dz ?? 0) - c.nz * c.overlap * 0.5;
+          bump = { dx, dz, speed: ps };
+          player = {
+            ...player,
+            x: player.x - c.nx * c.overlap * 0.5,
+            z: player.z - c.nz * c.overlap * 0.5,
+            speed: ps,
+          };
+        }
+      }
+      if (a.offX !== 0 || a.offZ !== 0) p = { ...p, x: p.x + a.offX, z: p.z + a.offZ };
       if (a.rig) {
         a.wheelTurn += step / wheelRadius(m.model!);
         a.rig.pose(p.x, p.y, p.z, p.yaw, p.pitch, 0, a.wheelTurn, 0);
@@ -147,6 +242,7 @@ export class Crowd {
         a.figure.animate(step, step > 0 ? m.speed : 0);
       }
     }
+    return bump;
   }
 
   private add(m: Mover, time: number): Active | null {
@@ -178,6 +274,9 @@ export class Crowd {
       base: m.speed * time,
       wheelTurn: 0,
       shadow: false,
+      pace: 1,
+      offX: 0,
+      offZ: 0,
     };
   }
 

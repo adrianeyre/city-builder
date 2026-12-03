@@ -70,6 +70,19 @@ import {
 import { buildingMovers, moverAt, type Mover } from './actors';
 import { GEAR, rideFor, ridePose, riderPlacement } from './riding';
 import { Crowd } from './scene/crowd';
+import { KART_RADIUS } from './bumps';
+import { gateBlocks, gateNear, placeGates, stepGates, type Gate } from './gates';
+import { GateRigs } from './scene/gates';
+import {
+  GEAR_NAMES,
+  GEAR_SPEC,
+  gearBody,
+  gearNear,
+  placeGear,
+  STROKE as GEAR_STROKE,
+  type GearSpot,
+} from './skateGear';
+import { GearRigs, SKATEBOARD_FILE } from './scene/skateGear';
 import { seatRide, VisitorCrowd } from './scene/visitors';
 import {
   bakedVehicleFile,
@@ -93,11 +106,14 @@ import {
   buildingName,
   interiorHits,
   interiorKind,
+  itemExtent,
   planInterior,
   spotAt,
   type InteriorPlan,
   type Spot,
 } from './interiors';
+import { floorAt, iceDistance, onIce, TIER_SEAT, type Ice } from './venues';
+import { createSkate, skatePose, stepSkater, type Skate } from './skating';
 import { buildInterior, type InteriorRoom } from './scene/interior';
 import { BAKED_BIKE_MODELS, bikeProps } from './bakedPeople';
 import {
@@ -154,6 +170,13 @@ import { barriersOf, CROSSING, Crossings } from './crossings';
 import { MPH, SPEED_LIMIT_MPH, type Mover as CameraMover } from './speedCameras';
 import { collisionTriangles, ModelLibrary, partPositions } from './scene/models';
 import { WaterLife } from './scene/waterLife';
+import { skateKit } from './scene/shows';
+import { RideRiders } from './scene/rideRiders';
+import { WildlifeLayer } from './scene/wildlife';
+import { gaitBob, horseSeat, RaceMeeting } from './scene/racing';
+import { placeCourse, Race } from './racing';
+import { placeCreatures, stepCreatures, type Creature } from './wildlife';
+import { randomFrom } from './swimming';
 import { inSheets } from './scene/waters';
 import { placeSwimmer } from './scene/swimmers';
 import { placeSwimmers } from './swimming';
@@ -194,6 +217,8 @@ const KEEP_TIME_MAX = 3;
  */
 export /** Most Visitors drawn on each quality tier, best first. */
 const VISITOR_CAP: readonly number[] = [40, 32, 20, 10];
+/** Animals drawn at once, by quality tier. */
+const WILD_CAP = [90, 70, 45, 25];
 
 const QUALITY = [
   { pixelRatio: 1.5, shadow: 4096, near: 110, far: 620, crowd: 16 },
@@ -327,12 +352,32 @@ export interface ExploreDebug {
   readonly missing: readonly string[];
   readonly parked: number;
   /** People and riders moving round Buildings: drawn now, and in the whole city. */
-  readonly crowd: { drawn: number; movers: number; first: { x: number; z: number } | null };
+  readonly crowd: {
+    drawn: number;
+    movers: number;
+    first: { x: number; z: number } | null;
+    /** The riders drawn now (karts, BMX riders): where each is and its model. */
+    riders: { x: number; z: number; yaw: number; model: string }[];
+  };
   /**
    * People at Buildings where the art modelled them (`visitors.ts`): how many in the city, drawn,
    * walking (stepping up a queue, strolling) and in queues; where the first queue's front is; and
    * the last thing one said to the Explorer.
    */
+  /** The skate park gear: what the Explorer rides, where the rest lies, and the gates. */
+  readonly gear: {
+    riding: string | null;
+    spots: { gear: string; x: number; y: number; z: number; taken: boolean }[];
+    gates: { x: number; z: number; open: number }[];
+  };
+  /** The animals: how many, drawn, by species; the races; the horse the Explorer rides. */
+  readonly fauna: {
+    creatures: number;
+    drawn: number;
+    species: Record<string, number>;
+    races: { phase: string; runners: number; lap: number; course: number; x: number; z: number }[];
+    mounted: string | null;
+  };
   /** The water: sheets placed, swimmers, splashes alive, and what the Explorer is doing in it. */
   readonly water: {
     sheets: number;
@@ -507,6 +552,8 @@ export class ExploreSession {
     plan: InteriorPlan;
     room: InteriorRoom;
     origin: { x: number; z: number };
+    /** How high the room's floor is (an observation gallery is up the tower). */
+    lift: number;
     people: Group;
     outside: {
       x: number;
@@ -524,6 +571,9 @@ export class ExploreSession {
   } | null = null;
   /** What the Explorer is doing at a spot inside (dancing, sitting...), and since when. */
   private doing: { spot: Spot; since: number } | null = null;
+  /** Skating on a rink's ice (`skating.ts`), and whether the skates are on. */
+  private skate: Skate | null = null;
+  private skateParts: { parts: Group[]; dispose(): void } | null = null;
   private saidUntil = 0;
   private movers: Mover[] = [];
   private crowdLooks: ResolvedLook[] = [];
@@ -560,6 +610,16 @@ export class ExploreSession {
   private riding: Train | null = null;
   /** The rides in the city (`rides.ts`), and the one the Explorer is on. */
   private rides: RideRigs | null = null;
+  /** The people on the rides with the Explorer (the coaster's train, the helter-skelter). */
+  private rideRiders: RideRiders | null = null;
+  /** The animals, butterflies and fish, and those of them drawn near the Explorer. */
+  private creatures: Creature[] = [];
+  private wildlife: WildlifeLayer | null = null;
+  private wildRand = randomFrom(1);
+  /** The race meetings at the racecourses. */
+  private meetings: RaceMeeting[] = [];
+  /** The horse the Explorer is riding, if any. */
+  private mounted: { creature: Creature; species: 'horse' | 'pony' } | null = null;
   private onRide: PlacedRide | null = null;
   private ridden: { kind: string; top: number } | null = null;
   /** The driven vehicle's blue lights and siren (an emergency vehicle's; both off in any other). */
@@ -567,6 +627,14 @@ export class ExploreSession {
   /** The horn sounded last frame. */
   private horning = false;
   private placements: Placement[] = [];
+  /** Gates that swing open (the dog park's inner gate), and their leaves drawn. */
+  private gates: Gate[] = [];
+  private gateRigs: GateRigs | null = null;
+  /** The skate park's gear lying about, drawn, and what the Explorer rides of it. */
+  private gearSpots: GearSpot[] = [];
+  private gearRigs: GearRigs | null = null;
+  private gear: { spot: GearSpot; phase: number; push: number } | null = null;
+  private gearPushing = false;
   /** The water in the Buildings: wading, swimming, the swimmers and the splashes. */
   private waterLife: WaterLife | null = null;
   /** The ground each Building covers, for going up to an aircraft on its roof. */
@@ -993,6 +1061,38 @@ export class ExploreSession {
     this.figure.dress(manifest.explorer, resolveLook(this.look, manifest.explorer), this.library);
     this.world.add(this.figure.root);
 
+    // The skate parks' skateboards, scooters and rollerskates, lying ready to take.
+    this.gearSpots = placeGear(this.placements);
+    if (this.gearSpots.length > 0) {
+      for (const g of this.gearSpots) {
+        g.y = this.walk?.surfaceAt(g.x, g.z, g.y + 0.3, 0.6)?.y ?? g.y;
+      }
+      // The skateboard is the Explorer art's own (held in the hand), loaded first.
+      void this.library.load(SKATEBOARD_FILE).then(() => {
+        if (this.disposed) return;
+        this.gearRigs = new GearRigs(this.gearSpots, this.library, this.solid, this.clear);
+        this.world.add(this.gearRigs.root);
+      });
+    }
+
+    // Gates that swing open, hung on their hinges.
+    this.gates = placeGates(this.placements, (frame) => {
+      const entry = manifest.models.get(frame);
+      return entry ? this.library.gatesOf(entry.file) : undefined;
+    });
+    if (this.gates.length > 0) {
+      this.gateRigs = new GateRigs(
+        this.gates,
+        (g) => {
+          const entry = manifest.models.get(g.frame);
+          return entry ? this.library.get(entry.file) : undefined;
+        },
+        this.solid,
+        this.clear,
+      );
+      this.world.add(this.gateRigs.root);
+    }
+
     // The rides: observation wheels, carousels, drop towers, coasters and helter-skelters.
     this.rides = new RideRigs(
       placedRides(this.placements, manifest.models, this.options.seed),
@@ -1090,6 +1190,53 @@ export class ExploreSession {
         this.pedMaterials,
         seed,
       );
+      // The animals where the art modelled them, the butterflies and the fish in the ponds.
+      this.creatures = placeCreatures(
+        this.placements,
+        (frame) => {
+          const entry = manifest.models.get(frame);
+          return entry ? this.library.bakedOf(entry.file) : undefined;
+        },
+        waters,
+        seed,
+      );
+      this.wildRand = randomFrom(seed ^ 0x3a11);
+      // The racecourses' races, with the horses and jockeys the art modelled there.
+      for (const p of this.placements) {
+        if (p.kind !== 'building') continue;
+        const entry = manifest.models.get(p.frame);
+        const course = entry ? this.library.courseOf(entry.file) : undefined;
+        const field = entry
+          ? (this.library.bakedOf(entry.file)?.animals ?? []).filter(
+              (a) => a.ridden && a.species === 'horse',
+            )
+          : [];
+        if (!course || field.length === 0) continue;
+        const coats = ['bay', 'chestnut', 'black', 'grey'];
+        const race = new Race(
+          placeCourse(course, p),
+          field.map((a, k) => ({
+            seed: (seed * 31 + p.tile * 17 + k * 7919) >>> 0,
+            coat: a.coat ?? coats[k % coats.length]!,
+          })),
+          seed + p.tile,
+        );
+        const meeting = new RaceMeeting(race, manifest.explorer, this.library, this.pedMaterials);
+        this.meetings.push(meeting);
+        this.world.add(meeting.root);
+      }
+      this.wildlife = new WildlifeLayer(this.creatures, this.waterLife.splashes);
+      this.world.add(this.wildlife.root);
+      if (this.rides) {
+        this.rideRiders = new RideRiders(
+          this.rides.rides,
+          manifest.explorer,
+          this.library,
+          this.pedMaterials,
+          seed,
+        );
+        this.world.add(this.rideRiders.root);
+      }
       if (placed.visitors.length > 0) {
         this.visitorLife = new VisitorLife(placed);
         this.visitorCrowd = new VisitorCrowd(
@@ -1222,6 +1369,8 @@ export class ExploreSession {
     who: 'walker' | 'vehicle',
     people = true,
   ): boolean {
+    // A shut gate stands in everyone's way, as the fence does.
+    for (const g of this.gates) if (gateBlocks(g, x, z, y, r)) return true;
     const inBox = (
       vx: number,
       vz: number,
@@ -1405,7 +1554,10 @@ export class ExploreSession {
       life.step(
         dt,
         explorer,
-        (x, z) => !interiorHits(inside.plan, x - inside.origin.x, z - inside.origin.z, 0.3),
+        (x, z) =>
+          !interiorHits(inside.plan, x - inside.origin.x, z - inside.origin.z, 0.3) &&
+          // Off the stands' steps (people stroll on the flat).
+          floorAt(inside.plan, x - inside.origin.x, z - inside.origin.z) === 0,
       );
       this.visitorCrowd.update(this.elapsed, this.focus(), VISITOR_CAP[this.tier] ?? 0);
       inside.room.update(this.elapsed, this.options.reducedMotion?.() ?? false);
@@ -1417,7 +1569,8 @@ export class ExploreSession {
       return (
         !obstacles?.hits(x, z, y + 0.05, 0.3, 'walker') &&
         !this.hitsVehicle(x, z, y + 0.05, 0.3, 'walker', false) &&
-        (this.waterLife?.walkable(x, z, obstacles?.floorAt(x, z, y + 0.3, 0.6, 'walker') ?? y) ?? true)
+        (this.waterLife?.walkable(x, z, obstacles?.floorAt(x, z, y + 0.3, 0.6, 'walker') ?? y) ??
+          true)
       );
     });
     this.visitorCrowd.update(this.elapsed, this.focus(), VISITOR_CAP[this.tier] ?? 0);
@@ -1559,9 +1712,25 @@ export class ExploreSession {
     const seed = (Math.imul(p.tile + 1, 0x9e3779b1) ^ this.options.seed) >>> 0;
     const plan = planInterior(p.frame, seed);
     if (!plan) return;
-    // Far past the map's corner, where nothing of the city is.
-    const origin = { x: city.width * M + 600, z: city.height * M + 600 };
-    const room = buildInterior(plan, origin, seed);
+    // Far past the map's corner, where nothing of the city is; an observation gallery is up its
+    // tower instead, the city all round below.
+    let origin = { x: city.width * M + 600, z: city.height * M + 600 };
+    let lift = 0;
+    if (plan.view) {
+      const s = door.site;
+      origin = { x: (s.x0 + s.x1) / 2 - plan.width / 2, z: (s.z0 + s.z1) / 2 - plan.depth / 2 };
+      const top = manifest.models.get(p.frame)?.bounds[1][1] ?? 40;
+      lift = p.y + top * p.scale * p.sy + 2.5;
+    }
+    const room = buildInterior(
+      plan,
+      origin,
+      seed,
+      this.pedMaterials && manifest.explorer.figures.length > 0
+        ? { art: manifest.explorer, library: this.library, materials: this.pedMaterials }
+        : undefined,
+    );
+    room.root.position.y = lift;
     this.scene.add(room.root);
     const people = new Group();
     people.name = 'interior-people';
@@ -1573,6 +1742,7 @@ export class ExploreSession {
       plan,
       room,
       origin,
+      lift,
       people,
       outside: {
         x: w.x,
@@ -1593,7 +1763,7 @@ export class ExploreSession {
     this.visitorCrowd = null;
     if (this.pedMaterials && manifest.explorer) {
       const placed = placeVisitors(
-        [{ ...p, x: origin.x, y: 0, z: origin.z, yaw: 0, pivot: [0, 0], scale: 1, sy: 1 }],
+        [{ ...p, x: origin.x, y: lift, z: origin.z, yaw: 0, pivot: [0, 0], scale: 1, sy: 1 }],
         () => plan.people,
         seed,
         { queues: false, mood: plan.mood },
@@ -1608,19 +1778,22 @@ export class ExploreSession {
         true,
       );
     }
-    // The city out of sight and its sun shut out; the room's lamps light it.
-    this.world.visible = false;
+    // The city out of sight and its sun shut out; the room's lamps light it. Up a tower the city
+    // stays in view, and a stadium is open to the sky.
+    this.world.visible = plan.view === true;
     if (this.figure) this.scene.add(this.figure.root);
-    if (this.daylight) {
+    if (this.daylight && !plan.view && !plan.open) {
       this.daylight.sun.intensity = 0;
       this.daylight.fill.intensity = 0;
     }
-    if (this.scene.fog && 'density' in this.scene.fog) this.scene.fog.density = 0;
-    this.scene.environmentIntensity = 0.16;
+    if (!plan.view) {
+      if (this.scene.fog && 'density' in this.scene.fog) this.scene.fog.density = 0;
+      if (!plan.open) this.scene.environmentIntensity = 0.16;
+    }
     // In through the door, facing into the room.
     w.x = origin.x + plan.door.x;
     w.z = origin.z + 2.4;
-    w.y = 0;
+    w.y = lift;
     w.vx = 0;
     w.vz = 0;
     w.vy = 0;
@@ -1647,6 +1820,7 @@ export class ExploreSession {
     inside.room.dispose();
     inside.people.removeFromParent();
     this.inside = null;
+    this.skate = null;
     this.doing = null;
     this.said = null;
     this.world.visible = true;
@@ -1672,6 +1846,15 @@ export class ExploreSession {
     this.pitch = -0.1;
   }
 
+  /** The rink's ice under the Explorer, if they are on it. */
+  private iceUnder(): Ice | null {
+    const inside = this.inside;
+    const w = this.walker;
+    const show = inside?.plan.show;
+    if (!inside || !w || show?.kind !== 'skating') return null;
+    return onIce(show.ice, w.x - inside.origin.x, w.z - inside.origin.z) ? show.ice : null;
+  }
+
   /** The room inside: what walks in it bumps into its walls, furniture and people. */
   private interiorHits(x: number, z: number, y: number, r: number): boolean {
     const inside = this.inside;
@@ -1688,7 +1871,11 @@ export class ExploreSession {
     return {
       sizeX: origin.x + plan.width + 10,
       sizeZ: origin.z + plan.depth + 10,
-      surfaceAt: () => ({ kind: 'deck', y: 0, network: null }),
+      // The floor, or a stand's step: those too high to step up are walls.
+      surfaceAt: (x, z, y, climb) => {
+        const h = inside.lift + floorAt(plan, x - origin.x, z - origin.z);
+        return h > y + climb ? null : { kind: 'deck', y: h, network: null };
+      },
       hits: (x, z, y, r) => this.interiorHits(x, z, y, r),
     };
   }
@@ -1724,6 +1911,7 @@ export class ExploreSession {
     if (spot.kind === 'sit' && spot.seat && inside && w) {
       w.x = inside.origin.x + spot.x;
       w.z = inside.origin.z + spot.z;
+      w.y = inside.lift + floorAt(inside.plan, spot.x, spot.z);
       w.facing = spot.seat.yaw;
       this.yaw = spot.seat.yaw;
     }
@@ -1966,6 +2154,24 @@ export class ExploreSession {
 
     // The rides run on; at the end of one the Explorer gets off.
     this.rides?.update(dt);
+    if (this.gates.length > 0) {
+      const w = this.mode === 'walking' && !this.inside ? this.walker : null;
+      stepGates(
+        this.gates,
+        dt,
+        this.crowd?.walkers ?? [],
+        w ? { x: w.x, z: w.z, y: w.y, r: WALKER.radius } : null,
+      );
+      this.gateRigs?.update(this.gates);
+    }
+    if (this.gearRigs && this.walker)
+      this.gearRigs.update(
+        this.gearSpots,
+        this.gear && this.mode === 'walking' && !this.inside ? this.gear.spot.gear : null,
+        { x: this.walker.x, y: this.walker.y, z: this.walker.z, yaw: this.walker.facing },
+        this.figure?.root ?? null,
+      );
+    if (!this.inside) this.rideRiders?.update(this.elapsed, this.focus());
     if (this.onRide?.state.done) this.leaveRide(true);
 
     // The Explorer's body: walking, on a ride, or riding an open vehicle (a bicycle, a kart...).
@@ -2003,11 +2209,30 @@ export class ExploreSession {
       this.figure.root.position.set(w.x, w.y, w.z);
       this.figure.root.rotation.set(0, w.facing, 0);
       const wet =
-        this.mode === 'walking' && !this.inside
+        this.mode === 'walking' && !this.inside && !this.mounted
           ? (this.waterLife?.explorer(w.x, w.y, w.z, w.facing, moved, speed, dt, this.elapsed) ??
             null)
           : null;
-      if (wet?.kind === 'swim') {
+      const m = this.mounted;
+      if (m) {
+        // On horseback: the horse goes where the Explorer steers it, its gait from its speed.
+        const c = m.creature;
+        c.x = w.x;
+        c.y = w.y;
+        c.z = w.z;
+        c.yaw = w.facing;
+        c.speed = speed;
+        c.motion = speed < 0.1 ? 'idle' : speed < 3.2 ? 'walk' : 'run';
+        const height = this.wildlife?.animalOf(c.id)?.height ?? (m.species === 'pony' ? 1.6 : 2.2);
+        const r = ridePose(horseSeat(height, false, m.species), this.figure.buildEntry, 0);
+        const bob = gaitBob(speed, this.elapsed);
+        const off = new Vector3(-r.side, r.z + bob, r.f).applyAxisAngle(
+          new Vector3(0, 1, 0),
+          w.facing,
+        );
+        this.figure.root.position.set(w.x + off.x, w.y + off.y, w.z + off.z);
+        this.figure.ride({ ...r.pose, lean: r.pose.lean + Math.min(0.45, speed * 0.05) });
+      } else if (wet?.kind === 'swim') {
         // Swimming: lying on the water (or floating in a ring), stroking along.
         const b = placeSwimmer(
           this.figure.root,
@@ -2021,21 +2246,60 @@ export class ExploreSession {
           this.elapsed,
         );
         this.figure.ride(b.pose);
+      } else if (this.gear && !wet && this.mode === 'walking') {
+        // On the skate park's gear: gliding, pushing off now and then.
+        const g = this.gear;
+        const kind = g.spot.gear;
+        const pushingNow = this.gearPushing && speed > 0.05;
+        g.push += ((pushingNow ? 1 : 0) - g.push) * Math.min(1, dt * 5);
+        g.phase = (g.phase + (pushingNow || kind === 'skates' ? moved / GEAR_STROKE[kind] : 0)) % 1;
+        if (!pushingNow && kind !== 'skates') g.phase += (0 - g.phase) * Math.min(1, dt * 3);
+        const body = gearBody(kind, g.phase, speed, g.push);
+        const stand = GEAR_SPEC[kind].stand;
+        this.figure.root.position.set(w.x, w.y + stand, w.z);
+        this.figure.root.rotation.set(0, w.facing + body.turn, 0);
+        // Riding side-on, the body stands over the board's middle.
+        if (kind === 'scooter')
+          this.figure.root.position.add(
+            new Vector3(Math.sin(w.facing), 0, Math.cos(w.facing)).multiplyScalar(-0.08),
+          );
+        this.figure.ride(body.pose);
       } else {
-      // Wading: in up to the shins.
-      if (wet) this.figure.root.position.y = wet.water.y - WATER.wade;
-      const before = this.figure.cycle;
-      this.figure.animate(this.mode === 'walking' ? moved : 0, this.mode === 'walking' ? speed : 0);
-      if (this.mode === 'walking' && speed > 0.3 && this.city) {
-        const strikes = heelStrikes(before, this.figure.cycle);
-        if (strikes > 0) {
-          const surface = footSurface(this.city, w.surface, w.x, w.z);
-          this.lastStep = surface;
-          this.steps += strikes;
-          this.options.audio?.footstep(surface, stepLoudness(speed));
+        // Wading: in up to the shins.
+        if (wet) this.figure.root.position.y = wet.water.y - WATER.wade;
+        const before = this.figure.cycle;
+        this.figure.animate(
+          this.mode === 'walking' ? moved : 0,
+          this.mode === 'walking' ? speed : 0,
+        );
+        if (this.mode === 'walking' && speed > 0.3 && this.city) {
+          const strikes = heelStrikes(before, this.figure.cycle);
+          if (strikes > 0) {
+            const surface = footSurface(this.city, w.surface, w.x, w.z);
+            this.lastStep = surface;
+            this.steps += strikes;
+            this.options.audio?.footstep(surface, stepLoudness(speed));
+          }
         }
       }
+    }
+    // On the ice: skating, the skates on, leaning into the turns.
+    if (this.skate && this.figure && this.walker && this.mode === 'walking' && !this.doing) {
+      const w = this.walker;
+      const s = this.skate;
+      this.figure.root.position.set(w.x, w.y + 0.11, w.z);
+      this.figure.root.rotation.set(0, w.facing, -s.lean, 'YXZ');
+      this.figure.ride(skatePose(s.phase, s.effort, s.stopping));
+      if (!this.skateParts) {
+        const kit = skateKit();
+        kit.parts.forEach((p, k) =>
+          this.figure?.root.getObjectByName(k === 0 ? 'joint-ankle_l' : 'joint-ankle_r')?.add(p),
+        );
+        this.skateParts = kit;
       }
+    } else if (this.skateParts && !this.skate) {
+      this.skateParts.dispose();
+      this.skateParts = null;
     }
     this.sound(dt, intents);
     const reduced = this.options.reducedMotion?.() ?? false;
@@ -2056,14 +2320,39 @@ export class ExploreSession {
       }
     }
     this.refreshCars();
-    this.crowd?.update(
+    // Karts and riders on a course bump into the player's vehicle (on the ground) and push back.
+    const ds = this.mode === 'driving' ? this.driving?.state : undefined;
+    const bump = this.crowd?.update(
       this.elapsed,
       dt,
       this.focus(),
       QUALITY[this.tier]!.crowd,
       this.camera.position,
       this.mode === 'walking' && this.walker ? this.walker : null,
+      ds && this.driving
+        ? {
+            x: ds.x,
+            z: ds.z,
+            yaw: ds.yaw,
+            speed: ds.speed,
+            r: Math.max(
+              KART_RADIUS,
+              Math.min(this.driving.spec.length, this.driving.spec.width * 1.6) / 2,
+            ),
+          }
+        : null,
     );
+    if (bump && ds && this.move) {
+      // Pushed clear (where the ground lets it go) and slowed or shoved by the bump.
+      const nx = ds.x + bump.dx;
+      const nz = ds.z + bump.dz;
+      if (!this.move.hits(nx, nz, ds.y + 0.3, 0.5, 'vehicle')) {
+        ds.x = nx;
+        ds.z = nz;
+      }
+      ds.speed = bump.speed;
+      ds.bumped = true;
+    }
     this.updateVisitors(dt);
     this.waterLife?.update(
       dt,
@@ -2073,6 +2362,19 @@ export class ExploreSession {
       this.mode === 'walking' && this.walker ? this.walker : null,
       this.inside ? [] : (this.visitorLife?.visitors ?? []),
     );
+    if (!this.inside) for (const m of this.meetings) m.update(dt, this.elapsed, this.focus());
+    if (this.wildlife && !this.inside) {
+      const obstacles = this.obstacles;
+      stepCreatures(
+        this.creatures,
+        dt,
+        this.wildRand,
+        (x, z, y, r) => !obstacles?.hits(x, z, y + 0.05, r, 'walker'),
+        this.elapsed,
+        this.mode === 'walking' ? this.walker : null,
+      );
+      this.wildlife.update(dt, this.elapsed, this.focus(), WILD_CAP[this.tier] ?? 60);
+    }
     if (!reduced) {
       this.waterTime += dt;
       this.water?.tick(this.waterTime);
@@ -2109,6 +2411,12 @@ export class ExploreSession {
     this.statusTimer -= dt;
     if (this.statusTimer <= 0) {
       this.statusTimer = 0.15;
+      // Walking into the big top's canvas (its entrance) takes the Explorer inside.
+      const w = this.walker;
+      if (w && Math.hypot(w.vx, w.vz) > 0.6) {
+        const door = this.doorNear();
+        if (door && interiorKind(door.placement.frame) === 'circus') this.goInside(door);
+      }
       this.prompt = this.promptNow();
       const flight = this.driving?.flight ?? null;
       const speed = flight
@@ -2171,7 +2479,39 @@ export class ExploreSession {
       // Doing something inside (sitting, dancing) until a move key is pressed.
       if (this.doing && (intents.forward !== 0 || intents.right !== 0)) this.doing = null;
       if (this.doing) return;
+      // On a rink's ice the Explorer skates.
+      const ice = this.iceUnder();
+      if (ice && this.inside) {
+        const { origin } = this.inside;
+        if (!this.skate) {
+          this.skate = createSkate();
+          this.flashedText = 'Skates on! W to push off, steer to carve, S to stop';
+          this.flashedUntil = this.elapsed + 3;
+        }
+        const inside = this.inside;
+        stepSkater(
+          this.walker,
+          this.skate,
+          { forward: intents.forward, right: intents.right, run: intents.run, yaw: this.yaw },
+          h,
+          (x, z) => this.interiorHits(x, z, inside.lift, 0.3),
+          (x, z) => {
+            // Away from the boards: the ice's edge distance falls fastest that way.
+            const lx = x - origin.x;
+            const lz = z - origin.z;
+            const e = 0.05;
+            const gx = iceDistance(ice, lx + e, lz) - iceDistance(ice, lx - e, lz);
+            const gz = iceDistance(ice, lx, lz + e) - iceDistance(ice, lx, lz - e);
+            const n = Math.hypot(gx, gz) || 1;
+            return { x: -gx / n, z: -gz / n };
+          },
+        );
+        return;
+      }
+      this.skate = null;
       const wet = this.inside ? null : this.waterLife?.explorerIn;
+      const gear = this.inside ? undefined : this.gear?.spot.gear;
+      const before = Math.hypot(this.walker.vx, this.walker.vz);
       stepWalker(
         this.walker,
         {
@@ -2179,11 +2519,19 @@ export class ExploreSession {
           right: intents.right,
           run: intents.run,
           yaw: this.yaw,
-          water: wet ? (this.waterLife?.inRing ? 'ring' : wet.kind) : undefined,
+          water: wet && !this.mounted ? (this.waterLife?.inRing ? 'ring' : wet.kind) : undefined,
+          horse: this.mounted !== null,
+          gear,
         },
         this.interiorMove ?? this.walk ?? this.move,
         h,
       );
+      // Pushing off (speeding up under the keys), not rolling free or down a ramp.
+      if (gear) {
+        const keys = intents.forward !== 0 || intents.right !== 0;
+        const after = Math.hypot(this.walker.vx, this.walker.vz);
+        this.gearPushing = keys && after > before + 1e-5 && after < GEAR_SPEC[gear].top + 0.1;
+      }
     } else if (this.mode === 'driving' && this.driving) {
       const d = this.driving;
       stepVehicle(
@@ -2358,6 +2706,37 @@ export class ExploreSession {
     }
   }
 
+  /** The skate park gear lying within the Explorer's reach (on foot, outside), if any. */
+  private gearNearExplorer(): GearSpot | null {
+    const w = this.walker;
+    if (!w || this.mode !== 'walking' || this.inside || this.gearSpots.length === 0) return null;
+    return gearNear(this.gearSpots, w.x, w.z, w.y);
+  }
+
+  /** Steps off the gear and leaves it lying where the Explorer stands. */
+  private putGearDown(): void {
+    const g = this.gear;
+    const w = this.walker;
+    if (!g || !w) return;
+    const s = g.spot;
+    // Down beside the feet, to the right, lying the way the Explorer faces.
+    s.x = w.x + Math.cos(w.facing) * 0.45;
+    s.z = w.z - Math.sin(w.facing) * 0.45;
+    s.y = w.y;
+    s.yaw = w.facing;
+    s.taken = false;
+    this.gear = null;
+    w.vx = 0;
+    w.vz = 0;
+  }
+
+  /** The gate the Explorer (on foot, outside) stands at, if any. */
+  private gateNearExplorer(): Gate | null {
+    const w = this.walker;
+    if (!w || this.mode !== 'walking' || this.inside || this.gates.length === 0) return null;
+    return gateNear(this.gates, w.x, w.z, w.y);
+  }
+
   private promptNow(): string | null {
     if (this.mode === 'driving')
       return this.elapsed < this.flashedUntil ? `${this.flashedText} · E: get out` : 'E: get out';
@@ -2383,10 +2762,21 @@ export class ExploreSession {
       const action = spot ? spot.label : this.visitorNear() ? 'E: chat' : null;
       return [flash, said, action].filter(Boolean).join(' · ') || null;
     }
+    // On horseback, or by a horse to ride.
+    if (this.mounted) return `E: get off the ${this.mounted.species}`;
+    const steed = this.horseNear();
+    if (steed) return `E: ride the ${steed.species}`;
     // In a pool: into a rubber ring, or out of it.
     const wet = this.waterLife?.explorerIn;
     if (wet?.kind === 'swim')
       return this.waterLife?.inRing ? 'E: get out of the ring' : 'E: get into a rubber ring';
+    // On the skate park's gear: off it again (before anything else); else at some, take it.
+    if (this.gear) return `E: put the ${GEAR_NAMES[this.gear.spot.gear]} down`;
+    const lying = this.gearNearExplorer();
+    if (lying) return `E: take the ${GEAR_NAMES[lying.gear]}`;
+    // At a gate: open it, or shut it again.
+    const gate = this.gateNearExplorer();
+    if (gate) return gate.held || gate.open > 0.5 ? 'E: shut the gate' : 'E: open the gate';
     const near = this.walker ? this.enterables()[0] : undefined;
     if (!near) {
       const r = this.rideNear();
@@ -2422,8 +2812,38 @@ export class ExploreSession {
       this.prompt = this.promptNow();
       return;
     }
+    if (this.mounted) {
+      this.dismount();
+      this.prompt = this.promptNow();
+      return;
+    }
+    const steed = this.horseNear();
+    if (steed) {
+      this.mount(steed);
+      this.prompt = this.promptNow();
+      return;
+    }
     if (this.waterLife?.explorerIn?.kind === 'swim') {
       this.waterLife.toggleRing(this.world);
+      this.prompt = this.promptNow();
+      return;
+    }
+    if (this.gear) {
+      this.putGearDown();
+      this.prompt = this.promptNow();
+      return;
+    }
+    const lying = this.gearNearExplorer();
+    if (lying) {
+      lying.taken = true;
+      this.gear = { spot: lying, phase: 0, push: 0 };
+      this.prompt = this.promptNow();
+      return;
+    }
+    const gate = this.gateNearExplorer();
+    if (gate) {
+      gate.held = !(gate.held || gate.open > 0.5);
+      if (!gate.held) gate.passing = 0;
       this.prompt = this.promptNow();
       return;
     }
@@ -2450,7 +2870,7 @@ export class ExploreSession {
         // The view starts looking where the rider faces, a little down.
         this.yaw = 0;
         this.pitch = -0.1;
-        this.distance = 5;
+        this.distance = r.state.spec.kind === 'coaster' ? 3.4 : 5;
       }
       return;
     }
@@ -2710,6 +3130,69 @@ export class ExploreSession {
   }
 
   /** The ride whose boarding point the Explorer is at, and that they can get on now. */
+  /** A horse or pony close by, facing or beside the Explorer, to get on. */
+  private horseNear(): Creature | null {
+    const w = this.walker;
+    if (!w || this.mode !== 'walking' || this.inside || this.mounted) return null;
+    let best: Creature | null = null;
+    let gap = 2.4;
+    for (const c of this.creatures) {
+      if (c.species !== 'horse' && c.species !== 'pony') continue;
+      const d = Math.hypot(c.x - w.x, c.z - w.z);
+      if (d < gap && Math.abs(c.y - w.y) < 1.2) {
+        gap = d;
+        best = c;
+      }
+    }
+    return best;
+  }
+
+  /** Up into the saddle: the Explorer rides the horse from where it stands. */
+  private mount(c: Creature): void {
+    const w = this.walker;
+    if (!w) return;
+    c.mounted = true;
+    c.target = null;
+    this.mounted = { creature: c, species: c.species === 'pony' ? 'pony' : 'horse' };
+    w.x = c.x;
+    w.z = c.z;
+    w.vx = w.vz = 0;
+    w.facing = c.yaw;
+    this.yaw = c.yaw;
+    this.distance = Math.max(this.distance, 6);
+    this.flashedText = `Riding a ${this.mounted.species} · Shift to gallop`;
+    this.flashedUntil = this.elapsed + 3;
+  }
+
+  /** Down from the saddle, beside the horse; it stays where it was left. */
+  private dismount(): void {
+    const w = this.walker;
+    const m = this.mounted;
+    if (!w || !m) return;
+    const c = m.creature;
+    c.mounted = false;
+    c.home = { x: c.x, y: c.y, z: c.z };
+    c.speed = 0;
+    c.motion = 'idle';
+    c.wait = 6;
+    this.mounted = null;
+    // To the horse's left side, where a rider gets down.
+    const left = c.yaw + Math.PI / 2;
+    const world = this.walk ?? this.move;
+    for (const d of [1.1, -1.1, 1.8, -1.8]) {
+      const x = c.x + Math.sin(left) * d;
+      const z = c.z + Math.cos(left) * d;
+      const st = world ? standAt(world, x, z, c.y + 1.5) : null;
+      if (st) {
+        w.x = x;
+        w.z = z;
+        w.y = st.y;
+        break;
+      }
+    }
+    w.vx = w.vz = 0;
+  }
+
   private rideNear(): PlacedRide | null {
     const w = this.walker;
     if (!w || this.mode !== 'walking') return null;
@@ -2950,19 +3433,43 @@ export class ExploreSession {
     const dz = -Math.cos(this.yaw) * cp;
     const dy = -Math.sin(this.pitch);
     const m = 0.3;
-    let reach = Math.min(this.distance, 4);
-    // Short of the first wall, the ceiling or the floor along the way back.
+    // Further back in the big rooms (a big top, a stadium).
+    let reach = Math.min(this.distance, plan.width > 24 ? 7 : 4);
+    // The heads round about (a stand's crowd in the rows behind): the camera stops short of them.
+    const lx = tx - origin.x;
+    const lz = tz - origin.z;
+    const heads: { x: number; z: number; top: number }[] = [];
+    const nearBy = (x: number, z: number): boolean =>
+      Math.abs(x - lx) < reach + 0.5 && Math.abs(z - lz) < reach + 0.5;
+    for (const q of plan.people)
+      if (q.seat !== null && nearBy(q.x, q.z)) heads.push({ x: q.x, z: q.z, top: q.seat + 1 });
+    for (const f of plan.fans ?? [])
+      if (nearBy(f.x, f.z)) heads.push({ x: f.x, z: f.z, top: f.y + TIER_SEAT + 1 });
+    // Short of the first wall, the ceiling or the floor (a stand's steps) along the way back.
     for (let d = 0.2; d <= reach; d += 0.1) {
       const x = tx + dx * d - origin.x;
-      const y = ty + dy * d;
+      const y = ty + dy * d - inside.lift;
       const z = tz + dz * d - origin.z;
+      const round =
+        plan.round !== undefined &&
+        Math.hypot(x - plan.width / 2, z - plan.depth / 2) > plan.round - m;
       if (
         x < m ||
         x > plan.width - m ||
         z < m ||
         z > plan.depth - m ||
-        y > plan.height - m ||
-        y < m
+        round ||
+        (!plan.open && y > plan.height - m) ||
+        y < floorAt(plan, x, z) + m ||
+        heads.some((h) => y < h.top && Math.hypot(x - h.x, z - h.z) < 0.4) ||
+        // Tall furniture (a mill's shaft, a lift's core): the camera stops short of it.
+        plan.items.some(
+          (it) =>
+            it.solid &&
+            it.h > y &&
+            Math.abs(x - it.x) < itemExtent(it).x / 2 + 0.15 &&
+            Math.abs(z - it.z) < itemExtent(it).z / 2 + 0.15,
+        )
       ) {
         reach = Math.max(0.2, d - 0.1);
         break;
@@ -3175,6 +3682,36 @@ export class ExploreSession {
         first: this.movers[0]
           ? (({ x, z }) => ({ x, z }))(moverAt(this.movers[0], this.movers[0].speed * this.elapsed))
           : null,
+        riders: this.crowd?.riders ?? [],
+      },
+      gear: {
+        riding: this.gear?.spot.gear ?? null,
+        spots: this.gearSpots.map((g) => ({
+          gear: g.gear,
+          x: g.x,
+          y: g.y,
+          z: g.z,
+          taken: g.taken,
+        })),
+        gates: this.gates.map((g) => ({ x: g.x, z: g.z, open: g.open })),
+      },
+      fauna: {
+        creatures: this.creatures.length,
+        drawn: this.wildlife?.drawn ?? 0,
+        species: this.creatures.reduce<Record<string, number>>((m, c) => {
+          m[c.species] = (m[c.species] ?? 0) + 1;
+          return m;
+        }, {}),
+        races: this.meetings.map((m) => ({
+          phase: m.race.phase,
+          runners: m.race.runners.length,
+          lap: Math.round(Math.max(...m.race.runners.map((r) => r.s))),
+          course: Math.round(m.race.course.length),
+          ...((r) => (r ? { x: m.race.where(r).x, z: m.race.where(r).z } : { x: 0, z: 0 }))(
+            m.race.runners[0],
+          ),
+        })),
+        mounted: this.mounted?.species ?? null,
       },
       water: {
         sheets: this.waterLife?.waters.length ?? 0,
@@ -3313,6 +3850,26 @@ export class ExploreSession {
 
   /** Test hook: places the Explorer on a tile, facing along yaw (and the camera at `pitch`). */
   /** Puts the Explorer at the boarding point of the nearest ride of `kind`; false if none. */
+  /** Test hook: stands the Explorer beside the nearest creature of `species`, facing it. */
+  standByAnimal(species: string): boolean {
+    const w = this.walker;
+    if (!w || this.mode !== 'walking') return false;
+    let best: Creature | null = null;
+    for (const c of this.creatures)
+      if (c.species === species && !c.mounted)
+        if (!best || Math.hypot(c.x - w.x, c.z - w.z) < Math.hypot(best.x - w.x, best.z - w.z))
+          best = c;
+    if (!best) return false;
+    best.wait = 30;
+    best.target = null;
+    w.x = best.x + Math.sin(best.yaw + Math.PI / 2) * 1.6;
+    w.z = best.z + Math.cos(best.yaw + Math.PI / 2) * 1.6;
+    w.y = best.y;
+    w.vx = w.vz = w.vy = 0;
+    w.facing = Math.atan2(best.x - w.x, best.z - w.z);
+    return true;
+  }
+
   standAtRide(kind: string): boolean {
     const w = this.walker;
     if (!w || !this.move || this.mode !== 'walking') return false;
@@ -3366,7 +3923,7 @@ export class ExploreSession {
           if (spot.kind !== 'sit' && this.interiorHits(x, z, 0.05, 0.3)) continue;
           w.x = x;
           w.z = z;
-          w.y = 0;
+          w.y = inside.lift + floorAt(plan, x - origin.x, z - origin.z);
           w.facing = spot.seat
             ? spot.seat.yaw
             : Math.atan2(origin.x + spot.x - x, origin.z + spot.z - z);
@@ -3404,6 +3961,15 @@ export class ExploreSession {
     this.walker.vx = 0;
     this.walker.vz = 0;
     this.walker.vy = 0;
+    // Driving on the ground, the vehicle comes too, facing the same way and at rest.
+    const d = this.mode === 'driving' ? this.driving : null;
+    if (d) {
+      d.state.x = this.walker.x;
+      d.state.z = this.walker.z;
+      d.state.y = this.walker.y;
+      d.state.yaw = yaw;
+      d.state.speed = 0;
+    }
   }
 
   /**
@@ -3430,7 +3996,12 @@ export class ExploreSession {
     }
     this.visitorCrowd?.dispose();
     this.waterLife?.dispose();
+    this.rideRiders?.dispose();
+    this.wildlife?.dispose();
+    for (const m of this.meetings) m.dispose();
     this.rides?.dispose();
+    this.gateRigs?.dispose();
+    this.gearRigs?.dispose();
     for (const rig of this.trafficRigs.values()) rig.dispose();
     for (const rig of this.trainRigs.values()) rig.dispose();
     for (const l of this.loose) l.rig.dispose();

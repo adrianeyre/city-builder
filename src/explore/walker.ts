@@ -12,6 +12,7 @@
  * - Water can be waded to `WADE_DEPTH` and no deeper; the map's edge stops everything.
  */
 import type { Surface } from './city';
+import { glide, rampSpeed, type Gear } from './skateGear';
 import { FLOOR_STEP } from './occupancy';
 import { ROCK_DEPTH, RUN_SPEED, STEP_METRES, WADE_DEPTH, WALK_SPEED, WATER_SURFACE } from './units';
 
@@ -57,10 +58,16 @@ export interface WalkInput {
   readonly yaw: number;
   /** In the water (`waters.ts`): wading through a pond, swimming, or floating in a ring. */
   readonly water?: 'wade' | 'swim' | 'ring' | undefined;
+  /** On a skateboard, a scooter or rollerskates (`skateGear.ts`): gliding with momentum. */
+  readonly gear?: Gear | undefined;
+  /** On horseback: walking on, or galloping with run. */
+  readonly horse?: boolean | undefined;
 }
 
 /** Swimming speeds (metres a second): the crawl, flat out, and paddling a ring. */
 export const SWIM_SPEED = { swim: 1.05, sprint: 1.7, ring: 0.6 } as const;
+/** A ridden horse's speeds (metres a second), and how fast it speeds up and slows (m/s²). */
+export const HORSE_SPEED = { walk: 2.1, gallop: 10, accel: 4 } as const;
 
 export const NO_WALK: WalkInput = { forward: 0, right: 0, run: false, yaw: 0 };
 
@@ -148,8 +155,11 @@ export function stepWalker(
   }
   // Wading is slow.
   const wading = state.surface === 'water' || input.water === 'wade';
-  const top =
-    input.water === 'swim'
+  const top = input.horse
+    ? input.run
+      ? HORSE_SPEED.gallop
+      : HORSE_SPEED.walk
+    : input.water === 'swim'
       ? input.run
         ? SWIM_SPEED.sprint
         : SWIM_SPEED.swim
@@ -161,14 +171,18 @@ export function stepWalker(
   const dvx = tx - state.vx;
   const dvz = tz - state.vz;
   const dv = Math.hypot(dvx, dvz);
-  const maxDv = WALKER.accel * dt;
-  if (dv <= maxDv) {
+  // A horse takes a few strides to get up to a gallop, and to pull up.
+  const maxDv = (input.horse ? HORSE_SPEED.accel : WALKER.accel) * dt;
+  const gear = input.gear && !input.water && state.surface !== 'water' ? input.gear : undefined;
+  if (gear) [state.vx, state.vz] = glide(state.vx, state.vz, ix, iz, input.run, gear, dt);
+  else if (dv <= maxDv) {
     state.vx = tx;
     state.vz = tz;
   } else {
     state.vx += (dvx / dv) * maxDv;
     state.vz += (dvz / dv) * maxDv;
   }
+  const startY = state.y;
 
   // Move, sliding along whatever is in the way.
   const nx = state.x + state.vx * dt;
@@ -199,6 +213,17 @@ export function stepWalker(
       state.vy -= WALKER.gravity * dt;
       state.y = Math.max(s.y, state.y + state.vy * dt);
       if (state.y === s.y) state.vy = 0;
+    }
+  }
+
+  // Rolling: down a ramp speeds it up, up one slows it (not a fall off a ledge, or a kerb).
+  const rose = state.y - startY;
+  if (gear && Math.abs(rose) > 1e-4 && Math.abs(rose) < 0.25 && state.vy === 0) {
+    const was = Math.hypot(state.vx, state.vz);
+    if (was > 1e-6) {
+      const k = rampSpeed(was, rose) / was;
+      state.vx *= k;
+      state.vz *= k;
     }
   }
 
