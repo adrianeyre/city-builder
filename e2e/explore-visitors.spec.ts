@@ -75,8 +75,11 @@ test('the Nightclub queue moves up, and people dance and chat back', async ({ pa
     timeout: 30_000 * CI_SLOWDOWN,
   });
   await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await debug(page)).visitors.said).not.toBeNull();
-  await expect(page.getByTestId('explore-prompt')).toContainText('“');
+  // What they said (it shows over the prompt for a few seconds of game time, which a slow runner
+  // can pass before the prompt is read, so the answer itself is checked).
+  await expect
+    .poll(async () => (await debug(page)).visitors.said, { timeout: 15_000 * CI_SLOWDOWN })
+    .toMatch(/\w/);
   await page.screenshot({ path: 'test-results/explore-nightclub-chat.png' });
 });
 
