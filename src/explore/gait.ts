@@ -24,6 +24,16 @@ export interface Pose {
   /** Body lift (metres) and forward lean (radians). */
   readonly bob: number;
   readonly lean: number;
+  /**
+   * Standing about (`visitors.ts`): the head turned (positive to the body's left) and nodded
+   * (positive looks down), the torso twisted (positive to the left), and each arm raised out to
+   * its side (positive away from the body). Walking and riding leave them at 0.
+   */
+  readonly headYaw?: number;
+  readonly headPitch?: number;
+  readonly twist?: number;
+  readonly raiseL?: number;
+  readonly raiseR?: number;
 }
 
 export const STANDING: Pose = {

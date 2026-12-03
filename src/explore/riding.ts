@@ -63,6 +63,8 @@ const RIDES: Partial<Record<ReturnType<typeof vehicleKind>, Ride>> = {
   kart: { style: 'seated', hip: [-0.3, 0.3], grips: [0.18, 0.5], feet: [0.55, 0.2], side: 0 },
   buggy: { style: 'seated', hip: [-0.15, 0.78], grips: [0.3, 1.0], feet: [0.4, 0.32], side: 0.3 },
   tractor: { style: 'seated', hip: [-0.45, 1.62], grips: [0.2, 1.78], feet: [0.15, 1.12], side: 0 },
+  /** On a rowing boat's thwart, hands forward on the oars; a swan's seat is a little higher. */
+  boat: { style: 'seated', hip: [-0.1, 0.5], grips: [0.35, 0.62], feet: [0.5, 0.18], side: 0 },
 };
 
 const astride = (hip: SidePoint, grips: SidePoint, feet: SidePoint): Ride => ({
@@ -130,6 +132,12 @@ const MODEL_RIDES: readonly [string, Ride][] = [
   [
     'tractor-blue',
     { style: 'seated', hip: [-0.87, 1.92], grips: [-0.5, 2.08], feet: [-0.3, 1.35], side: 0 },
+  ],
+  // The Air ambulance base's hangar tug: a low seat over its back axle (the cushion from -1.27 to
+  // -0.57 m, its top at about 0.95), the wheel ahead of it.
+  [
+    'tractor-hangar-tug',
+    { style: 'seated', hip: [-0.95, 1.03], grips: [-0.4, 1.32], feet: [-0.3, 0.55], side: 0 },
   ],
   [
     'tractor-vintage-grey',

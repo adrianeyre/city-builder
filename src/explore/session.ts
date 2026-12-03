@@ -23,7 +23,14 @@ import type { Season } from '../sim/tick';
 import { CAMERA, firstPerson, thirdPerson, type CameraMode } from './cameraRig';
 import { City3D, tileOf, type CityTiles } from './city';
 import { toggleBeacons, type Beacons, type SirenTone } from './beacons';
-import { createVehicle, stepVehicle, type VehicleSpec, type VehicleState } from './driving';
+import {
+  createVehicle,
+  fits,
+  stepVehicle,
+  vehicleKind,
+  type VehicleSpec,
+  type VehicleState,
+} from './driving';
 import { ExploreInput, type Intents, type TouchPad } from './input';
 import {
   AIRCRAFT_SPECS,
@@ -63,6 +70,36 @@ import {
 import { buildingMovers, moverAt, type Mover } from './actors';
 import { GEAR, rideFor, ridePose, riderPlacement } from './riding';
 import { Crowd } from './scene/crowd';
+import { seatRide, VisitorCrowd } from './scene/visitors';
+import {
+  bakedVehicleFile,
+  bakedVehiclesByFile,
+  FARM_TOWS,
+  isFarmTrailer,
+  LAKE_WATER,
+  lakeTriangles,
+  splitBakedVehicles,
+  withBakedVehicles,
+} from './scene/bakedVehicles';
+import {
+  placeVisitors,
+  visitorPose,
+  VisitorLife,
+  VISITORS,
+  type Act,
+  type Visitor,
+} from './visitors';
+import {
+  buildingName,
+  interiorHits,
+  interiorKind,
+  planInterior,
+  spotAt,
+  type InteriorPlan,
+  type Spot,
+} from './interiors';
+import { buildInterior, type InteriorRoom } from './scene/interior';
+import { BAKED_BIKE_MODELS, bikeProps } from './bakedPeople';
 import {
   buildingVehicles,
   kerbsideTilt,
@@ -150,7 +187,10 @@ const KEEP_TIME_MAX = 3;
  * the distances (metres) of full detail and of the fog's edge. A visit starts at the first (tests
  * at the third) and moves down when frames run slow (`ExploreSession.adapt`).
  */
-export const QUALITY = [
+export /** Most Visitors drawn on each quality tier, best first. */
+const VISITOR_CAP: readonly number[] = [40, 32, 20, 10];
+
+const QUALITY = [
   { pixelRatio: 1.5, shadow: 4096, near: 110, far: 620, crowd: 16 },
   { pixelRatio: 1, shadow: 4096, near: 110, far: 560, crowd: 12 },
   { pixelRatio: 0.85, shadow: 2048, near: 80, far: 480, crowd: 8 },
@@ -281,6 +321,32 @@ export interface ExploreDebug {
   readonly parked: number;
   /** People and riders moving round Buildings: drawn now, and in the whole city. */
   readonly crowd: { drawn: number; movers: number; first: { x: number; z: number } | null };
+  /**
+   * People at Buildings where the art modelled them (`visitors.ts`): how many in the city, drawn,
+   * walking (stepping up a queue, strolling) and in queues; where the first queue's front is; and
+   * the last thing one said to the Explorer.
+   */
+  readonly visitors: {
+    total: number;
+    drawn: number;
+    walking: number;
+    queues: number;
+    queueFront: { x: number; z: number } | null;
+    acts: Record<string, number>;
+    said: string | null;
+  };
+  /**
+   * Inside a Building: its name and kind of room, how many people are in it and drawn, what the
+   * Explorer is doing there (`dance`, `sit`...) and the spots they can use. Null outside.
+   */
+  readonly inside: {
+    name: string;
+    kind: string;
+    people: number;
+    drawn: number;
+    doing: string | null;
+    spots: string[];
+  } | null;
   /** The fleet model being driven, if any. */
   readonly vehicle: string | null;
   /** Where the carts the driven vehicle tows are (world metres), first first. */
@@ -398,6 +464,48 @@ export class ExploreSession {
   private parking: Parking | null = null;
   /** People and riders moving round Buildings, and the looks they wear. */
   private crowd: Crowd | null = null;
+  /** People where the art modelled them at Buildings, living, and the nearest of them drawn. */
+  private visitorLife: VisitorLife | null = null;
+  private visitorCrowd: VisitorCrowd | null = null;
+  /** The last thing a visitor said to the Explorer, and until when (seconds) it shows. */
+  private said: string | null = null;
+  /** Lakes' water in their Buildings' models (by file), and out in the city (world x, z). */
+  private readonly lakeModels = new Map<string, Float32Array>();
+  private placedLakes: {
+    tris: Float32Array;
+    y: number;
+    x0: number;
+    z0: number;
+    x1: number;
+    z1: number;
+  }[] = [];
+  /** How many lake models `placedLakes` was placed from (their models load after the city). */
+  private lakesFrom = 0;
+  /** The Buildings with a room inside, and the ground each covers. */
+  private doors: { placement: Placement; site: Site }[] = [];
+  /** Inside a Building: its room, and what was left outside to come back to. */
+  private inside: {
+    plan: InteriorPlan;
+    room: InteriorRoom;
+    origin: { x: number; z: number };
+    people: Group;
+    outside: {
+      x: number;
+      y: number;
+      z: number;
+      facing: number;
+      yaw: number;
+      life: VisitorLife | null;
+      crowd: VisitorCrowd | null;
+      sun: number;
+      fill: number;
+      fog: number;
+      environment: number;
+    };
+  } | null = null;
+  /** What the Explorer is doing at a spot inside (dancing, sitting...), and since when. */
+  private doing: { spot: Spot; since: number } | null = null;
+  private saidUntil = 0;
   private movers: Mover[] = [];
   private crowdLooks: ResolvedLook[] = [];
   private parked: ParkedVehicles | null = null;
@@ -574,7 +682,8 @@ export class ExploreSession {
     const response = await fetch(`${base}manifest.json`);
     if (!response.ok) throw new Error(`the 3D models are missing (${response.status})`);
     // The Airport's fuel tanker and baggage tug are cut out of its model to be driven.
-    const manifest = withAirportVehicles(parseManifest(await response.json()));
+    // So are the vehicles other Buildings have modelled in (a hangar's tug, a horsebox...).
+    const manifest = withBakedVehicles(withAirportVehicles(parseManifest(await response.json())));
     this.manifest = manifest;
     if (this.disposed) return;
     const airport = manifest.models.get(AIRPORT_FRAME);
@@ -582,6 +691,20 @@ export class ExploreSession {
       const derived = AIRPORT_VEHICLES.map((v) => airportVehicleFile(v.model));
       this.library.addSplit(airport.file, derived, (root) => splitAirport(root));
       if (airport.lod) this.library.addSplit(airport.lod, [], (root) => splitAirport(root, false));
+    }
+    for (const [file, vehicles] of bakedVehiclesByFile(manifest)) {
+      this.library.addSplit(
+        file,
+        vehicles.map((v) => bakedVehicleFile(v.model)),
+        (root) => {
+          // A lake's water (where its boats float) is kept before the model is merged.
+          if (vehicles.some((v) => vehicleKind(v.model) === 'boat'))
+            this.lakeModels.set(file, lakeTriangles(root));
+          return splitBakedVehicles(root, vehicles);
+        },
+      );
+      const lod = [...manifest.models.values()].find((e) => e.file === file)?.lod;
+      if (lod) this.library.addSplit(lod, [], (root) => splitBakedVehicles(root, vehicles, false));
     }
 
     const city = new City3D(tiles);
@@ -591,6 +714,10 @@ export class ExploreSession {
     this.sites = this.placements.flatMap((p) => {
       const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
       return entry ? [buildingSite(p, entry)] : [];
+    });
+    this.doors = this.placements.flatMap((p) => {
+      const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
+      return entry && interiorKind(p.frame) ? [{ placement: p, site: buildingSite(p, entry) }] : [];
     });
     this.missing = InstanceSet.missing(this.placements, manifest.models);
 
@@ -640,9 +767,36 @@ export class ExploreSession {
       ...this.crowdLooks.map((l) => loadLook(manifest.explorer, l, this.library)),
     ]);
     if (this.disposed) return;
+    // The bicycles modelled into Buildings are parked where they stood, to ride.
+    const withBikes = this.withBakedBikes(manifest);
+    if (withBikes !== manifest) {
+      this.manifest = withBikes;
+      await Promise.all(
+        BAKED_BIKE_MODELS.map((m) => withBikes.models.get(vehicleFrame(m)))
+          .filter((e): e is ModelEntry => !!e)
+          .map((e) => this.library.loadEntry(e)),
+      );
+      if (this.disposed) return;
+    }
     this.setStatus({ progress: 1, message: 'Building the city' });
     await new Promise((r) => setTimeout(r, 0));
-    this.build(manifest, city);
+    this.build(this.manifest ?? manifest, city);
+  }
+
+  /**
+   * The manifest with the bicycles cut out of each loaded Building's model (`bakedCut.ts`) added
+   * to its props, so they park where they stood; the same manifest when there are none.
+   */
+  private withBakedBikes(manifest: Manifest): Manifest {
+    let models: Map<string, ModelEntry> | null = null;
+    for (const [frame, entry] of manifest.models) {
+      if (!frame.startsWith('buildings/')) continue;
+      const bikes = this.library.bakedOf(entry.file)?.bikes;
+      if (!bikes || bikes.length === 0) continue;
+      models ??= new Map(manifest.models);
+      models.set(frame, { ...entry, props: [...(entry.props ?? []), ...bikeProps(bikes)] });
+    }
+    return models ? { ...manifest, models } : manifest;
   }
 
   private textureOf(frame: string, kind: 'map' | 'normalMap' = 'map'): Texture | null {
@@ -853,6 +1007,25 @@ export class ExploreSession {
       this.pedestrians = new Pedestrians(city, seed);
       this.pedestrians.budget = PEDESTRIANS.budgets[this.tier]!;
       this.pedMaterials = createPedestrianMaterials();
+      // People where the art modelled them standing and sitting at Buildings, living there.
+      const placed = placeVisitors(
+        this.placements,
+        (frame) => {
+          const entry = manifest.models.get(frame);
+          return entry ? this.library.bakedOf(entry.file)?.people : undefined;
+        },
+        seed,
+      );
+      if (placed.visitors.length > 0) {
+        this.visitorLife = new VisitorLife(placed);
+        this.visitorCrowd = new VisitorCrowd(
+          this.world,
+          this.visitorLife,
+          manifest.explorer,
+          this.library,
+          this.pedMaterials,
+        );
+      }
     }
     this.trains = trainsAtStations(city, seed, TRAIN_MODELS, (model) => {
       const entry = manifest.models.get(vehicleFrame(model));
@@ -1037,6 +1210,18 @@ export class ExploreSession {
           Math.hypot(p.x - x, p.z - z) < r + PEDESTRIANS.radius
         )
           return true;
+    // Visitors drawn at Buildings stand in vehicles' way; the Explorer on foot squeezes past, as
+    // past a Pedestrian (one standing on a garden's narrow bridge must not shut it).
+    if (people && who === 'vehicle' && this.visitorLife && this.visitorCrowd)
+      for (const v of this.visitorLife.visitors)
+        if (
+          Math.abs(v.x - x) < r + 0.6 &&
+          Math.abs(v.z - z) < r + 0.6 &&
+          Math.abs(v.y - y) < 2 &&
+          Math.hypot(v.x - x, v.z - z) < r + VISITORS.radius &&
+          this.visitorCrowd.shown(v.id)
+        )
+          return true;
     return false;
   }
 
@@ -1132,6 +1317,405 @@ export class ExploreSession {
         body.dispose();
         this.pedBodies.delete(id);
       }
+  }
+
+  /** Moves the Visitors on and draws the nearest of them. */
+  private updateVisitors(dt: number): void {
+    const life = this.visitorLife;
+    if (!life || !this.visitorCrowd || !this.move) return;
+    const explorer = this.mode === 'walking' && this.walker ? this.walker : null;
+    // A stroll keeps to where the Explorer could stand (clear of walls, fences and parked cars).
+    const obstacles = this.obstacles;
+    const inside = this.inside;
+    if (inside) {
+      life.step(
+        dt,
+        explorer,
+        (x, z) => !interiorHits(inside.plan, x - inside.origin.x, z - inside.origin.z, 0.3),
+      );
+      this.visitorCrowd.update(this.elapsed, this.focus(), VISITOR_CAP[this.tier] ?? 0);
+      inside.room.update(this.elapsed, this.options.reducedMotion?.() ?? false);
+      return;
+    }
+    life.step(dt, explorer, (x, z) => {
+      const y = this.city?.groundHeight(x, z) ?? 0;
+      // Walls, fences and vehicles, but not the visitors themselves.
+      return (
+        !obstacles?.hits(x, z, y + 0.05, 0.3, 'walker') &&
+        !this.hitsVehicle(x, z, y + 0.05, 0.3, 'walker', false)
+      );
+    });
+    this.visitorCrowd.update(this.elapsed, this.focus(), VISITOR_CAP[this.tier] ?? 0);
+  }
+
+  private visitorDebug(): ExploreDebug['visitors'] {
+    const life = this.visitorLife;
+    const acts: Record<string, number> = {};
+    for (const v of life?.visitors ?? []) acts[v.act] = (acts[v.act] ?? 0) + 1;
+    const queue = life?.groups.find((g) => g.kind === 'queue');
+    return {
+      total: life?.visitors.length ?? 0,
+      drawn: this.visitorCrowd?.drawn ?? 0,
+      walking: life?.walking ?? 0,
+      queues: life?.groups.filter((g) => g.kind === 'queue').length ?? 0,
+      queueFront: queue ? { x: queue.places[0]!.x, z: queue.places[0]!.z } : null,
+      acts,
+      said: this.said,
+    };
+  }
+
+  /** The Visitor the Explorer could chat with (close by, on foot), if any. */
+  private visitorNear(): ReturnType<VisitorLife['nearest']> {
+    if (this.mode !== 'walking' || !this.walker || !this.visitorLife || !this.visitorCrowd)
+      return null;
+    const v = this.visitorLife.nearest(this.walker.x, this.walker.z, VISITORS.chat);
+    return v && this.visitorCrowd.shown(v.id) ? v : null;
+  }
+
+  /**
+   * The lakes' water out in the city (world x, z), placed as each lake model loads (before the
+   * model is merged, so after the city is built).
+   */
+  private get lakes(): typeof this.placedLakes {
+    if (this.lakesFrom === this.lakeModels.size) return this.placedLakes;
+    this.lakesFrom = this.lakeModels.size;
+    this.placedLakes = this.placements.flatMap((p) => {
+      const entry = p.kind === 'building' ? this.manifest?.models.get(p.frame) : undefined;
+      const model = entry ? this.lakeModels.get(entry.file) : undefined;
+      if (!model || model.length === 0) return [];
+      // Placed as the Building's props are: about the pivot, scaled, then turned.
+      const c = Math.cos(p.yaw);
+      const sn = Math.sin(p.yaw);
+      const tris = new Float32Array(model.length);
+      let x0 = Infinity;
+      let z0 = Infinity;
+      let x1 = -Infinity;
+      let z1 = -Infinity;
+      for (let k = 0; k < model.length; k += 2) {
+        const lx = (model[k]! - p.pivot[0]) * p.scale;
+        const lz = (model[k + 1]! - p.pivot[1]) * p.scale;
+        const x = p.x + lx * c + lz * sn;
+        const z = p.z - lx * sn + lz * c;
+        tris[k] = x;
+        tris[k + 1] = z;
+        x0 = Math.min(x0, x);
+        z0 = Math.min(z0, z);
+        x1 = Math.max(x1, x);
+        z1 = Math.max(z1, z);
+      }
+      return [{ tris, y: p.y + LAKE_WATER * p.scale * p.sy, x0, z0, x1, z1 }];
+    });
+    return this.placedLakes;
+  }
+
+  /** The lake whose water is at (x, z), if any. */
+  private lakeAt(x: number, z: number): (typeof this.lakes)[number] | null {
+    for (const lake of this.lakes) {
+      if (x < lake.x0 || x > lake.x1 || z < lake.z0 || z > lake.z1) continue;
+      const t = lake.tris;
+      for (let k = 0; k < t.length; k += 6) {
+        const ax = t[k]!;
+        const az = t[k + 1]!;
+        const bx = t[k + 2]!;
+        const bz = t[k + 3]!;
+        const cx = t[k + 4]!;
+        const cz = t[k + 5]!;
+        const d1 = (x - bx) * (az - bz) - (ax - bx) * (z - bz);
+        const d2 = (x - cx) * (bz - cz) - (bx - cx) * (z - cz);
+        const d3 = (x - ax) * (cz - az) - (cx - ax) * (z - az);
+        const neg = d1 < 0 || d2 < 0 || d3 < 0;
+        const pos = d1 > 0 || d2 > 0 || d3 > 0;
+        if (!(neg && pos)) return lake;
+      }
+    }
+    return null;
+  }
+
+  /** What a boat moves in: afloat only on a lake's water, round everything else on it. */
+  private get lakeWorld(): MoveWorld | null {
+    const move = this.move;
+    if (!move) return null;
+    return {
+      sizeX: move.sizeX,
+      sizeZ: move.sizeZ,
+      surfaceAt: (x, z) => {
+        const lake = this.lakeAt(x, z);
+        return lake ? { kind: 'deck', y: lake.y, network: null } : null;
+      },
+      hits: (x, z, y, r, who) => this.hitsVehicle(x, z, y, r, who),
+    };
+  }
+
+  /** The world a vehicle moves in: a boat's lake, or the city. */
+  private worldFor(model: string): MoveWorld | null {
+    return vehicleKind(model) === 'boat' ? this.lakeWorld : this.move;
+  }
+
+  /**
+   * The Building whose wall the Explorer on foot is up against, facing, and which has a room
+   * inside; null when there is none (or they are inside already).
+   */
+  private doorNear(): { placement: Placement; site: Site } | null {
+    const w = this.walker;
+    const move = this.move;
+    if (this.inside || this.mode !== 'walking' || !w || !move) return null;
+    const fx = Math.sin(w.facing);
+    const fz = Math.cos(w.facing);
+    for (const d of this.doors) {
+      if (siteGap(d.site, w.x, w.z) > 1.2) continue;
+      // Just ahead is the Building's own ground, and something solid: its wall.
+      for (const reach of [0.55, 0.9, 1.3]) {
+        const x = w.x + fx * reach;
+        const z = w.z + fz * reach;
+        if (x < d.site.x0 || x > d.site.x1 || z < d.site.z0 || z > d.site.z1) continue;
+        if (move.hits(x, z, w.y + 0.6, 0.15, 'walker')) return d;
+      }
+    }
+    return null;
+  }
+
+  /** Goes into a Building: its room is built far off the map, and the city put out of sight. */
+  private goInside(door: { placement: Placement; site: Site }): void {
+    const w = this.walker;
+    const city = this.city;
+    const manifest = this.manifest;
+    if (!w || !city || !manifest) return;
+    const p = door.placement;
+    const seed = (Math.imul(p.tile + 1, 0x9e3779b1) ^ this.options.seed) >>> 0;
+    const plan = planInterior(p.frame, seed);
+    if (!plan) return;
+    // Far past the map's corner, where nothing of the city is.
+    const origin = { x: city.width * M + 600, z: city.height * M + 600 };
+    const room = buildInterior(plan, origin, seed);
+    this.scene.add(room.root);
+    const people = new Group();
+    people.name = 'interior-people';
+    this.scene.add(people);
+    const sun = this.daylight?.sun.intensity ?? 0;
+    const fill = this.daylight?.fill.intensity ?? 0;
+    const fog = (this.scene.fog as { density?: number } | null)?.density ?? 0;
+    this.inside = {
+      plan,
+      room,
+      origin,
+      people,
+      outside: {
+        x: w.x,
+        y: w.y,
+        z: w.z,
+        facing: w.facing,
+        yaw: this.yaw,
+        life: this.visitorLife,
+        crowd: this.visitorCrowd,
+        sun,
+        fill,
+        fog,
+        environment: this.scene.environmentIntensity,
+      },
+    };
+    // The room's own people, who live as the visitors outside do (no queues indoors).
+    this.visitorLife = null;
+    this.visitorCrowd = null;
+    if (this.pedMaterials && manifest.explorer) {
+      const placed = placeVisitors(
+        [{ ...p, x: origin.x, y: 0, z: origin.z, yaw: 0, pivot: [0, 0], scale: 1, sy: 1 }],
+        () => plan.people,
+        seed,
+        { queues: false, mood: plan.mood },
+      );
+      this.visitorLife = new VisitorLife(placed);
+      this.visitorCrowd = new VisitorCrowd(
+        people,
+        this.visitorLife,
+        manifest.explorer,
+        this.library,
+        this.pedMaterials,
+        true,
+      );
+    }
+    // The city out of sight and its sun shut out; the room's lamps light it.
+    this.world.visible = false;
+    if (this.figure) this.scene.add(this.figure.root);
+    if (this.daylight) {
+      this.daylight.sun.intensity = 0;
+      this.daylight.fill.intensity = 0;
+    }
+    if (this.scene.fog && 'density' in this.scene.fog) this.scene.fog.density = 0;
+    this.scene.environmentIntensity = 0.16;
+    // In through the door, facing into the room.
+    w.x = origin.x + plan.door.x;
+    w.z = origin.z + 2.4;
+    w.y = 0;
+    w.vx = 0;
+    w.vz = 0;
+    w.vy = 0;
+    w.facing = 0;
+    w.surface = 'deck';
+    this.yaw = 0;
+    this.pitch = -0.12;
+    this.distance = Math.min(this.distance, 3.2);
+    this.doing = null;
+    this.said = null;
+    this.flashedText = `Inside the ${plan.name}`;
+    this.flashedUntil = this.elapsed + 2.5;
+  }
+
+  /** Back out of the door to where the Explorer stood, the city as it was. */
+  private goOutside(): void {
+    const inside = this.inside;
+    const w = this.walker;
+    if (!inside || !w) return;
+    const o = inside.outside;
+    this.visitorCrowd?.dispose();
+    this.visitorLife = o.life;
+    this.visitorCrowd = o.crowd;
+    inside.room.dispose();
+    inside.people.removeFromParent();
+    this.inside = null;
+    this.doing = null;
+    this.said = null;
+    this.world.visible = true;
+    if (this.figure) this.world.add(this.figure.root);
+    if (this.daylight) {
+      this.daylight.sun.intensity = o.sun;
+      this.daylight.fill.intensity = o.fill;
+    }
+    if (this.scene.fog && 'density' in this.scene.fog) this.scene.fog.density = o.fog;
+    this.scene.environmentIntensity = o.environment;
+    // A step back from the wall, facing away from it.
+    const back = o.facing + Math.PI;
+    w.x = o.x + Math.sin(back) * 0.25;
+    w.z = o.z + Math.cos(back) * 0.25;
+    w.y = o.y;
+    w.vx = 0;
+    w.vz = 0;
+    w.vy = 0;
+    w.facing = back;
+    w.surface = 'ground';
+    this.nudgeFree(w);
+    this.yaw = back;
+    this.pitch = -0.1;
+  }
+
+  /** The room inside: what walks in it bumps into its walls, furniture and people. */
+  private interiorHits(x: number, z: number, y: number, r: number): boolean {
+    const inside = this.inside;
+    if (!inside) return false;
+    if (interiorHits(inside.plan, x - inside.origin.x, z - inside.origin.z, r)) return true;
+    return this.hitsVehicle(x, z, y, r, 'walker');
+  }
+
+  /** The room's walking world, for the Explorer inside. */
+  private get interiorMove(): MoveWorld | null {
+    const inside = this.inside;
+    if (!inside) return null;
+    const { origin, plan } = inside;
+    return {
+      sizeX: origin.x + plan.width + 10,
+      sizeZ: origin.z + plan.depth + 10,
+      surfaceAt: () => ({ kind: 'deck', y: 0, network: null }),
+      hits: (x, z, y, r) => this.interiorHits(x, z, y, r),
+    };
+  }
+
+  /** The spot inside the Explorer could use now (a seat, the bar, the door), if any. */
+  private spotNear(): Spot | null {
+    const inside = this.inside;
+    const w = this.walker;
+    if (!inside || !w || this.mode !== 'walking') return null;
+    const life = this.visitorLife;
+    // A seat someone else is sitting in is taken.
+    const taken = (s: Spot): boolean =>
+      s.kind === 'sit' &&
+      !!life?.visitors.some(
+        (v) =>
+          v.seat !== null &&
+          Math.hypot(v.x - inside.origin.x - s.x, v.z - inside.origin.z - s.z) < 0.3,
+      );
+    return spotAt(inside.plan, w.x - inside.origin.x, w.z - inside.origin.z, taken);
+  }
+
+  /** Uses a spot inside: sits, dances, plays; buys or looks (and is told about it); or leaves. */
+  private useSpot(spot: Spot): void {
+    if (spot.kind === 'exit') return this.goOutside();
+    if (spot.line) {
+      this.said = spot.line;
+      this.saidUntil = this.elapsed + VISITORS.chatLength;
+    }
+    if (spot.kind === 'buy' || spot.kind === 'look') return;
+    this.doing = { spot, since: this.elapsed };
+    const inside = this.inside;
+    const w = this.walker;
+    if (spot.kind === 'sit' && spot.seat && inside && w) {
+      w.x = inside.origin.x + spot.x;
+      w.z = inside.origin.z + spot.z;
+      w.facing = spot.seat.yaw;
+      this.yaw = spot.seat.yaw;
+    }
+  }
+
+  /** The act the Explorer's body takes for what they are doing at a spot. */
+  private doingAct(): Act {
+    switch (this.doing?.spot.kind) {
+      case 'dance':
+        return 'dance';
+      case 'exercise':
+        return this.doing.spot.label.includes('treadmill') ? 'walk' : 'stretch';
+      case 'play':
+        return 'play';
+      default:
+        return 'still';
+    }
+  }
+
+  /** Poses the Explorer at their spot inside: seated, dancing, playing or working out. */
+  private poseDoing(): boolean {
+    const figure = this.figure;
+    const w = this.walker;
+    const doing = this.doing;
+    if (!figure || !w || !doing || this.mode !== 'walking') return false;
+    const seat = doing.spot.seat;
+    const body: Visitor = {
+      id: 0,
+      tile: 0,
+      mood: 'calm',
+      role: 'solo',
+      home: { x: w.x, y: w.y, z: w.z },
+      homeYaw: w.facing,
+      scale: 1,
+      seat: seat ? seat.height : null,
+      seed: 4242,
+      group: -1,
+      x: w.x,
+      y: w.y,
+      z: w.z,
+      yaw: w.facing,
+      speed: 0,
+      moved: 0,
+      act: this.doingAct(),
+      actTime: this.elapsed - doing.since,
+      actLength: 1e9,
+      target: null,
+      headYaw: 0,
+      waveCooldown: 0,
+      chatting: 0,
+    };
+    figure.root.visible = this.cameraMode === 'third';
+    figure.root.rotation.set(0, w.facing, 0);
+    if (seat) {
+      const r = ridePose(seatRide(seat.height), figure.buildEntry, 0);
+      figure.root.position.set(w.x, w.y + r.z, w.z);
+      figure.ride(visitorPose(body, this.elapsed, r.pose));
+      return true;
+    }
+    figure.root.position.set(w.x, w.y, w.z);
+    if (body.act === 'walk') {
+      // On the treadmill: walking on the spot.
+      figure.animate(1.6 * (1 / 60), 1.6);
+      return true;
+    }
+    figure.ride(visitorPose(body, this.elapsed));
+    return true;
   }
 
   /** Poses every train's cars, and keeps their boxes for collisions. */
@@ -1335,6 +1919,8 @@ export class ExploreSession {
       this.figure.root.position.set(at.x, at.y, at.z);
       this.figure.root.rotation.set(at.rx, at.ry, at.rz, 'YXZ');
       this.figure.ride(r.pose);
+    } else if (this.doing && this.poseDoing()) {
+      // Posed at their spot inside.
     } else if (this.figure && this.walker) {
       const w = this.walker;
       const speed = Math.hypot(w.vx, w.vz);
@@ -1380,6 +1966,7 @@ export class ExploreSession {
       this.camera.position,
       this.mode === 'walking' && this.walker ? this.walker : null,
     );
+    this.updateVisitors(dt);
     if (!reduced) {
       this.waterTime += dt;
       this.water?.tick(this.waterTime);
@@ -1456,10 +2043,13 @@ export class ExploreSession {
   private simulate(intents: Intents, h: number): void {
     if (!this.move || !this.walker) return;
     if (this.mode === 'walking') {
+      // Doing something inside (sitting, dancing) until a move key is pressed.
+      if (this.doing && (intents.forward !== 0 || intents.right !== 0)) this.doing = null;
+      if (this.doing) return;
       stepWalker(
         this.walker,
         { forward: intents.forward, right: intents.right, run: intents.run, yaw: this.yaw },
-        this.move,
+        this.interiorMove ?? this.move,
         h,
       );
     } else if (this.mode === 'driving' && this.driving) {
@@ -1472,7 +2062,7 @@ export class ExploreSession {
           steer: intents.steer,
           handbrake: intents.handbrake,
         },
-        this.move,
+        this.worldFor(d.model) ?? this.move,
         d.spec,
         h,
       );
@@ -1523,7 +2113,7 @@ export class ExploreSession {
     const out: Enterable[] = [];
     for (const v of this.parkedList) {
       // A cart is towed, never driven.
-      if (isTowedCart(v.model)) continue;
+      if (isTowedCart(v.model) || isFarmTrailer(v.model)) continue;
       const s = this.specOf(v.model);
       out.push({
         kind: 'parked',
@@ -1649,10 +2239,27 @@ export class ExploreSession {
       if (this.elapsed < this.flashedUntil) return `${this.flashedText} · E: get out`;
       return f && canLeave(f) ? 'E: get out' : null;
     }
+    if (this.inside) {
+      const said = this.elapsed < this.saidUntil && this.said ? `“${this.said}”` : null;
+      const flash = this.elapsed < this.flashedUntil ? this.flashedText : null;
+      if (this.doing) {
+        const stop = this.doing.spot.kind === 'sit' ? 'E: stand up' : 'E: stop';
+        return [said, stop].filter(Boolean).join(' · ');
+      }
+      // What there is to do here (the door, a seat, the bar, the dance floor), else a chat.
+      const spot = this.spotNear();
+      const action = spot ? spot.label : this.visitorNear() ? 'E: chat' : null;
+      return [flash, said, action].filter(Boolean).join(' · ') || null;
+    }
     const near = this.walker ? this.enterables()[0] : undefined;
     if (!near) {
       const r = this.rideNear();
-      return r ? boardText(r.state.spec) : null;
+      if (r) return boardText(r.state.spec);
+      if (this.elapsed < this.saidUntil && this.said) return `“${this.said}”`;
+      // Up against a Building's wall, facing it: the way in, before a chat with someone by it.
+      const door = this.doorNear();
+      if (door) return `E: go into the ${buildingName(door.placement.frame)}`;
+      return this.visitorNear() ? 'E: chat' : null;
     }
     if (near.roof) return `E: up to the ${near.roof} on the roof`;
     return near.kind === 'train' ? 'E: drive the train' : 'E: get in';
@@ -1664,9 +2271,37 @@ export class ExploreSession {
     if ((this.mode === 'driving' || this.mode === 'flying') && this.driving) return this.getOut();
     if (this.mode === 'train' && this.riding) return this.leaveTrain();
     if (this.mode === 'ride') return this.leaveRide(false);
+    if (this.inside) {
+      if (this.doing) {
+        this.doing = null;
+        this.prompt = this.promptNow();
+        return;
+      }
+      const spot = this.spotNear();
+      const person = spot ? null : this.visitorNear();
+      if (person && this.visitorLife) {
+        this.said = this.visitorLife.talkTo(person, this.walker);
+        this.saidUntil = this.elapsed + VISITORS.chatLength;
+      } else if (spot) this.useSpot(spot);
+      this.prompt = this.promptNow();
+      return;
+    }
     const target = this.enterables()[0];
     if (!target) {
       const r = this.rideNear();
+      const door = r ? null : this.doorNear();
+      if (door) {
+        this.goInside(door);
+        this.prompt = this.promptNow();
+        return;
+      }
+      const person = r ? null : this.visitorNear();
+      if (person && this.visitorLife) {
+        this.said = this.visitorLife.talkTo(person, this.walker);
+        this.saidUntil = this.elapsed + VISITORS.chatLength;
+        this.prompt = this.promptNow();
+        return;
+      }
       if (r && r.state.board(this.rideLocal(r, this.walker))) {
         this.onRide = r;
         this.mode = 'ride';
@@ -1695,7 +2330,21 @@ export class ExploreSession {
       if (!v) return;
       this.parkedList = this.parkedList.filter((p) => p.id !== v.id);
       model = v.model;
-      state = createVehicle(v.x, v.z, v.yaw, this.move, this.walker.y + 1);
+      state = createVehicle(
+        v.x,
+        v.z,
+        v.yaw,
+        this.worldFor(v.model) ?? this.move,
+        this.walker.y + 1,
+      );
+      // A boat floats on its lake's water; one pulled up on the bank is pushed off into it.
+      if (vehicleKind(model) === 'boat') {
+        const lake = this.lakeAt(v.x, v.z) ?? this.lakes[0];
+        if (lake) {
+          state.y = lake.y;
+          this.launch(state, model);
+        }
+      }
       // Up on a roof (a rooftop helipad): it stands where it was parked, not on the ground below.
       if (target.roof && v.y !== undefined) state.y = v.y;
       // Its carts (the baggage tug's) come with it, from where they were parked behind it.
@@ -1743,11 +2392,37 @@ export class ExploreSession {
   }
 
   /**
+   * Pushes a boat that is not afloat (a swan pedalo pulled up on the bank) to the nearest water it
+   * fits on, facing the way it was; it stays put when there is none near.
+   */
+  private launch(state: VehicleState, model: string): void {
+    const world = this.lakeWorld;
+    if (!world) return;
+    const spec = this.specOf(model);
+    if (fits(world, state.x, state.z, state.yaw, state.y, spec)) return;
+    for (let d = 0.25; d <= 6; d += 0.25) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const x = state.x + Math.sin(a) * d;
+        const z = state.z + Math.cos(a) * d;
+        if (!fits(world, x, z, state.yaw, state.y, spec)) continue;
+        state.x = x;
+        state.z = z;
+        return;
+      }
+    }
+  }
+
+  /**
    * Takes the carts a vehicle tows (parked at the same Building, on tile `tile`) out of the parked
    * vehicles, and hitches them to `state`. Nothing for a vehicle that tows nothing.
    */
   private hitchCarts(model: string, tile: number, state: VehicleState): void {
-    const tow = towFor(model);
+    // The tow whose first cart is parked at this Building (a farm's trailer or the Airport's carts).
+    const tows = [towFor(model), ...FARM_TOWS.filter((t) => t.tug === model)];
+    const tow = tows.find(
+      (t) => t && this.parkedList.some((p) => p.model === t.carts[0]!.model && p.tile === tile),
+    );
     if (!tow || !this.parking) return;
     const carts: Towed['carts'][number][] = [];
     for (const spec of tow.carts) {
@@ -1815,7 +2490,14 @@ export class ExploreSession {
       flight: d.flight,
     };
     this.loose.push(loose);
+    // Out of a boat only onto the bank or the jetty: never into the water.
+    const boat = vehicleKind(d.model) === 'boat';
+    if (boat)
+      for (let r = 1.2; r <= 3.2; r += 0.4)
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8)
+          spots.push({ x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r });
     for (const spot of spots) {
+      if (boat && this.lakeAt(spot.x, spot.z)) continue;
       const st = standAt(this.move!, spot.x, spot.z, s.y + 0.5);
       if (!st) continue;
       const w = this.walker!;
@@ -1855,6 +2537,10 @@ export class ExploreSession {
     // Nowhere to stand: stay in.
     this.loose.pop();
     this.driving = d;
+    if (boat) {
+      this.flashedText = 'Row to the bank or the jetty to get out';
+      this.flashedUntil = this.elapsed + 3;
+    }
   }
 
   private leaveTrain(): void {
@@ -1980,7 +2666,14 @@ export class ExploreSession {
     if (!city || !obstacles || !this.walker) return;
     const world = { city, topAt: (x: number, z: number, y: number) => obstacles.topAt(x, z, y) };
     let pose;
-    if (this.mode === 'walking') {
+    if (this.mode === 'walking' && this.inside) {
+      const w = this.walker;
+      const eye = (this.figure?.eyeHeight ?? 1.62) - (this.doing?.spot.seat ? 0.45 : 0);
+      pose =
+        this.cameraMode === 'first'
+          ? firstPerson(w.x, w.y + eye, w.z, this.yaw, this.pitch)
+          : this.roomCamera(w.x, w.y + eye - 0.05, w.z);
+    } else if (this.mode === 'walking') {
       const w = this.walker;
       const eye = this.figure?.eyeHeight ?? 1.62;
       pose =
@@ -2099,6 +2792,40 @@ export class ExploreSession {
     }
   }
 
+  /** The third-person camera inside a room: behind the Explorer, kept within the walls. */
+  private roomCamera(
+    tx: number,
+    ty: number,
+    tz: number,
+  ): { x: number; y: number; z: number; tx: number; ty: number; tz: number } {
+    const inside = this.inside!;
+    const { origin, plan } = inside;
+    const cp = Math.cos(this.pitch);
+    const dx = -Math.sin(this.yaw) * cp;
+    const dz = -Math.cos(this.yaw) * cp;
+    const dy = -Math.sin(this.pitch);
+    const m = 0.3;
+    let reach = Math.min(this.distance, 4);
+    // Short of the first wall, the ceiling or the floor along the way back.
+    for (let d = 0.2; d <= reach; d += 0.1) {
+      const x = tx + dx * d - origin.x;
+      const y = ty + dy * d;
+      const z = tz + dz * d - origin.z;
+      if (
+        x < m ||
+        x > plan.width - m ||
+        z < m ||
+        z > plan.depth - m ||
+        y > plan.height - m ||
+        y < m
+      ) {
+        reach = Math.max(0.2, d - 0.1);
+        break;
+      }
+    }
+    return { x: tx + dx * reach, y: ty + dy * reach, z: tz + dz * reach, tx, ty, tz };
+  }
+
   /** The engine every frame; the ambience and a fire's crackle twice a second. */
   private sound(dt: number, intents: Intents): void {
     const audio = this.options.audio;
@@ -2147,9 +2874,12 @@ export class ExploreSession {
 
   /** The tile the Explorer (or their vehicle) is on, for centring the map on the way back. */
   endTile(): { x: number; y: number } {
-    const at = this.walker
-      ? this.focus()
-      : { x: (this.options.start.x + 0.5) * M, z: (this.options.start.y + 0.5) * M };
+    // Inside a Building: the Building's door, out on the map.
+    const at = this.inside
+      ? this.inside.outside
+      : this.walker
+        ? this.focus()
+        : { x: (this.options.start.x + 0.5) * M, z: (this.options.start.y + 0.5) * M };
     const { tx, ty } = tileOf(at.x, at.z);
     const city = this.city;
     const w = city?.width ?? this.options.tiles.width;
@@ -2301,6 +3031,17 @@ export class ExploreSession {
           ? (({ x, z }) => ({ x, z }))(moverAt(this.movers[0], this.movers[0].speed * this.elapsed))
           : null,
       },
+      visitors: this.visitorDebug(),
+      inside: this.inside
+        ? {
+            name: this.inside.plan.name,
+            kind: this.inside.plan.kind,
+            people: this.visitorLife?.visitors.length ?? 0,
+            drawn: this.visitorCrowd?.drawn ?? 0,
+            doing: this.doing?.spot.kind ?? null,
+            spots: this.inside.plan.spots.map((p) => p.kind),
+          }
+        : null,
       vehicle: this.driving?.model ?? null,
       towing: (this.driving ? (this.towed.get(this.driving.state)?.carts ?? []) : []).map(
         ({ state: c }) => ({ x: c.x, z: c.z, yaw: c.yaw }),
@@ -2349,16 +3090,17 @@ export class ExploreSession {
    * facing it. Returns false when there is none.
    */
   standBeside(kind: 'parked' | 'emergency' | 'train', model?: string): boolean {
+    if (this.inside) this.goOutside();
     const w = this.walker;
     const move = this.move;
     if (!w || !move) return false;
-    let best: { x: number; z: number; yaw: number; width: number } | null = null;
+    let best: { x: number; z: number; yaw: number; width: number; length: number } | null = null;
     let bestD = Infinity;
-    const consider = (x: number, z: number, yaw: number, width: number): void => {
+    const consider = (x: number, z: number, yaw: number, width: number, length = 4): void => {
       const d = Math.hypot(x - w.x, z - w.z);
       if (d < bestD) {
         bestD = d;
-        best = { x, z, yaw, width };
+        best = { x, z, yaw, width, length };
       }
     };
     if (kind === 'train') {
@@ -2369,26 +3111,40 @@ export class ExploreSession {
           (kind === 'parked' || this.hasBeacons(v.model)) &&
           (!model || v.model.startsWith(model))
         )
-          consider(v.x, v.z, v.yaw, this.specOf(v.model).width);
+          consider(v.x, v.z, v.yaw, this.specOf(v.model).width, this.specOf(v.model).length);
     }
-    const b = best as { x: number; z: number; yaw: number; width: number } | null;
+    const b = best as { x: number; z: number; yaw: number; width: number; length: number } | null;
     if (!b) return false;
-    for (const extra of [0.9, 1.6, 2.3])
+    // Beside it, else (a bicycle in a crowded rack) off one end.
+    const spots: { x: number; z: number }[] = [];
+    for (const extra of [0.9, 1.6])
       for (const side of [1, -1]) {
         const off = b.width / 2 + extra;
-        const x = b.x - Math.cos(b.yaw) * off * side;
-        const z = b.z + Math.sin(b.yaw) * off * side;
-        const s = standAt(move, x, z, (this.city?.groundHeight(x, z) ?? 0) + 0.3);
-        if (!s) continue;
-        w.x = x;
-        w.z = z;
-        w.y = s.y;
-        w.vx = w.vz = w.vy = 0;
-        this.yaw = Math.atan2(b.x - x, b.z - z);
-        w.facing = this.yaw;
-        this.prompt = this.promptNow();
-        return true;
+        spots.push({
+          x: b.x - Math.cos(b.yaw) * off * side,
+          z: b.z + Math.sin(b.yaw) * off * side,
+        });
       }
+    for (const end of [-1, 1]) {
+      const off = b.length / 2 + 0.8;
+      spots.push({ x: b.x + Math.sin(b.yaw) * off * end, z: b.z + Math.cos(b.yaw) * off * end });
+    }
+    for (const side of [1, -1]) {
+      const off = b.width / 2 + 2.3;
+      spots.push({ x: b.x - Math.cos(b.yaw) * off * side, z: b.z + Math.sin(b.yaw) * off * side });
+    }
+    for (const { x, z } of spots) {
+      const s = standAt(move, x, z, (this.city?.groundHeight(x, z) ?? 0) + 0.3);
+      if (!s) continue;
+      w.x = x;
+      w.z = z;
+      w.y = s.y;
+      w.vx = w.vz = w.vy = 0;
+      this.yaw = Math.atan2(b.x - x, b.z - z);
+      w.facing = this.yaw;
+      this.prompt = this.promptNow();
+      return true;
+    }
     return false;
   }
 
@@ -2414,10 +3170,57 @@ export class ExploreSession {
     return true;
   }
 
+  /**
+   * Test hook: goes into the room of a Building with `frame` (through its own door when the city
+   * has one, else through any Building's). False when it has no room inside.
+   */
+  enterRoom(frame: string): boolean {
+    if (this.inside) this.goOutside();
+    const any = this.doors[0];
+    if (!any || !interiorKind(frame) || this.mode !== 'walking') return false;
+    const door = this.doors.find((d) => d.placement.frame === frame) ?? {
+      placement: { ...any.placement, frame },
+      site: any.site,
+    };
+    this.goInside(door);
+    return this.inside !== null;
+  }
+
+  /** Test hook: stands the Explorer within reach of the room's first free spot of `kind`. */
+  standAtSpot(kind: string): boolean {
+    const inside = this.inside;
+    const w = this.walker;
+    if (!inside || !w) return false;
+    this.doing = null;
+    const { origin, plan } = inside;
+    for (const spot of plan.spots) {
+      if (spot.kind !== kind) continue;
+      // The nearest clear floor to it, still in its reach.
+      for (let r = 0; r <= spot.r * 0.9; r += 0.15)
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 12) {
+          const x = origin.x + spot.x + Math.sin(a) * r;
+          const z = origin.z + spot.z - Math.cos(a) * r;
+          if (spot.kind !== 'sit' && this.interiorHits(x, z, 0.05, 0.3)) continue;
+          w.x = x;
+          w.z = z;
+          w.y = 0;
+          w.facing = spot.seat
+            ? spot.seat.yaw
+            : Math.atan2(origin.x + spot.x - x, origin.z + spot.z - z);
+          this.yaw = w.facing;
+          if (this.spotNear() !== spot) continue;
+          return true;
+        }
+    }
+    return false;
+  }
+
   teleport(x: number, y: number, yaw: number, pitch?: number, underground = false): void {
     if (pitch !== undefined)
       this.pitch = Math.min(CAMERA.maxPitch, Math.max(CAMERA.minPitch, pitch));
     if (!this.walker || !this.move) return;
+    // Out of any Building first: the tile is out in the city.
+    if (this.inside) this.goOutside();
     this.walker.x = (x + 0.5) * M;
     this.walker.z = (y + 0.5) * M;
     const tunnel = underground ? this.city?.tunnelFloorAt(this.walker.x, this.walker.z) : null;
@@ -2442,6 +3245,13 @@ export class ExploreSession {
     this.barriers?.dispose();
     this.parked?.dispose();
     this.crowd?.dispose();
+    if (this.inside) {
+      this.visitorCrowd?.dispose();
+      this.visitorCrowd = this.inside.outside.crowd;
+      this.inside.room.dispose();
+      this.inside = null;
+    }
+    this.visitorCrowd?.dispose();
     this.rides?.dispose();
     for (const rig of this.trafficRigs.values()) rig.dispose();
     for (const rig of this.trainRigs.values()) rig.dispose();

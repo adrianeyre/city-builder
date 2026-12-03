@@ -21,7 +21,7 @@ import {
   Sphere,
   Vector3,
 } from 'three';
-import { advancePhase, poseAt, STANDING } from '../gait';
+import { advancePhase, poseAt, STANDING, type Pose } from '../gait';
 import { hiddenParts, wornStyle, type ResolvedLook } from '../look';
 import {
   ALL_SLOTS,
@@ -353,12 +353,30 @@ export class PedestrianBody {
     return this.meshes.reduce((n, m) => n + (m.geometry.index?.count ?? 0) / 3, 0);
   }
 
-  /** Advances the walk cycle by `distance` metres at `speed` and poses the bones. */
-  animate(distance: number, speed: number): void {
+  /**
+   * Advances the walk cycle by `distance` metres at `speed` and poses the bones, the head turned
+   * `headYaw` (a Visitor looking at the Explorer as they walk).
+   */
+  animate(distance: number, speed: number, headYaw = 0): void {
     const leg = this.build.legLength;
     if (speed >= 0.05) this.phase = advancePhase(this.phase, distance, speed, leg);
     const pose = speed >= 0.05 ? poseAt(this.phase, speed, leg) : STANDING;
+    poseJoints(
+      (name) => this.bones.get(name),
+      headYaw ? { ...pose, headYaw } : pose,
+      this.carry,
+      this.build,
+    );
+  }
+
+  /** Holds a pose (a Visitor standing about, `visitors.ts`). */
+  pose(pose: Pose): void {
     poseJoints((name) => this.bones.get(name), pose, this.carry, this.build);
+  }
+
+  /** The build (joint pivots) of the Figure worn. */
+  get buildEntry(): BuildEntry {
+    return this.build;
   }
 
   /** Casts a shadow (near the camera only). */

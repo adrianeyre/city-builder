@@ -34,6 +34,9 @@ export function vehicleFrame(model: string): string {
     : `vehicles/${model}_l1_1x1_xp`;
 }
 
+/** How wide a bicycle is to what it bumps into (metres). */
+export const BICYCLE_WIDTH = 0.42;
+
 /** A vehicle's size and handling, from its kind and its model's own bounds when known. */
 export function specFor(model: string, entry: ModelEntry | undefined): VehicleSpec {
   const air = aircraftType(model);
@@ -56,7 +59,10 @@ export function specFor(model: string, entry: ModelEntry | undefined): VehicleSp
   const length = hi[0] - lo[0];
   const width = hi[2] - lo[2];
   if (!(length > 1 && width > 0.5 && length < 30)) return base;
-  return { ...base, length, width, wheelbase: Math.max(1.2, length * 0.6) };
+  // A bicycle's handlebars ride over a cycle stand's hoop beside it: it is as wide as its wheels
+  // and the rider's knees, so one parked between stands can be wheeled out.
+  const across = kind === 'bicycle' ? Math.min(width, BICYCLE_WIDTH) : width;
+  return { ...base, length, width: across, wheelbase: Math.max(1.2, length * 0.6) };
 }
 
 /** How a model sits in a rig: its anchor goes to the rig's origin, and +x turns to face +z. */

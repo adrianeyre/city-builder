@@ -24,6 +24,7 @@ import {
 } from 'three';
 import type { Manifest, ModelEntry } from '../manifest';
 import type { CartSpec, TowSpec } from '../towing';
+import { isScenery, vehicleFinish } from './vehicleFinish';
 
 /** The Airport's frame and its model files, as the manifest names them. */
 export const AIRPORT_FRAME = 'buildings/airport_l1_6x10_a';
@@ -151,14 +152,14 @@ export function withAirportVehicles(manifest: Manifest): Manifest {
 }
 
 /** Flat ground markings that may lie inside a box: left in the Airport's model. */
-const GROUND =
+export const GROUND =
   /^(lawn|grass|asphalt|tarmac|concrete|line_|paint_(white|yellow)|custom_pad|custom_glow_(rwy|appr))/;
 /** A triangle lower than this everywhere is lying on the apron (metres above its ground). */
-const FLAT = 0.04;
+export const FLAT = 0.04;
 /** The parts of a wheel, gathered into its own node to turn. */
 const WHEEL = /^(custom_)?(tyre|steel_wheel|hub_grey|rubber)/;
 
-interface Taken {
+export interface Taken {
   readonly material: Material;
   /** Unindexed positions and normals, in the vehicle's space. */
   readonly positions: number[];
@@ -211,7 +212,8 @@ export function splitAirport(root: Object3D, keep = true): Map<string, Object3D>
           centroid.y <= v.max[1] &&
           centroid.z >= v.min[2] &&
           centroid.z <= v.max[2] &&
-          !(GROUND.test(name) && top < v.ground + FLAT),
+          !(GROUND.test(name) && top < v.ground + FLAT) &&
+          !isScenery(name),
       );
       if (k < 0) {
         kept.push(vertex(t), vertex(t + 1), vertex(t + 2));
@@ -246,7 +248,8 @@ export function splitAirport(root: Object3D, keep = true): Map<string, Object3D>
   const out = new Map<string, Object3D>();
   if (!keep) return out;
   AIRPORT_VEHICLES.forEach((v, k) => {
-    if (taken[k]!.length > 0) out.set(airportVehicleFile(v.model), vehicleScene(taken[k]!));
+    if (taken[k]!.length > 0)
+      out.set(airportVehicleFile(v.model), vehicleScene(vehicleFinish(taken[k]!)));
   });
   return out;
 }
@@ -268,7 +271,7 @@ interface Wheel {
 }
 
 /** A vehicle's model: its body, and each wheel as a `wheel_*` node about its centre. */
-function vehicleScene(parts: readonly Taken[]): Object3D {
+export function vehicleScene(parts: readonly Taken[]): Object3D {
   const scene = new Group();
   const body = new Group();
   body.name = 'model';
