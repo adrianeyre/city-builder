@@ -6,6 +6,16 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.3.0](https://github.com/adrianeyre/city-builder/compare/v1.2.0...v1.3.0) (2026-12-03)
+
+### Features
+
+* **explore:** professional people built from MakeHuman, with 100 new things to wear ([ef04b41](https://github.com/adrianeyre/city-builder/commit/ef04b41eb8acadf84868e4329d2b6e66095786df))
+
+### Bug Fixes
+
+* **explore:** the still Explorer preview draws only when it changes ([fdd303d](https://github.com/adrianeyre/city-builder/commit/fdd303d1569b06bfee9d0f140888978c1649ed60))
+
 ## [1.2.0](https://github.com/adrianeyre/city-builder/compare/v1.1.1...v1.2.0) (2026-12-03)
 
 ### Features
