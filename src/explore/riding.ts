@@ -63,6 +63,8 @@ const RIDES: Partial<Record<ReturnType<typeof vehicleKind>, Ride>> = {
   kart: { style: 'seated', hip: [-0.3, 0.3], grips: [0.18, 0.5], feet: [0.55, 0.2], side: 0 },
   buggy: { style: 'seated', hip: [-0.15, 0.78], grips: [0.3, 1.0], feet: [0.4, 0.32], side: 0.3 },
   tractor: { style: 'seated', hip: [-0.45, 1.62], grips: [0.2, 1.78], feet: [0.15, 1.12], side: 0 },
+  /** On a rowing boat's thwart, hands forward on the oars; a swan's seat is a little higher. */
+  boat: { style: 'seated', hip: [-0.1, 0.5], grips: [0.35, 0.62], feet: [0.5, 0.18], side: 0 },
 };
 
 const astride = (hip: SidePoint, grips: SidePoint, feet: SidePoint): Ride => ({

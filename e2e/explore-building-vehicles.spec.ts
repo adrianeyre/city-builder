@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { CI_SLOWDOWN } from './tools';
 import {
   AIR_AMBULANCE,
+  BOATING_LAKE,
+  CIRCUS,
+  CITY_FARM,
   LIBRARY,
   MOUNTED_POLICE,
   NIGHTCLUB,
@@ -10,8 +13,9 @@ import {
 
 /**
  * Vehicles the art modelled into Buildings can be driven: the Air ambulance base's hangar tug and
- * fuel bowser, the Mounted police's horsebox and a bicycle from the library's racks. Screenshots go
- * to the test output for review.
+ * fuel bowser, the Mounted police's horsebox, a bicycle from the library's racks, the boating
+ * lake's rowing boats and swans, the circus wagon, and the city farm's tractor with its trailer in
+ * tow. Screenshots go to the test output for review.
  */
 
 test.beforeEach(async ({ page }) => {
@@ -50,8 +54,17 @@ async function enterAt(page: Page, x: number, y: number): Promise<void> {
   });
 }
 
-/** Gets into the parked vehicle whose model starts `model`, drives it a little and gets out. */
-async function drive(page: Page, model: string, shot: string): Promise<void> {
+/**
+ * Gets into the parked vehicle whose model starts `model`, drives it a little and gets out. `during`
+ * runs while it is being driven, after it has moved.
+ */
+async function drive(
+  page: Page,
+  model: string,
+  shot: string,
+  during?: () => Promise<void>,
+  back = false,
+): Promise<void> {
   // Vehicles at Buildings park as the Explorer comes near: wait for this one.
   await expect
     .poll(
@@ -77,12 +90,21 @@ async function drive(page: Page, model: string, shot: string): Promise<void> {
   await page.keyboard.down('KeyW');
   await page.waitForTimeout(3000);
   await page.keyboard.up('KeyW');
-  if ((await moved()) < 0.5) {
+  const forwards = (await moved()) >= 0.5;
+  if (!forwards) {
     await page.keyboard.down('KeyS');
     await expect.poll(moved, { timeout: 60_000 * CI_SLOWDOWN }).toBeGreaterThan(0.5);
     await page.keyboard.up('KeyS');
   }
   await page.screenshot({ path: `test-results/${shot}-driving.png` });
+  await during?.();
+  if (back) {
+    // Back to where it was got into (a boat can only be left at the bank or the jetty).
+    const key = forwards ? 'KeyS' : 'KeyW';
+    await page.keyboard.down(key);
+    await expect.poll(moved, { timeout: 60_000 * CI_SLOWDOWN }).toBeLessThan(1);
+    await page.keyboard.up(key);
+  }
   await page.keyboard.down('Space');
   await page.waitForTimeout(1500);
   await page.keyboard.up('Space');
@@ -109,4 +131,34 @@ test('drives the vehicles modelled into Buildings', async ({ page }) => {
     [LIBRARY.x + 1, LIBRARY.y + 1],
   );
   await drive(page, 'bicycle-', 'explore-library-bicycle');
+});
+
+test('rows the boats, drives the circus wagon and tows the farm trailer', async ({ page }) => {
+  test.setTimeout(400_000 * CI_SLOWDOWN);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await openCity(page);
+  await enterAt(page, BOATING_LAKE.x + 1, BOATING_LAKE.y + 1);
+  // Boats stay on the water: rowing away from the jetty, the boat is still afloat.
+  const afloat = async (): Promise<void> => {
+    const d = await debug(page);
+    expect(d.position.y).toBeGreaterThan(0.1);
+  };
+  await drive(page, 'boat-rowing', 'explore-rowing-boat', afloat, true);
+  await drive(page, 'boat-swan', 'explore-swan', afloat, true);
+  await page.evaluate(
+    ([x, z]) => window.__cityBuilder!.exploreTeleport(x!, z!, 0, -0.2),
+    [CIRCUS.x + 1.5, CIRCUS.y + 1.5],
+  );
+  await drive(page, 'truck-circus-wagon', 'explore-circus-wagon');
+  await page.evaluate(
+    ([x, z]) => window.__cityBuilder!.exploreTeleport(x!, z!, 0, -0.2),
+    [CITY_FARM.x + 1.5, CITY_FARM.y + 1.5],
+  );
+  // The tractor pulls its trailer.
+  await drive(page, 'tractor-green', 'explore-farm-tractor', async () => {
+    const d = await debug(page);
+    expect(d.towing.length).toBe(1);
+    const t = d.towing[0]!;
+    expect(Math.hypot(t.x - d.position.x, t.z - d.position.z)).toBeLessThan(7);
+  });
 });

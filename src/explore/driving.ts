@@ -35,6 +35,8 @@ export const VEHICLE_SPECS = {
   tractor: { length: 3.8, width: 1.9, wheelbase: 2.2, accel: 2, topFactor: 0.5 },
   /** Fire engines. */
   truck: { length: 8.2, width: 2.5, wheelbase: 4.6, accel: 2.4, topFactor: 0.85 },
+  /** A rowing boat or a swan pedalo on a park's lake: walking pace, slow to get going. */
+  boat: { length: 2.9, width: 1.3, wheelbase: 1.5, accel: 0.9, topFactor: 0.2 },
 } as const satisfies Record<string, VehicleSpec>;
 
 /** What kind of vehicle a fleet model is, from its id (`car-hatch-red`, `bicycle-hire`...). */
@@ -46,6 +48,7 @@ export function vehicleKind(model: string): VehicleKind {
   if (model.startsWith('gokart-')) return 'kart';
   if (model.startsWith('golf-cart')) return 'buggy';
   if (model.startsWith('tractor-')) return 'tractor';
+  if (model.startsWith('boat-')) return 'boat';
   if (model.startsWith('fire-engine') || model.startsWith('truck-')) return 'truck';
   if (model.startsWith('bus-minibus') || model.startsWith('van-')) return 'van';
   if (model.startsWith('bus')) return 'bus';

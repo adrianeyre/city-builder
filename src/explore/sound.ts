@@ -180,6 +180,7 @@ export function engineKind(model: string): EngineKind | null {
   switch (vehicleKind(model)) {
     case 'bicycle':
     case 'buggy':
+    case 'boat':
       return null;
     case 'motorbike':
     case 'kart':

@@ -23,7 +23,14 @@ import type { Season } from '../sim/tick';
 import { CAMERA, firstPerson, thirdPerson, type CameraMode } from './cameraRig';
 import { City3D, tileOf, type CityTiles } from './city';
 import { toggleBeacons, type Beacons, type SirenTone } from './beacons';
-import { createVehicle, stepVehicle, type VehicleSpec, type VehicleState } from './driving';
+import {
+  createVehicle,
+  fits,
+  stepVehicle,
+  vehicleKind,
+  type VehicleSpec,
+  type VehicleState,
+} from './driving';
 import { ExploreInput, type Intents, type TouchPad } from './input';
 import {
   AIRCRAFT_SPECS,
@@ -67,6 +74,10 @@ import { seatRide, VisitorCrowd } from './scene/visitors';
 import {
   bakedVehicleFile,
   bakedVehiclesByFile,
+  FARM_TOWS,
+  isFarmTrailer,
+  LAKE_WATER,
+  lakeTriangles,
   splitBakedVehicles,
   withBakedVehicles,
 } from './scene/bakedVehicles';
@@ -458,6 +469,18 @@ export class ExploreSession {
   private visitorCrowd: VisitorCrowd | null = null;
   /** The last thing a visitor said to the Explorer, and until when (seconds) it shows. */
   private said: string | null = null;
+  /** Lakes' water in their Buildings' models (by file), and out in the city (world x, z). */
+  private readonly lakeModels = new Map<string, Float32Array>();
+  private placedLakes: {
+    tris: Float32Array;
+    y: number;
+    x0: number;
+    z0: number;
+    x1: number;
+    z1: number;
+  }[] = [];
+  /** How many lake models `placedLakes` was placed from (their models load after the city). */
+  private lakesFrom = 0;
   /** The Buildings with a room inside, and the ground each covers. */
   private doors: { placement: Placement; site: Site }[] = [];
   /** Inside a Building: its room, and what was left outside to come back to. */
@@ -673,7 +696,12 @@ export class ExploreSession {
       this.library.addSplit(
         file,
         vehicles.map((v) => bakedVehicleFile(v.model)),
-        (root) => splitBakedVehicles(root, vehicles),
+        (root) => {
+          // A lake's water (where its boats float) is kept before the model is merged.
+          if (vehicles.some((v) => vehicleKind(v.model) === 'boat'))
+            this.lakeModels.set(file, lakeTriangles(root));
+          return splitBakedVehicles(root, vehicles);
+        },
       );
       const lod = [...manifest.models.values()].find((e) => e.file === file)?.lod;
       if (lod) this.library.addSplit(lod, [], (root) => splitBakedVehicles(root, vehicles, false));
@@ -1345,6 +1373,85 @@ export class ExploreSession {
   }
 
   /**
+   * The lakes' water out in the city (world x, z), placed as each lake model loads (before the
+   * model is merged, so after the city is built).
+   */
+  private get lakes(): typeof this.placedLakes {
+    if (this.lakesFrom === this.lakeModels.size) return this.placedLakes;
+    this.lakesFrom = this.lakeModels.size;
+    this.placedLakes = this.placements.flatMap((p) => {
+      const entry = p.kind === 'building' ? this.manifest?.models.get(p.frame) : undefined;
+      const model = entry ? this.lakeModels.get(entry.file) : undefined;
+      if (!model || model.length === 0) return [];
+      // Placed as the Building's props are: about the pivot, scaled, then turned.
+      const c = Math.cos(p.yaw);
+      const sn = Math.sin(p.yaw);
+      const tris = new Float32Array(model.length);
+      let x0 = Infinity;
+      let z0 = Infinity;
+      let x1 = -Infinity;
+      let z1 = -Infinity;
+      for (let k = 0; k < model.length; k += 2) {
+        const lx = (model[k]! - p.pivot[0]) * p.scale;
+        const lz = (model[k + 1]! - p.pivot[1]) * p.scale;
+        const x = p.x + lx * c + lz * sn;
+        const z = p.z - lx * sn + lz * c;
+        tris[k] = x;
+        tris[k + 1] = z;
+        x0 = Math.min(x0, x);
+        z0 = Math.min(z0, z);
+        x1 = Math.max(x1, x);
+        z1 = Math.max(z1, z);
+      }
+      return [{ tris, y: p.y + LAKE_WATER * p.scale * p.sy, x0, z0, x1, z1 }];
+    });
+    return this.placedLakes;
+  }
+
+  /** The lake whose water is at (x, z), if any. */
+  private lakeAt(x: number, z: number): (typeof this.lakes)[number] | null {
+    for (const lake of this.lakes) {
+      if (x < lake.x0 || x > lake.x1 || z < lake.z0 || z > lake.z1) continue;
+      const t = lake.tris;
+      for (let k = 0; k < t.length; k += 6) {
+        const ax = t[k]!;
+        const az = t[k + 1]!;
+        const bx = t[k + 2]!;
+        const bz = t[k + 3]!;
+        const cx = t[k + 4]!;
+        const cz = t[k + 5]!;
+        const d1 = (x - bx) * (az - bz) - (ax - bx) * (z - bz);
+        const d2 = (x - cx) * (bz - cz) - (bx - cx) * (z - cz);
+        const d3 = (x - ax) * (cz - az) - (cx - ax) * (z - az);
+        const neg = d1 < 0 || d2 < 0 || d3 < 0;
+        const pos = d1 > 0 || d2 > 0 || d3 > 0;
+        if (!(neg && pos)) return lake;
+      }
+    }
+    return null;
+  }
+
+  /** What a boat moves in: afloat only on a lake's water, round everything else on it. */
+  private get lakeWorld(): MoveWorld | null {
+    const move = this.move;
+    if (!move) return null;
+    return {
+      sizeX: move.sizeX,
+      sizeZ: move.sizeZ,
+      surfaceAt: (x, z) => {
+        const lake = this.lakeAt(x, z);
+        return lake ? { kind: 'deck', y: lake.y, network: null } : null;
+      },
+      hits: (x, z, y, r, who) => this.hitsVehicle(x, z, y, r, who),
+    };
+  }
+
+  /** The world a vehicle moves in: a boat's lake, or the city. */
+  private worldFor(model: string): MoveWorld | null {
+    return vehicleKind(model) === 'boat' ? this.lakeWorld : this.move;
+  }
+
+  /**
    * The Building whose wall the Explorer on foot is up against, facing, and which has a room
    * inside; null when there is none (or they are inside already).
    */
@@ -1955,7 +2062,7 @@ export class ExploreSession {
           steer: intents.steer,
           handbrake: intents.handbrake,
         },
-        this.move,
+        this.worldFor(d.model) ?? this.move,
         d.spec,
         h,
       );
@@ -2006,7 +2113,7 @@ export class ExploreSession {
     const out: Enterable[] = [];
     for (const v of this.parkedList) {
       // A cart is towed, never driven.
-      if (isTowedCart(v.model)) continue;
+      if (isTowedCart(v.model) || isFarmTrailer(v.model)) continue;
       const s = this.specOf(v.model);
       out.push({
         kind: 'parked',
@@ -2223,7 +2330,21 @@ export class ExploreSession {
       if (!v) return;
       this.parkedList = this.parkedList.filter((p) => p.id !== v.id);
       model = v.model;
-      state = createVehicle(v.x, v.z, v.yaw, this.move, this.walker.y + 1);
+      state = createVehicle(
+        v.x,
+        v.z,
+        v.yaw,
+        this.worldFor(v.model) ?? this.move,
+        this.walker.y + 1,
+      );
+      // A boat floats on its lake's water; one pulled up on the bank is pushed off into it.
+      if (vehicleKind(model) === 'boat') {
+        const lake = this.lakeAt(v.x, v.z) ?? this.lakes[0];
+        if (lake) {
+          state.y = lake.y;
+          this.launch(state, model);
+        }
+      }
       // Up on a roof (a rooftop helipad): it stands where it was parked, not on the ground below.
       if (target.roof && v.y !== undefined) state.y = v.y;
       // Its carts (the baggage tug's) come with it, from where they were parked behind it.
@@ -2271,11 +2392,37 @@ export class ExploreSession {
   }
 
   /**
+   * Pushes a boat that is not afloat (a swan pedalo pulled up on the bank) to the nearest water it
+   * fits on, facing the way it was; it stays put when there is none near.
+   */
+  private launch(state: VehicleState, model: string): void {
+    const world = this.lakeWorld;
+    if (!world) return;
+    const spec = this.specOf(model);
+    if (fits(world, state.x, state.z, state.yaw, state.y, spec)) return;
+    for (let d = 0.25; d <= 6; d += 0.25) {
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const x = state.x + Math.sin(a) * d;
+        const z = state.z + Math.cos(a) * d;
+        if (!fits(world, x, z, state.yaw, state.y, spec)) continue;
+        state.x = x;
+        state.z = z;
+        return;
+      }
+    }
+  }
+
+  /**
    * Takes the carts a vehicle tows (parked at the same Building, on tile `tile`) out of the parked
    * vehicles, and hitches them to `state`. Nothing for a vehicle that tows nothing.
    */
   private hitchCarts(model: string, tile: number, state: VehicleState): void {
-    const tow = towFor(model);
+    // The tow whose first cart is parked at this Building (a farm's trailer or the Airport's carts).
+    const tows = [towFor(model), ...FARM_TOWS.filter((t) => t.tug === model)];
+    const tow = tows.find(
+      (t) => t && this.parkedList.some((p) => p.model === t.carts[0]!.model && p.tile === tile),
+    );
     if (!tow || !this.parking) return;
     const carts: Towed['carts'][number][] = [];
     for (const spec of tow.carts) {
@@ -2343,7 +2490,14 @@ export class ExploreSession {
       flight: d.flight,
     };
     this.loose.push(loose);
+    // Out of a boat only onto the bank or the jetty: never into the water.
+    const boat = vehicleKind(d.model) === 'boat';
+    if (boat)
+      for (let r = 1.2; r <= 3.2; r += 0.4)
+        for (let a = 0; a < Math.PI * 2; a += Math.PI / 8)
+          spots.push({ x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r });
     for (const spot of spots) {
+      if (boat && this.lakeAt(spot.x, spot.z)) continue;
       const st = standAt(this.move!, spot.x, spot.z, s.y + 0.5);
       if (!st) continue;
       const w = this.walker!;
@@ -2383,6 +2537,10 @@ export class ExploreSession {
     // Nowhere to stand: stay in.
     this.loose.pop();
     this.driving = d;
+    if (boat) {
+      this.flashedText = 'Row to the bank or the jetty to get out';
+      this.flashedUntil = this.elapsed + 3;
+    }
   }
 
   private leaveTrain(): void {

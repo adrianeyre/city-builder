@@ -1,8 +1,9 @@
 /**
  * A flat city of Buildings with people and vehicles at them, along one road: a Nightclub with its
- * queue, a bandstand, a cricket ground, a library with bicycles at its racks, an air ambulance base
- * and a mounted police station, for the Visitors, vehicles and ways-in tests. Built with the game's
- * own code (a Sandbox city) and saved as a `.citybuilder` file in memory.
+ * queue, a bandstand, a cricket ground, a library with bicycles at its racks, an air ambulance
+ * base, a mounted police station, a boating lake, a circus and a city farm, for the Visitors,
+ * vehicles and ways-in tests. Built with the game's own code (a Sandbox city) and saved as a
+ * `.citybuilder` file in memory.
  */
 import { compressSave } from '../../src/save/compress';
 import { saveWorld } from '../../src/save/snapshot';
@@ -16,6 +17,9 @@ export const LIBRARY = { x: 14, y: 13 } as const;
 export const AIR_AMBULANCE = { x: 18, y: 13 } as const;
 export const MOUNTED_POLICE = { x: 6, y: 16 } as const;
 export const CRICKET = { x: 12, y: 16 } as const;
+export const BOATING_LAKE = { x: 20, y: 16 } as const;
+export const CIRCUS = { x: 24, y: 16 } as const;
+export const CITY_FARM = { x: 22, y: 12 } as const;
 export const ROAD_Y = 15;
 
 export async function visitorsCity(): Promise<Buffer> {
@@ -39,5 +43,8 @@ export async function visitorsCity(): Promise<Buffer> {
   });
   applyCommand(w, { type: 'placeBuilding', kind: 'mountedPolice', at: MOUNTED_POLICE });
   applyCommand(w, { type: 'placeBuilding', kind: 'cricketGround', at: CRICKET });
+  applyCommand(w, { type: 'placeBuilding', kind: 'boatingLake', at: BOATING_LAKE });
+  applyCommand(w, { type: 'placeBuilding', kind: 'circusTent', at: CIRCUS });
+  applyCommand(w, { type: 'placeBuilding', kind: 'cityFarm', at: CITY_FARM });
   return Buffer.from(await compressSave(saveWorld(w)));
 }

@@ -13,9 +13,12 @@
  */
 import { BufferGeometry, Matrix3, Mesh, Vector3, type Material, type Object3D } from 'three';
 import type { Manifest, ModelEntry } from '../manifest';
+import type { TowSpec } from '../towing';
 import { isBakedMaterial } from '../bakedPeople';
 import { FLAT, GROUND, vehicleScene, type Taken } from './airportVehicles';
 
+/** A lake's water, its edge and the path and piles by it: never part of a boat. */
+const WATER = /^custom_(lp_lake|gravel|lp_stone_trim|timber_pile)/;
 /** Where a fleet vehicle's model has its tyres' ground and its centre (the tile centre). */
 const VEHICLE_GROUND = 0.083;
 const VEHICLE_CENTRE = 6.5;
@@ -33,10 +36,18 @@ export interface BakedVehicle {
   readonly forward: number;
   readonly length: number;
   readonly width: number;
-  /** The height its tyres stand on, and the top of it (a beacon, a roof). */
+  /**
+   * The height its tyres stand on (a boat's: the waterline), and the top of it (a beacon, a roof).
+   */
   readonly ground: number;
   readonly top: number;
+  /** A boat's keel, under its waterline (the box reaches down to it); else its tyres' ground. */
+  readonly bottom?: number;
 }
+
+/** The boating lake, and the height of its water in its model. */
+export const BOATING_LAKE = 'buildings/boatinglake_l1_3x3_a';
+export const LAKE_WATER = 0.32;
 
 /** Measured from the art (see the module comment). */
 export const BAKED_VEHICLES: readonly BakedVehicle[] = [
@@ -90,7 +101,107 @@ export const BAKED_VEHICLES: readonly BakedVehicle[] = [
     ground: 0.31,
     top: 2.04,
   },
+  {
+    frame: 'buildings/circus_l1_3x3_a',
+    model: 'truck-circus-wagon',
+    centre: [36.68, 11.85],
+    // Drawbar first.
+    forward: Math.PI / 2,
+    length: 8.7,
+    width: 3.7,
+    ground: 0,
+    top: 4.15,
+  },
+  // The farm trailers behind the tractors: towed (`FARM_TOWS`), never driven.
+  {
+    frame: 'buildings/cityfarm_l1_3x3_a',
+    model: 'trailer-farm-hay',
+    centre: [8.1, 16.25],
+    forward: 0,
+    length: 4.7,
+    width: 2.5,
+    ground: 0,
+    top: 1.5,
+  },
+  {
+    frame: 'buildings/orchard_l1_2x2_a',
+    model: 'trailer-farm-orchard',
+    centre: [8.49, 12.87],
+    forward: 0,
+    length: 4.7,
+    width: 2.5,
+    ground: 0,
+    top: 1.5,
+  },
+  // The boating lake's rowing boats at the jetty, and its swan pedalos pulled up on the bank.
+  ...(['red', 'blue', 'yellow'] as const).map((colour, k): BakedVehicle => ({
+    frame: BOATING_LAKE,
+    model: `boat-rowing-${colour}`,
+    centre: [22.1 + k * 2.08, 23.725],
+    // Bow to the bank, transom to the jetty.
+    forward: Math.PI / 2,
+    length: 2.95,
+    width: 1.3,
+    ground: LAKE_WATER,
+    bottom: 0.1,
+    top: 1,
+  })),
+  ...[22.09, 25.34].map((x, k): BakedVehicle => ({
+    frame: BOATING_LAKE,
+    model: `boat-swan-${k + 1}`,
+    centre: [x, 27.885],
+    forward: 0,
+    length: 2.9,
+    width: 1.6,
+    ground: LAKE_WATER,
+    bottom: 0,
+    top: 2.4,
+  })),
 ];
+
+/**
+ * The farm trailers' tows: each tractor's tow point is the drawbar's eye, 2.35 m behind its
+ * middle; a trailer has one axle 2.95 m back from its eye (its drawbar is rigid: the turning
+ * point is the eye itself).
+ */
+export const FARM_TOWS: readonly (TowSpec & { readonly tug: string })[] = [
+  'trailer-farm-hay',
+  'trailer-farm-orchard',
+].map((model) => ({
+  tug: 'tractor-green',
+  hitch: 2.35,
+  carts: [{ model, centre: 2.26, front: 0.05, rear: 2.95, tow: 4.6 }],
+}));
+
+/** Whether a model is a farm trailer (towed, never driven). */
+export function isFarmTrailer(model: string): boolean {
+  return FARM_TOWS.some((t) => t.carts.some((c) => c.model === model));
+}
+
+/**
+ * The water of a lake in a loaded model (`custom_lp_lake`), as triangles across the ground
+ * (x, z of each corner in turn, model space): where a boat floats.
+ */
+export function lakeTriangles(root: Object3D): Float32Array {
+  root.updateMatrixWorld(true);
+  const out: number[] = [];
+  const v = new Vector3();
+  root.traverse((o) => {
+    const mesh = o as Mesh;
+    if (!mesh.isMesh) return;
+    const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as Material;
+    if (!/^custom_lp_lake/.test(material?.name ?? '')) return;
+    const g = mesh.geometry as BufferGeometry;
+    const pos = g.getAttribute('position');
+    const index = g.index;
+    const count = index ? index.count : pos.count;
+    for (let k = 0; k < count; k++) {
+      v.fromBufferAttribute(pos, index ? index.getX(k) : k).applyMatrix4(mesh.matrixWorld);
+      out.push(v.x, v.z);
+    }
+  });
+  return new Float32Array(out);
+}
 
 /** The file a baked vehicle's model is prepared under (cut from its Building's, never downloaded). */
 export function bakedVehicleFile(model: string): string {
@@ -128,7 +239,7 @@ export function toBakedVehicleSpace(v: BakedVehicle, p: Vector3): Vector3 {
 
 /** Whether a point (Building model space) is inside a vehicle's turned box. */
 export function insideBakedVehicle(v: BakedVehicle, x: number, y: number, z: number): boolean {
-  if (y < v.ground - 0.05 || y > v.top + 0.05) return false;
+  if (y < (v.bottom ?? v.ground) - 0.05 || y > v.top + 0.05) return false;
   const c = Math.cos(v.forward);
   const s = Math.sin(v.forward);
   const dx = x - v.centre[0];
@@ -219,7 +330,9 @@ export function splitBakedVehicles(
       const k = vehicles.findIndex(
         (v) =>
           insideBakedVehicle(v, centroid.x, centroid.y, centroid.z) &&
-          !(GROUND.test(name) && top < v.ground + FLAT),
+          !(GROUND.test(name) && top < v.ground + FLAT) &&
+          // A boat's lake stays where it is.
+          !WATER.test(name),
       );
       if (k < 0) {
         kept.push(vertex(t), vertex(t + 1), vertex(t + 2));
