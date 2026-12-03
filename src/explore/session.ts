@@ -240,6 +240,8 @@ export interface ExploreStatus {
   readonly altitude: number;
   readonly throttle: number;
   readonly airborne: boolean;
+  /** The place the Explorer is at (the Building whose grounds they stand in, or are inside), or null. */
+  readonly place: string | null;
 }
 
 export interface ExploreHost {
@@ -437,6 +439,8 @@ export class ExploreSession {
   private city: City3D | null = null;
   private obstacles: Obstacles | null = null;
   private move: MoveWorld | null = null;
+  /** The world on foot: the vehicles' world, but people also stand on roads' asphalt and pavements. */
+  private walk: MoveWorld | null = null;
   private instances: InstanceSet | null = null;
   /** Traffic lights' lamps (ADR-0017). */
   private signals: SignalLamps | null = null;
@@ -550,6 +554,8 @@ export class ExploreSession {
   private placements: Placement[] = [];
   /** The ground each Building covers, for going up to an aircraft on its roof. */
   private sites: Site[] = [];
+  /** Each Building's ground and its name, for saying where the Explorer is. */
+  private named: { site: Site; name: string }[] = [];
   private missing: string[] = [];
   private readonly step = new FixedStep();
   private yaw = 0;
@@ -593,6 +599,7 @@ export class ExploreSession {
     altitude: 0,
     throttle: 0,
     airborne: false,
+    place: null,
   };
   private look: ExplorerLook;
   private disposed = false;
@@ -714,6 +721,12 @@ export class ExploreSession {
     this.sites = this.placements.flatMap((p) => {
       const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
       return entry ? [buildingSite(p, entry)] : [];
+    });
+    this.named = this.placements.flatMap((p) => {
+      const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
+      return entry && p.frame.startsWith('buildings/')
+        ? [{ site: buildingSite(p, entry), name: buildingName(p.frame) }]
+        : [];
     });
     this.doors = this.placements.flatMap((p) => {
       const entry = p.kind === 'building' ? manifest.models.get(p.frame) : undefined;
@@ -895,7 +908,8 @@ export class ExploreSession {
     const obstacles = new Obstacles(city.width, city.height, M);
     const footprints = new Map<string, Footprint | null>();
     for (const p of this.placements) {
-      if (!p.solid) continue;
+      // Roads, rails and pavements block nothing where they are flat, but are stood on (on foot).
+      if (!p.solid && p.kind !== 'network') continue;
       if (p.kind === 'tree') {
         obstacles.addPost({ x: p.x, z: p.z, r: 0.45 * p.scale + 0.1, ground: p.y, height: 12 });
         continue;
@@ -928,8 +942,8 @@ export class ExploreSession {
           z: p.z,
           ground: p.y,
           yaw: Math.round(p.yaw / (Math.PI / 2)),
-          mask: p.walkerOnly ? BLOCK_WALKER : BLOCK_WALKER | BLOCK_VEHICLE,
-          floors: p.kind !== 'network',
+          mask: !p.solid ? 0 : p.walkerOnly ? BLOCK_WALKER : BLOCK_WALKER | BLOCK_VEHICLE,
+          floors: p.kind !== 'network' ? true : 'walker',
         });
     }
     const monster = this.monsterModels(manifest, city);
@@ -939,10 +953,17 @@ export class ExploreSession {
     this.move = moveWorldOf(city, obstacles, M, (x, z, y, r, who) =>
       this.hitsVehicle(x, z, y, r, who),
     );
+    this.walk = moveWorldOf(
+      city,
+      obstacles,
+      M,
+      (x, z, y, r, who) => this.hitsVehicle(x, z, y, r, who),
+      'walker',
+    );
 
     // The Explorer.
     const { start } = this.options;
-    this.walker = createWalker((start.x + 0.5) * M, (start.y + 0.5) * M, this.move);
+    this.walker = createWalker((start.x + 0.5) * M, (start.y + 0.5) * M, this.walk);
     // Start facing into the map's middle.
     const toMiddle = Math.atan2(
       (city.width * M) / 2 - this.walker.x,
@@ -1120,12 +1141,12 @@ export class ExploreSession {
 
   /** If the start spot is inside something, steps out to the nearest free spot. */
   private nudgeFree(w: WalkerState): void {
-    if (!this.move || standAt(this.move, w.x, w.z, w.y + 0.5)) return;
+    if (!this.walk || standAt(this.walk, w.x, w.z, w.y + 0.5)) return;
     for (let r = 0.5; r < M * 1.5; r += 0.5)
       for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
         const x = w.x + Math.cos(a) * r;
         const z = w.z + Math.sin(a) * r;
-        const s = standAt(this.move, x, z, w.y + 0.6);
+        const s = standAt(this.walk, x, z, w.y + 0.6);
         if (s) {
           w.x = x;
           w.z = z;
@@ -1227,7 +1248,7 @@ export class ExploreSession {
 
   /** What pedestrians walk in: the movement world, and everything but each other in their way. */
   private pedestrianWorld(): PedestrianWorld | null {
-    const move = this.move;
+    const move = this.walk;
     const obstacles = this.obstacles;
     if (!move || !obstacles) return null;
     return {
@@ -2028,8 +2049,27 @@ export class ExploreSession {
         altitude: flight && this.flyWorld ? Math.round(altitude(flight, this.flyWorld)) : 0,
         throttle: flight?.throttle ?? 0,
         airborne: flight?.airborne ?? false,
+        place: this.placeNow(),
       });
     }
+  }
+
+  /** Where the Explorer is: the room they are in, else the Building whose grounds they are on. */
+  private placeNow(): string | null {
+    if (this.inside) return this.inside.plan.name;
+    const at = this.focus();
+    let best: string | null = null;
+    let area = Infinity;
+    for (const n of this.named) {
+      const s = n.site;
+      if (at.x < s.x0 || at.x > s.x1 || at.z < s.z0 || at.z > s.z1) continue;
+      const a = (s.x1 - s.x0) * (s.z1 - s.z0);
+      if (a < area) {
+        best = n.name;
+        area = a;
+      }
+    }
+    return best;
   }
 
   /** The world aircraft fly in: the movement world and the height of everything standing. */
@@ -2049,7 +2089,7 @@ export class ExploreSession {
       stepWalker(
         this.walker,
         { forward: intents.forward, right: intents.right, run: intents.run, yaw: this.yaw },
-        this.interiorMove ?? this.move,
+        this.interiorMove ?? this.walk ?? this.move,
         h,
       );
     } else if (this.mode === 'driving' && this.driving) {
@@ -2500,7 +2540,7 @@ export class ExploreSession {
           spots.push({ x: s.x + Math.sin(a) * r, z: s.z + Math.cos(a) * r });
     for (const spot of spots) {
       if (boat && this.lakeAt(spot.x, spot.z)) continue;
-      const st = standAt(this.move!, spot.x, spot.z, s.y + 0.5);
+      const st = standAt(this.walk!, spot.x, spot.z, s.y + 0.5);
       if (!st) continue;
       const w = this.walker!;
       w.x = spot.x;
@@ -2554,7 +2594,7 @@ export class ExploreSession {
       for (const side of [1, -1]) {
         const x = p.x - Math.cos(p.yaw) * 2.6 * side;
         const z = p.z + Math.sin(p.yaw) * 2.6 * side;
-        const st = standAt(this.move!, x, z, p.y + 1.5);
+        const st = standAt(this.walk!, x, z, p.y + 1.5);
         if (!st) continue;
         const w = this.walker!;
         w.x = x;
@@ -2609,7 +2649,8 @@ export class ExploreSession {
     w.x = p.x;
     w.z = p.z;
     const st =
-      standAt(this.move, p.x, p.z, p.y + 1.5) ?? this.move.surfaceAt(p.x, p.z, p.y + 1.5, 0);
+      standAt(this.walk ?? this.move, p.x, p.z, p.y + 1.5) ??
+      this.move.surfaceAt(p.x, p.z, p.y + 1.5, 0);
     w.y = st?.y ?? p.y;
     w.vx = w.vz = w.vy = 0;
     if (from && Math.hypot(p.x - from.x, p.z - from.z) > 0.1)
@@ -3165,7 +3206,7 @@ export class ExploreSession {
         best = p;
     }
     if (!best) return false;
-    const st = standAt(this.move, best.x, best.z, best.y + 1.5);
+    const st = standAt(this.walk ?? this.move, best.x, best.z, best.y + 1.5);
     w.x = best.x;
     w.z = best.z;
     w.y = st?.y ?? best.y;
@@ -3234,7 +3275,10 @@ export class ExploreSession {
     this.walker.x = (x + 0.5) * M;
     this.walker.z = (y + 0.5) * M;
     const tunnel = underground ? this.city?.tunnelFloorAt(this.walker.x, this.walker.z) : null;
-    this.walker.y = tunnel?.y ?? this.city?.groundHeight(this.walker.x, this.walker.z) ?? 0;
+    const ground = this.city?.groundHeight(this.walker.x, this.walker.z) ?? 0;
+    // On whatever floor is there to stand on at ground level (a pavement, a platform's step).
+    const floor = this.walk?.surfaceAt(this.walker.x, this.walker.z, ground + 0.05, 0.6)?.y;
+    this.walker.y = tunnel?.y ?? Math.max(ground, floor ?? ground);
     this.yaw = yaw;
     this.walker.facing = yaw;
     // Standing still where it lands: no stride carried over from where it was.

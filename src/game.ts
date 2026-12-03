@@ -1508,6 +1508,7 @@ export class Game implements InputTarget {
         altitude: 0,
         throttle: 0,
         airborne: false,
+        place: null,
       },
       hovered: null,
       queried: null,

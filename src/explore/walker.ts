@@ -239,6 +239,10 @@ export class FixedStep {
 export { FLOOR_STEP };
 
 /** The movement world of a city: its surfaces and its obstacles, plus any moving hazards. */
+/** How far a road's asphalt stands above the ground under it (metres; the road models' own). */
+export const ASPHALT = 0.083;
+const ASPHALT_ON = new Set(['road', 'motorway']);
+
 export function moveWorldOf(
   city: {
     width: number;
@@ -247,10 +251,18 @@ export function moveWorldOf(
   },
   obstacles: {
     hits(x: number, z: number, y: number, r: number, who: 'walker' | 'vehicle'): boolean;
-    floorAt?(x: number, z: number, y: number, reach: number): number | null;
+    floorAt?(
+      x: number,
+      z: number,
+      y: number,
+      reach: number,
+      who?: 'walker' | 'vehicle',
+    ): number | null;
   },
   tileSize: number,
   extra?: (x: number, z: number, y: number, r: number, who: 'walker' | 'vehicle') => boolean,
+  /** Whose floors: people on foot also stand on roads' asphalt and pavements. */
+  floorsFor: 'walker' | 'vehicle' = 'vehicle',
 ): MoveWorld {
   return {
     sizeX: city.width * tileSize,
@@ -261,10 +273,13 @@ export function moveWorldOf(
       // Model floors (platforms, kerbs, steps) stand on the ground: up to about a metre can be
       // stepped or climbed onto.
       const reach = y + Math.max(climb, FLOOR_STEP) - base.y;
-      const f = obstacles.floorAt?.(x, z, base.y, reach) ?? null;
-      return f !== null && f > base.y
-        ? { kind: base.kind === 'water' ? 'ground' : base.kind, y: f, network: base.network }
-        : base;
+      const f = obstacles.floorAt?.(x, z, base.y, reach, floorsFor) ?? null;
+      if (f !== null && f > base.y)
+        return { kind: base.kind === 'water' ? 'ground' : base.kind, y: f, network: base.network };
+      // On foot in the road: on its asphalt, which stands a few centimetres proud of the ground.
+      if (floorsFor === 'walker' && base.kind === 'ground' && ASPHALT_ON.has(base.network ?? ''))
+        return { ...base, y: base.y + ASPHALT };
+      return base;
     },
     hits: (x, z, y, r, who) =>
       obstacles.hits(x, z, y, r, who) || (extra?.(x, z, y, r, who) ?? false),
