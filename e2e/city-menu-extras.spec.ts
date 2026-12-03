@@ -8,6 +8,9 @@ import { CI_SLOWDOWN } from './tools';
  */
 
 test.beforeEach(async ({ page }) => {
+  // The Explorer preview stands still (it draws only when the look changes): turning a whole
+  // dressed Explorer every frame in software rendering would slow every click here.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.addInitScript(() => localStorage.setItem('city-builder:tutorial-done', '1'));
   await page.goto('./?seed=1665&size=64');
   await page.waitForFunction(() => window.__cityBuilder?.ready === true, undefined, {
