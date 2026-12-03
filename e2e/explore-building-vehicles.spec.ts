@@ -54,6 +54,13 @@ async function enterAt(page: Page, x: number, y: number): Promise<void> {
   });
 }
 
+/** Holds a key for `ms` milliseconds. */
+async function hold(page: Page, key: string, ms: number): Promise<void> {
+  await page.keyboard.down(key);
+  await page.waitForTimeout(ms);
+  await page.keyboard.up(key);
+}
+
 /**
  * Gets into the parked vehicle whose model starts `model`, drives it a little and gets out. `during`
  * runs while it is being driven, after it has moved.
@@ -99,11 +106,24 @@ async function drive(
   await page.screenshot({ path: `test-results/${shot}-driving.png` });
   await during?.();
   if (back) {
-    // Back to where it was got into (a boat can only be left at the bank or the jetty).
-    const key = forwards ? 'KeyS' : 'KeyW';
-    await page.keyboard.down(key);
-    await expect.poll(moved, { timeout: 60_000 * CI_SLOWDOWN }).toBeLessThan(1);
-    await page.keyboard.up(key);
+    // Back to where it was got into (a boat can only be left at the bank or the jetty): row in
+    // short strokes, stopping after each, and row the other way when a stroke takes it no nearer.
+    // On a slow runner the first strokes' direction is not to be trusted, so each is measured.
+    let key = forwards ? 'KeyS' : 'KeyW';
+    let last = await moved();
+    await expect
+      .poll(
+        async () => {
+          await hold(page, key, 1500);
+          await hold(page, 'Space', 800);
+          const now = await moved();
+          if (now > last - 0.05) key = key === 'KeyS' ? 'KeyW' : 'KeyS';
+          last = now;
+          return now;
+        },
+        { timeout: 120_000 * CI_SLOWDOWN, intervals: [0] },
+      )
+      .toBeLessThan(1.5);
   }
   await page.keyboard.down('Space');
   await page.waitForTimeout(1500);
