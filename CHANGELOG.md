@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.1.1](https://github.com/adrianeyre/city-builder/compare/v1.1.0...v1.1.1) (2026-12-03)
+
+### Bug Fixes
+
+* **explore:** stand still after a teleport, and read a run's highest point every frame ([91fa6ca](https://github.com/adrianeyre/city-builder/commit/91fa6caf74742a2901414b05e3760b08a5b0a9fa))
+
 ## [1.1.0](https://github.com/adrianeyre/city-builder/compare/v1.0.0...v1.1.0) (2026-12-03)
 
 ### Features
