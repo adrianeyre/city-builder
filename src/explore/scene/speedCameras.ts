@@ -128,6 +128,7 @@ export class SpeedCameraFlashes {
   }
 
   dispose(): void {
+    this.mesh?.dispose();
     this.material.dispose();
     this.geometry.dispose();
     this.root.removeFromParent();

@@ -16,6 +16,7 @@ import {
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
+  type InstancedMesh,
   type MeshStandardMaterial,
   type Texture,
 } from 'three';
@@ -422,6 +423,11 @@ export interface ExploreDebug {
    * off: a short ride can start and end between two reads of this state on a slow runner.
    */
   readonly ridden: { kind: string; top: number } | null;
+  /**
+   * The highest the Explorer has stood on foot since the last teleport (metres), kept every
+   * physics step: on a slow runner a bridge's crown can be crossed between two drawn frames.
+   */
+  readonly walkedTop: number;
   readonly rides: number;
   /** The aircraft being flown: off the ground, height above what is below, throttle and rotor. */
   readonly flight: { airborne: boolean; altitude: number; throttle: number; rotor: number } | null;
@@ -624,6 +630,7 @@ export class ExploreSession {
   private mounted: { creature: Creature; species: 'horse' | 'pony' } | null = null;
   private onRide: PlacedRide | null = null;
   private ridden: { kind: string; top: number } | null = null;
+  private walkedTop = -Infinity;
   /** The driven vehicle's blue lights and siren (an emergency vehicle's; both off in any other). */
   private beacons: Beacons = { lights: false, siren: null };
   /** The horn sounded last frame. */
@@ -2528,6 +2535,7 @@ export class ExploreSession {
         this.interiorMove ?? this.walk ?? this.move,
         h,
       );
+      this.walkedTop = Math.max(this.walkedTop, this.walker.y);
       // Pushing off (speeding up under the keys), not rolling free or down a ramp.
       if (gear) {
         const keys = intents.forward !== 0 || intents.right !== 0;
@@ -3658,6 +3666,7 @@ export class ExploreSession {
           }
         : null,
       ridden: this.ridden ? { ...this.ridden } : null,
+      walkedTop: this.walkedTop,
       rides: this.rides?.rides.length ?? 0,
       tile: this.endTile(),
       surface:
@@ -3974,6 +3983,7 @@ export class ExploreSession {
     this.walker.vx = 0;
     this.walker.vz = 0;
     this.walker.vy = 0;
+    this.walkedTop = this.walker.y;
     // Driving on the ground, the vehicle comes too, facing the same way and at rest.
     const d = this.mode === 'driving' ? this.driving : null;
     if (d) {
@@ -3995,6 +4005,11 @@ export class ExploreSession {
     this.running = false;
     window.removeEventListener('resize', this.onResize);
     this.input.dispose();
+    // Every InstancedMesh still in the scene frees its instance matrix and colour buffers (its
+    // geometry and material are freed by whoever owns them, below).
+    this.scene.traverse((o) => {
+      if ((o as InstancedMesh).isInstancedMesh) (o as InstancedMesh).dispose();
+    });
     this.instances?.dispose();
     this.signals?.dispose();
     this.cameras?.dispose();

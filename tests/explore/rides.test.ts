@@ -163,11 +163,37 @@ describe('drop tower', () => {
     expect(d.canLeave()).toBe(true);
   });
 
-  it('cannot be boarded while it is up the mast', () => {
+  it('boarded while it is up the mast, waits at the foot and gets on when it is back down', () => {
     const d = new DropRide(spec);
     run(d, DROP.wait + 2);
     expect(d.phase).toBe('rise');
+    expect(d.canBoard()).toBe(true);
+    expect(d.board(new Vector3(spec.board[0], 0, spec.board[2]))).toBe(true);
     expect(d.canBoard()).toBe(false);
+    expect(d.label).toMatch(/Waiting/);
+    expect(d.canLeave()).toBe(true);
+    // Standing at the foot of the mast while the gondola is up it.
+    expect(d.rider()!.seat).toBeNull();
+    expect(d.rider()!.at.y).toBeCloseTo(spec.board[1], 5);
+    // Round to the bottom again: on, and the next go takes them up and down.
+    run(d, DROP.rise + DROP.hold + 8);
+    expect(d.phase).toBe('wait');
+    expect(d.rider()!.seat).not.toBeNull();
+    let top = -Infinity;
+    run(d, DROP.wait + DROP.rise + DROP.hold + 8, () => {
+      top = Math.max(top, d.rider()!.at.y);
+    });
+    expect(top).toBeGreaterThan(spec.high[1] - 1.5);
+    expect(d.done).toBe(true);
+  });
+
+  it('the queue can be left before the gondola comes back', () => {
+    const d = new DropRide(spec);
+    run(d, DROP.wait + 2);
+    d.board(new Vector3(spec.board[0], 0, spec.board[2]));
+    d.leave();
+    expect(d.rider()).toBeNull();
+    expect(d.canBoard()).toBe(true);
   });
 });
 
