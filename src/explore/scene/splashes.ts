@@ -177,6 +177,9 @@ export class Splashes {
   }
 
   dispose(): void {
+    // An InstancedMesh's own dispose frees its instance matrix and colour buffers.
+    this.dropMesh.dispose();
+    this.ringMesh.dispose();
     this.dropMesh.geometry.dispose();
     (this.dropMesh.material as MeshStandardMaterial).dispose();
     this.ringMesh.geometry.dispose();

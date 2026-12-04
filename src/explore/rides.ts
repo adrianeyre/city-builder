@@ -305,6 +305,8 @@ export class DropRide implements RideState {
   y: number;
   private vy = 0;
   private seat: RideSeat | null = null;
+  /** Waiting at the foot of the mast for the gondola to come back down, for this seat. */
+  private queued: RideSeat | null = null;
   private rode = false;
   done = false;
 
@@ -326,6 +328,13 @@ export class DropRide implements RideState {
     switch (this.phase) {
       case 'wait':
         this.y = low[1];
+        // Someone waiting at the foot of the mast gets on as the gondola comes down, with time
+        // to sit down before it sets off.
+        if (this.queued) {
+          this.seat = this.queued;
+          this.queued = null;
+          this.t = Math.min(this.t, DROP.wait - 3);
+        }
         if (this.t >= DROP.wait) this.next('rise');
         break;
       case 'rise':
@@ -381,41 +390,63 @@ export class DropRide implements RideState {
     ];
   }
 
+  /**
+   * Whether the Explorer can get on: always, unless on already. While the gondola is up the mast
+   * (or about to set off) they wait at its foot and get on when it is back down.
+   */
   canBoard(): boolean {
-    return this.seat === null && this.phase === 'wait' && this.t < DROP.wait - 1.5;
+    return this.seat === null && this.queued === null;
   }
 
   board(near: Vector3): boolean {
     if (!this.canBoard()) return false;
     let gap = Infinity;
+    let nearest: RideSeat | null = null;
     for (const s of this.spec.seats) {
       const d = v3(s.at).setY(this.y).distanceTo(near.clone().setY(this.y));
       if (d < gap) {
         gap = d;
-        this.seat = s;
+        nearest = s;
       }
     }
+    if (!nearest) return false;
+    if (this.phase === 'wait' && this.t < DROP.wait - 1.5) this.seat = nearest;
+    else this.queued = nearest;
     this.rode = false;
     this.done = false;
-    return this.seat !== null;
+    return true;
   }
 
   rider(): RiderPose | null {
+    if (this.queued) {
+      // At the foot of the mast, by their seat, facing it.
+      const at = v3(this.spec.board);
+      const seat = v3(this.queued.at);
+      return {
+        at,
+        turn: yawTurn(Math.atan2(seat.x - at.x, seat.z - at.z)),
+        seat: null,
+        eye: 1.6,
+        hidden: false,
+      };
+    }
     if (!this.seat) return null;
     const at = v3(this.seat.at).add(new Vector3(0, this.offset, 0));
     return { at, turn: yawTurn(this.seat.yaw), seat: SEATS.harness, eye: 0.75, hidden: false };
   }
 
   canLeave(): boolean {
-    return this.seat !== null && this.phase === 'wait';
+    return this.queued !== null || (this.seat !== null && this.phase === 'wait');
   }
 
   leave(): void {
     this.seat = null;
+    this.queued = null;
     this.done = false;
   }
 
   get label(): string {
+    if (this.queued) return 'Waiting for the drop tower · E: leave the queue';
     return this.canLeave() ? 'E: get off' : 'Riding the drop tower';
   }
 }

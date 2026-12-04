@@ -137,7 +137,10 @@ export class SignalLamps {
   }
 
   dispose(): void {
-    for (const { mesh } of this.meshes) (mesh.material as MeshBasicMaterial).dispose();
+    for (const { mesh } of this.meshes) {
+      mesh.dispose();
+      (mesh.material as MeshBasicMaterial).dispose();
+    }
     this.geometry.dispose();
     this.ball.dispose();
     this.root.removeFromParent();

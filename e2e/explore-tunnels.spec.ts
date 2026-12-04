@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ASPHALT } from '../src/explore/walker';
 import { CI_SLOWDOWN } from './tools';
 import {
   EAST_ENTRANCE,
@@ -81,5 +82,6 @@ test('the entrance is an open arch, and the tunnel leads out of the far end', as
   const out = await debug(page);
   expect(out.surface).toBe('ground');
   expect(out.tile.y).toBe(ROAD_Y);
-  expect(out.position.y).toBeCloseTo(EAST_LEVEL * STEP, 1);
+  // On foot the Explorer stands on the road's asphalt, a few centimetres proud of the ground.
+  expect(out.position.y).toBeCloseTo(EAST_LEVEL * STEP + ASPHALT, 1);
 });

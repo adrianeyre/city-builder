@@ -381,6 +381,7 @@ class FanCrowd {
 
   dispose(): void {
     for (const mesh of this.meshes) {
+      mesh.dispose();
       mesh.geometry.dispose();
       mesh.removeFromParent();
     }

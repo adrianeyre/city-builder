@@ -694,6 +694,8 @@ export function buildInterior(
       fish?.dispose();
       root.traverse((o) => {
         const mesh = o as Mesh;
+        // An InstancedMesh's own dispose frees its instance matrix and colour buffers.
+        if ((o as InstancedMesh).isInstancedMesh) (o as InstancedMesh).dispose();
         if (mesh.isMesh) mesh.geometry.dispose();
       });
       for (const m of own) m.dispose();

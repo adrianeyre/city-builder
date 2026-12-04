@@ -71,19 +71,6 @@ async function runFrom(
     ([x, y, a]) => window.__cityBuilder!.exploreTeleport(x!, y!, a!, -0.25),
     [corner.x + u - 0.5, corner.y + v - 0.5, yaw],
   );
-  // The highest point is kept in the page every frame: reads from here, a quarter of a second
-  // apart on a slow runner, can fall either side of a bridge's crown.
-  await page.evaluate(() => {
-    const w = window as unknown as { __runTop: number; __running: boolean };
-    w.__runTop = 0;
-    w.__running = true;
-    const frame = (): void => {
-      const y = window.__cityBuilder?.explore()?.position.y ?? 0;
-      w.__runTop = Math.max(w.__runTop, y);
-      if (w.__running) requestAnimationFrame(frame);
-    };
-    requestAnimationFrame(frame);
-  });
   await page.keyboard.down('Shift');
   await page.keyboard.down('KeyW');
   // Paced as before (each read takes a moment), so each run goes as far as it did.
@@ -93,12 +80,9 @@ async function runFrom(
   }
   await page.keyboard.up('KeyW');
   await page.keyboard.up('Shift');
-  const top = await page.evaluate(() => {
-    const w = window as unknown as { __runTop: number; __running: boolean };
-    w.__running = false;
-    return w.__runTop;
-  });
-  const p = (await debug(page)).position;
+  // The highest point is kept by Explore every physics step since the teleport: on a slow runner
+  // a bridge's crown is crossed between two drawn frames, let alone two reads from here.
+  const { position: p, walkedTop: top } = await debug(page);
   return { u: p.x / 13 - corner.x, v: p.z / 13 - corner.y, top };
 }
 
