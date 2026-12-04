@@ -75,7 +75,11 @@ jobs:
     outputs:
       explore-shards: ${{ steps.explore.outputs.shards }}
     steps:
+      # The whole history and its tags, which the release plan reads on main (see below).
       - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && '0' || '1' }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v6.1.1
       - uses: actions/setup-node@v7.1.0
         with:
@@ -89,6 +93,13 @@ jobs:
         with:
           path: public/atlas
           key: atlas-${{ hashFiles('assets/sprites/**', 'scripts/build-atlas.ts', 'scripts/lib/pack.ts', 'scripts/lib/atlas.ts', 'scripts/lib/encode-page.ts', 'pnpm-lock.yaml') }}
+      # On main this build is what `deploy` publishes, but the version and changelog it should show
+      # land afterwards, in release.yml's `[skip ci]` release commit, which is never built. So the
+      # release this commit becomes is written into package.json and CHANGELOG.md first, exactly as
+      # release.yml will commit them (scripts/release/stamp.ts; no token, nothing committed).
+      - name: Stamp the release this commit becomes
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node scripts/release/stamp.ts
       - name: Build
         run: pnpm build
       - name: Check load budgets (PRD §6.4)
