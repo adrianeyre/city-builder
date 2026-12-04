@@ -248,6 +248,10 @@ test('walks a set route and ends on the expected tile', async ({ page }) => {
 test('the Explorer panel: choose a Figure and Outfit, kept after a reload, and accessible', async ({
   page,
 }) => {
+  // Every choice redraws the live 3D preview, which takes 5 to 10 seconds on CI's runners (they
+  // draw in software); the twenty or so choices, the axe scan and the reload need more than the
+  // default 90 seconds.
+  test.setTimeout(120_000 * CI_SLOWDOWN);
   await open(page);
   await page.getByTestId('explorer-panel-open').click();
   const panel = page.getByTestId('explorer-panel');
