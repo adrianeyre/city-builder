@@ -8,6 +8,7 @@ import { Box3, type Mesh, type Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   createAnimal,
+  riddenVariant,
   SPECIES_INFO,
   VARIANTS,
   type Motion,
@@ -205,4 +206,38 @@ describe('fauna', () => {
     expect(cacheSize()).toBe(before);
     expect(b.root.parent).toBeNull();
   });
+});
+
+describe('a horse saddled to ride', () => {
+  it('keeps its own coat, saddled and bridled, whatever it was', () => {
+    expect(riddenVariant('horse', 'grey', 1)).toBe('grey-tacked');
+    expect(riddenVariant('pony', 'bay', 1)).toBe('bay-tacked');
+    // Already in a race or police saddle: kept.
+    expect(riddenVariant('horse', 'black-saddled', 1)).toBe('black-saddled');
+    expect(riddenVariant('horse', 'police', 4)).toMatch(/police$/);
+    // A horse whose coat its seed picks gets the same coat saddled.
+    for (let seed = 0; seed < 12; seed++) {
+      const own = createAnimal('horse', seed);
+      const ridden = riddenVariant('horse', undefined, seed);
+      if (!/saddled|police/.test(own.variant)) expect(ridden).toBe(`${own.variant}-tacked`);
+      own.dispose();
+    }
+    // Not a horse: as it was.
+    expect(riddenVariant('cow', 'hereford', 1)).toBe('hereford');
+  });
+
+  for (const species of ['horse', 'pony'] as const) {
+    it(`${species}: builds saddled, the same size, within budget`, () => {
+      const plain = createAnimal(species, 3, 'chestnut');
+      const tacked = createAnimal(species, 3, 'chestnut-tacked');
+      expect(tacked.variant).toBe('chestnut-tacked');
+      expect(tacked.height).toBeCloseTo(plain.height, 1);
+      expect(triangles(tacked.root)).toBeGreaterThan(triangles(plain.root));
+      expect(triangles(tacked.root)).toBeLessThan(budget(species));
+      for (let i = 0; i < 30; i++) tacked.update(1 / 30, 'run', 8, i / 30);
+      expect(finite(tacked.root)).toBe(true);
+      plain.dispose();
+      tacked.dispose();
+    });
+  }
 });

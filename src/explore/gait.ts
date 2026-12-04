@@ -37,6 +37,9 @@ export interface Pose {
   /** Each leg out to its side (positive away from the body): a skater's push, a straddle. */
   readonly spreadL?: number;
   readonly spreadR?: number;
+  /** Each shin back in under its knee (positive towards the body): legs round a horse's barrel. */
+  readonly tuckL?: number;
+  readonly tuckR?: number;
 }
 
 export const STANDING: Pose = {

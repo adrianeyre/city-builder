@@ -29,7 +29,8 @@ import { spotMask } from './textures';
 import { numberCloth } from './tack';
 
 export type HorseCoat = 'bay' | 'black' | 'grey' | 'chestnut';
-export type HorseTack = 'none' | 'race' | 'police';
+/** A racehorse's number cloth, a police horse's, or a hack's plain saddle for riding out. */
+export type HorseTack = 'none' | 'race' | 'police' | 'riding';
 
 interface Coat {
   body: Color;
@@ -529,7 +530,7 @@ function tail(P: Pt, R: Rd, bones: BoneList, hair: Color, pony: boolean): Buffer
   });
 }
 
-/** Bridle, saddle and cloth for a racehorse or a police horse. */
+/** Bridle, saddle and cloth for a racehorse, a police horse or a horse ridden out. */
 function tackParts(
   field: ReturnType<typeof sculpt>['field'],
   P: Pt,
@@ -549,7 +550,8 @@ function tackParts(
     list.push(g);
     parts.set(m, list);
   };
-  const strap = kind === 'police' ? srgb(0x1a1410) : srgb(0x2a1a10);
+  const strap =
+    kind === 'police' ? srgb(0x1a1410) : kind === 'riding' ? srgb(0x4a2c18) : srgb(0x2a1a10);
   const head = bones.of('head');
   // Noseband, browband, headpiece and throatlatch, and cheekpieces down to the bit.
   const headAxis = new Vector3(0, -0.27, 0.27).normalize();
@@ -660,17 +662,33 @@ function tackParts(
   }
 
   // Saddle cloth and saddle over the back.
-  const cloth = numberCloth(kind === 'police' ? 0 : number, kind);
+  const cloth = numberCloth(kind === 'race' ? number : 0, kind);
   const owned: Array<{ dispose(): void }> = [leather];
   if (cloth.texture) owned.push(cloth.texture);
   owned.push(cloth.material);
-  const zFront = kind === 'police' ? 0.36 : 0.32;
-  const zBack = kind === 'police' ? -0.22 : -0.1;
+  // The police and riding saddles are full-size; a race saddle is a scrap of leather.
+  const full = kind !== 'race';
+  const zFront = full ? 0.36 : 0.32;
+  const zBack = full ? -0.22 : -0.1;
   add(
     cloth.material,
-    drape(field, P, R, bones, zFront, zBack, kind === 'police' ? 0.42 : 0.36, R(0.008), true),
+    drape(
+      field,
+      P,
+      R,
+      bones,
+      zFront,
+      zBack,
+      full ? 0.42 : 0.36,
+      R(0.008),
+      true,
+      undefined,
+      0,
+      kind === 'riding' ? 7 : 12,
+    ),
   );
-  const seatColour = kind === 'police' ? srgb(0x2a1b12) : srgb(0x1a1a1a);
+  const seatColour =
+    kind === 'police' ? srgb(0x2a1b12) : kind === 'riding' ? srgb(0x5b3418) : srgb(0x1a1a1a);
   add(
     leather,
     drape(
@@ -679,16 +697,18 @@ function tackParts(
       R,
       bones,
       zFront - 0.05,
-      zBack + (kind === 'police' ? 0.06 : 0.1),
-      kind === 'police' ? 0.15 : 0.12,
-      R(kind === 'police' ? 0.04 : 0.018),
+      zBack + (full ? 0.06 : 0.1),
+      full ? 0.15 : 0.12,
+      R(full ? 0.04 : 0.018),
       false,
       seatColour,
       R(0.012),
     ),
   );
-  if (kind === 'police') {
-    // Girth and stirrups hanging either side.
+  if (full) {
+    // Girth and stirrups hanging either side: a police rider's short, a hack's long enough for the
+    // Explorer's feet at the bottom of the barrel.
+    const leathers = kind === 'riding' ? 0.36 : 0.22;
     add(
       leather,
       band(
@@ -709,7 +729,7 @@ function tackParts(
       const leatherStrap = loft(
         [
           { p: top, w: R(0.015), h: R(0.004) },
-          { p: [top[0] + side * 0.03, top[1] - 0.22, top[2]], w: R(0.015), h: R(0.004) },
+          { p: [top[0] + side * 0.03, top[1] - leathers, top[2]], w: R(0.015), h: R(0.004) },
         ],
         { radial: 4, steps: 1, side: [0, 0, 1], colour: strap, skin: bones.of('chest') },
       );
@@ -720,7 +740,7 @@ function tackParts(
           return {
             p: [
               top[0] + side * 0.012,
-              top[1] - 0.27 + Math.cos(a) * 0.045,
+              top[1] - leathers - 0.05 + Math.cos(a) * 0.045,
               top[2] + Math.sin(a) * 0.05,
             ] as Vec3,
             w: R(0.005),
@@ -764,8 +784,9 @@ function drape(
   colour = new Color(1, 1, 1),
   /** How far off the coat the underside sits (a saddle lies on top of its cloth). */
   base = 0,
+  /** Rows from front to back: fewer for a plain cloth, with no painting to show. */
+  rows = 12,
 ): BufferGeometry {
-  const rows = 12;
   const cols = 24;
   const pos: number[] = [];
   const uv: number[] = [];

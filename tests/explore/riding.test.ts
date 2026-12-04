@@ -1,10 +1,13 @@
 /**
  * The Explorer on a bicycle or a motorbike sits on the model's own seat: hips on the saddle, hands
- * on the grips, feet on the pedals or pegs, and stays there as the vehicle pitches and rolls.
+ * on the grips, feet on the pedals or pegs, and stays there as the vehicle pitches and rolls. On a
+ * horse the legs go round its barrel, feet in the stirrups.
  */
-import { Euler, Matrix4, Vector3 } from 'three';
+import { Euler, Matrix4, Object3D, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_BUILD } from '../../src/explore/scene/figure';
+import { SPECIES_INFO } from '../../src/explore/scene/fauna';
+import { DEFAULT_BUILD, JOINT_PARENT, poseJoints } from '../../src/explore/scene/figure';
+import { horseSeat } from '../../src/explore/scene/racing';
 import { rideFor, ridePose, riderPlacement, twoBone } from '../../src/explore/riding';
 
 describe('seats measured from each model', () => {
@@ -93,5 +96,79 @@ describe('the rider stays on the seat', () => {
     expect(at.rx).toBeCloseTo(-0.25);
     expect(at.ry).toBeCloseTo(-1.2);
     expect(at.rz).toBeCloseTo(-0.12);
+  });
+});
+
+describe('on horseback', () => {
+  /** The Figure's joints posed on `seat` over a horse at the origin facing +z: world positions. */
+  function posed(seat: ReturnType<typeof horseSeat>): Map<string, Vector3> {
+    const r = ridePose(seat, DEFAULT_BUILD, 0);
+    const root = new Object3D();
+    root.position.set(-r.side, r.z, r.f);
+    const joints = new Map<string, Object3D>();
+    for (const [name, parent] of Object.entries(JOINT_PARENT)) {
+      const o = new Object3D();
+      const at = DEFAULT_BUILD.joints[name]!;
+      const from = parent ? DEFAULT_BUILD.joints[parent]! : [0, 0, 0];
+      o.position.set(at[0] - from[0]!, at[1] - from[1]!, at[2] - from[2]!);
+      joints.set(name, o);
+    }
+    for (const [name, parent] of Object.entries(JOINT_PARENT))
+      (parent ? joints.get(parent)! : root).add(joints.get(name)!);
+    poseJoints((n) => joints.get(n), r.pose, null, DEFAULT_BUILD);
+    root.updateMatrixWorld(true);
+    return new Map([...joints].map(([n, o]) => [n, o.getWorldPosition(new Vector3())]));
+  }
+
+  /**
+   * How far the horse's body reaches each side of its spine at height `y`, round the saddle
+   * (measured from the horse model): widest through the barrel, narrowing to the belly.
+   */
+  const FLANK: readonly [number, number][] = [
+    [1.0, 0.17],
+    [1.15, 0.265],
+    [1.3, 0.28],
+    [1.45, 0.25],
+  ];
+  const flank = (y: number): number => {
+    if (y <= FLANK[0]![0]) return FLANK[0]![1];
+    for (let k = 1; k < FLANK.length; k++) {
+      const [y1, w1] = FLANK[k]!;
+      const [y0, w0] = FLANK[k - 1]!;
+      if (y <= y1) return w0 + ((w1 - w0) * (y - y0)) / (y1 - y0);
+    }
+    return FLANK.at(-1)![1];
+  };
+
+  it('sits the Explorer astride, legs round the barrel and feet in the stirrups', () => {
+    const at = posed(horseSeat(SPECIES_INFO.horse.height, false));
+    for (const side of ['l', 'r']) {
+      const hip = at.get(`hip_${side}`)!;
+      const knee = at.get(`knee_${side}`)!;
+      const ankle = at.get(`ankle_${side}`)!;
+      // Hips on the saddle (its top about 1.65 m up), not in the horse.
+      expect(hip.y).toBeGreaterThan(1.65);
+      expect(hip.y).toBeLessThan(1.8);
+      // Knees and feet out beside the horse, not through it, and not stuck out like wings.
+      expect(Math.abs(knee.x), side).toBeGreaterThan(flank(knee.y) + 0.03);
+      expect(Math.abs(ankle.x), side).toBeGreaterThan(flank(ankle.y) + 0.03);
+      expect(Math.abs(ankle.x), side).toBeLessThan(0.5);
+      // Feet down by the bottom of the barrel, where the stirrup irons hang (about 1.1 m).
+      expect(ankle.y, side).toBeGreaterThan(0.95);
+      expect(ankle.y, side).toBeLessThan(1.25);
+      expect(knee.y).toBeLessThan(hip.y);
+      expect(ankle.y).toBeLessThan(knee.y);
+    }
+    // Hands forward on the reins over the withers.
+    const wrist = at.get('wrist_l')!;
+    expect(wrist.z).toBeGreaterThan(0.2);
+    expect(wrist.y).toBeGreaterThan(1.5);
+  });
+
+  it('crouches a jockey higher, in shorter stirrups', () => {
+    const jockey = posed(horseSeat(SPECIES_INFO.horse.height, true));
+    const rider = posed(horseSeat(SPECIES_INFO.horse.height, false));
+    expect(jockey.get('hip_l')!.y).toBeGreaterThan(rider.get('hip_l')!.y + 0.1);
+    expect(jockey.get('ankle_l')!.y).toBeGreaterThan(rider.get('ankle_l')!.y);
   });
 });

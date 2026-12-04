@@ -213,6 +213,8 @@ export class Race {
   private rand: () => number;
   /** How many races have been run. */
   races = 0;
+  /** The gap in the outer rail to ride off the course through, if one was cut (world metres). */
+  gap: RailGap | null = null;
 
   constructor(course: Course, horses: readonly { seed: number; coat: string }[], seed = 0) {
     this.course = course;
@@ -316,4 +318,109 @@ export class Race {
   where(r: Runner): { x: number; z: number; yaw: number } {
     return courseAt(this.course, r.s, r.lane);
   }
+}
+
+/**
+ * Where a point is against a course: `s` round it (of the nearest point on its middle) and `out`
+ * metres out from the middle (positive outwards, away from the infield).
+ */
+export function courseFrame(course: Course, x: number, z: number): { s: number; out: number } {
+  const { points, at, length } = course;
+  const m = middleOf(course);
+  let best = Infinity;
+  let s = 0;
+  let px = 0;
+  let pz = 0;
+  for (let i = 0; i < points.length; i++) {
+    const a = points[i]!;
+    const b = points[(i + 1) % points.length]!;
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const len2 = dx * dx + dz * dz || 1;
+    const t = Math.min(1, Math.max(0, ((x - a.x) * dx + (z - a.z) * dz) / len2));
+    const qx = a.x + dx * t;
+    const qz = a.z + dz * t;
+    const d = Math.hypot(x - qx, z - qz);
+    if (d < best) {
+      best = d;
+      s = at[i]! + Math.sqrt(len2) * t;
+      px = qx;
+      pz = qz;
+    }
+  }
+  const outwards = Math.hypot(x - m.x, z - m.z) >= Math.hypot(px - m.x, pz - m.z);
+  return { s: s % length, out: outwards ? best : -best };
+}
+
+/**
+ * A gap cut in a course's outer rail (and the hedge along it), to ride off the course through: its
+ * middle `s` round the course, `half` its half-length along it, and `from` to `to` how far out
+ * from the course's middle it cuts (metres).
+ */
+export interface RailGap {
+  readonly s: number;
+  readonly half: number;
+  readonly from: number;
+  readonly to: number;
+}
+
+/** Whether a point (as `courseFrame` has it) is in a rail gap. */
+export function inRailGap(course: Course, gap: RailGap, f: { s: number; out: number }): boolean {
+  if (f.out < gap.from || f.out > gap.to) return false;
+  const L = course.length;
+  let ds = Math.abs(f.s - gap.s) % L;
+  if (ds > L / 2) ds = L - ds;
+  return ds <= gap.half;
+}
+
+/** Rail gaps: wide enough to ride a horse through, and how far clear beyond it must be (metres). */
+export const RAIL_GAP = { half: 3.2, inside: 1, outside: 2.6, clear: 9 } as const;
+
+/**
+ * Where to cut a gap in a course's outer rail: the place where nothing but the rail and the hedge
+ * (`cut` things, which the gap takes out) stands across the way out for `RAIL_GAP.clear` metres
+ * beyond it, nearest the edge of the ground (`bounds`), so the rider is soon out into the city.
+ * `things` are what stands at body height round the course; null when there is nowhere clear.
+ */
+export function chooseRailGap(
+  course: Course,
+  things: readonly { x: number; z: number; cut: boolean }[],
+  bounds: { minX: number; maxX: number; minZ: number; maxZ: number },
+): RailGap | null {
+  const from = course.width / 2 - RAIL_GAP.inside;
+  const to = course.width / 2 + RAIL_GAP.outside;
+  // Only what is out beyond the inside of the outer rail matters.
+  const frames = things
+    .map((t) => ({ ...courseFrame(course, t.x, t.z), cut: t.cut }))
+    .filter((f) => f.out >= from);
+  let best: RailGap | null = null;
+  let bestExit = Infinity;
+  for (let i = 0; i < course.points.length; i++) {
+    const s = course.at[i]!;
+    const gap: RailGap = { s, half: RAIL_GAP.half, from, to };
+    // Anything in the way: in the gap and not to be cut, or beyond it in the way out.
+    const wide: RailGap = { s, half: RAIL_GAP.half + 0.5, from, to: to + RAIL_GAP.clear };
+    let blocked = false;
+    for (const f of frames) {
+      if (!inRailGap(course, wide, f)) continue;
+      if (f.cut && f.out <= to) continue;
+      blocked = true;
+      break;
+    }
+    if (blocked) continue;
+    // How far it is from the gap straight out to the edge of the ground.
+    const a = courseAt(course, s, to);
+    const b = courseAt(course, s, to + 1);
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const exit = Math.min(
+      dx > 1e-6 ? (bounds.maxX - a.x) / dx : dx < -1e-6 ? (bounds.minX - a.x) / dx : Infinity,
+      dz > 1e-6 ? (bounds.maxZ - a.z) / dz : dz < -1e-6 ? (bounds.minZ - a.z) / dz : Infinity,
+    );
+    if (exit < bestExit) {
+      bestExit = exit;
+      best = gap;
+    }
+  }
+  return best;
 }

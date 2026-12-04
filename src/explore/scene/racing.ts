@@ -33,7 +33,10 @@ const SILKS = [
 
 /**
  * How someone sits a horse of height `height` (metres to the top of its head): a jockey crouched
- * high in short stirrups, hands up the neck; or the Explorer sat deep in the saddle, legs long.
+ * high in short stirrups, hands up the neck; or the Explorer sat deep in the saddle, feet in the
+ * stirrups and hands low on the reins over the withers, legs out round the barrel (about 0.28 m
+ * each side of the spine at its widest, narrowing to the belly) and down the flanks, not through
+ * the horse.
  */
 export function horseSeat(
   height: number,
@@ -52,10 +55,12 @@ export function horseSeat(
       }
     : {
         style: 'astride',
-        hip: [0.08 * k, saddle + 0.06],
-        grips: [0.45 * k, saddle + 0.2],
-        feet: [0.12 * k, saddle - 0.72 * k],
+        hip: [0.06 * k, saddle + 0.1],
+        grips: [0.42 * k, saddle + 0.16],
+        feet: [0.14 * k, saddle - 0.52 * k],
         side: 0,
+        spread: 0.56,
+        tuck: 0.3,
       };
 }
 

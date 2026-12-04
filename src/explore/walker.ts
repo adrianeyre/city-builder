@@ -110,6 +110,30 @@ export function standAt(
   return s;
 }
 
+/**
+ * The nearest spot to (x, z) where the walker may stand (feet about `y`): there if it may stand
+ * there, else searched outwards in rings to `reach` metres; null when there is none. For someone
+ * put where a body cannot be (inside a Building at the start, up on a horse that stood by a rail).
+ */
+export function freeSpotNear(
+  world: MoveWorld,
+  x: number,
+  z: number,
+  y: number,
+  reach: number,
+): { x: number; z: number; y: number } | null {
+  const here = standAt(world, x, z, y + 0.5);
+  if (here) return { x, z, y: here.y };
+  for (let r = 0.5; r < reach; r += 0.5)
+    for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
+      const px = x + Math.cos(a) * r;
+      const pz = z + Math.sin(a) * r;
+      const s = standAt(world, px, pz, y + 0.6);
+      if (s) return { x: px, z: pz, y: s.y };
+    }
+  return null;
+}
+
 /** Directions round a body, for `clearOfSteps`. */
 const AROUND = Array.from({ length: 8 }, (_, k) => {
   const a = (k / 8) * Math.PI * 2;

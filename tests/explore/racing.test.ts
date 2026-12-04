@@ -1,9 +1,18 @@
 /**
- * Horse racing (`racing.ts`): the course round a racecourse's ring of turf, and a race meeting's
- * line-up, two-lap race and trot back to the start.
+ * Horse racing (`racing.ts`): the course round a racecourse's ring of turf, a race meeting's
+ * line-up, two-lap race and trot back to the start, and the gap in the outer rail to ride out by.
  */
 import { describe, expect, it } from 'vitest';
-import { courseAt, courseFromRing, Race, RACE } from '../../src/explore/racing';
+import {
+  chooseRailGap,
+  courseAt,
+  courseFrame,
+  courseFromRing,
+  inRailGap,
+  Race,
+  RACE,
+  RAIL_GAP,
+} from '../../src/explore/racing';
 
 /** A ring of track `inner` to `outer` metres from (50, 40), as triangles. */
 function ring(inner: number, outer: number, steps = 64): number[] {
@@ -84,5 +93,74 @@ describe('a race meeting', () => {
     const lanes = new Set(race.runners.map((r) => r.lane));
     expect(lanes.size).toBeGreaterThan(1);
     for (const r of race.runners) expect(Math.abs(r.lane)).toBeLessThan(course.width / 2);
+  });
+});
+
+describe('the gap in the outer rail', () => {
+  const course = courseFromRing(ring(20, 27), 0)!;
+  const half = course.width / 2;
+  /** Things every 0.5 m round the course `out` metres from its middle. */
+  const round = (out: number, cut: boolean) =>
+    Array.from({ length: Math.ceil(course.length / 0.5) }, (_, k) => {
+      const p = courseAt(course, k * 0.5, out);
+      return { x: p.x, z: p.z, cut };
+    });
+  // The ground the racecourse stands on: its ring runs out to about 33 by 24 metres round
+  // (50, 40), so its long ends come nearest the edge.
+  const bounds = { minX: 10, maxX: 90, minZ: 0, maxZ: 80 };
+
+  it('knows where a point is round the course and how far out', () => {
+    for (const [s, out] of [
+      [10, 0],
+      [60, 3],
+      [120, -2.5],
+    ] as const) {
+      const p = courseAt(course, s, out);
+      const f = courseFrame(course, p.x, p.z);
+      expect(f.s).toBeCloseTo(s, 0);
+      expect(f.out).toBeCloseTo(out, 1);
+    }
+  });
+
+  it('is cut through the outer rail and the hedge, not the inner rail', () => {
+    const things = [...round(half - 0.4, true), ...round(-half + 0.4, true)];
+    const gap = chooseRailGap(course, things, bounds)!;
+    expect(gap).not.toBeNull();
+    expect(gap.half).toBe(RAIL_GAP.half);
+    // Through the outer rail...
+    expect(inRailGap(course, gap, { s: gap.s, out: half - 0.4 })).toBe(true);
+    expect(inRailGap(course, gap, { s: gap.s, out: half + 2 })).toBe(true);
+    // ...wide enough for a horse, and nowhere near the inner rail or the rest of the outer one.
+    expect(inRailGap(course, gap, { s: gap.s + 2.5, out: half })).toBe(true);
+    expect(inRailGap(course, gap, { s: gap.s, out: -half + 0.4 })).toBe(false);
+    expect(inRailGap(course, gap, { s: gap.s + 10, out: half })).toBe(false);
+  });
+
+  it('opens where the way out is clear, nearest the edge of the ground', () => {
+    // A wall all round outside the hedge but for one stretch: the gap is there.
+    const opening = 40;
+    const wall = round(half + RAIL_GAP.outside + 2, false).filter((t) => {
+      const f = courseFrame(course, t.x, t.z);
+      return Math.abs(f.s - opening) > 8;
+    });
+    const gap = chooseRailGap(course, [...round(half - 0.4, true), ...wall], bounds)!;
+    expect(Math.abs(gap.s - opening)).toBeLessThan(4);
+    // With nothing in the way anywhere, it is cut nearest the edge: the ring's long ends (x).
+    const open = chooseRailGap(course, round(half - 0.4, true), bounds)!;
+    const p = courseAt(course, open.s, half);
+    expect(Math.min(p.x - bounds.minX, bounds.maxX - p.x)).toBeLessThan(
+      Math.min(p.z - bounds.minZ, bounds.maxZ - p.z),
+    );
+  });
+
+  it('is not cut where there is no way out', () => {
+    const wall = round(half + RAIL_GAP.outside + 2, false);
+    expect(chooseRailGap(course, [...round(half - 0.4, true), ...wall], bounds)).toBeNull();
+  });
+
+  it('runs round the course past its start', () => {
+    const gap = { s: 1, half: 3, from: 2, to: 6 };
+    expect(inRailGap(course, gap, { s: course.length - 1, out: 4 })).toBe(true);
+    expect(inRailGap(course, gap, { s: course.length - 3, out: 4 })).toBe(false);
   });
 });
