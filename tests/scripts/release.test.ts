@@ -20,6 +20,7 @@ import {
   withNotes,
   withVersion,
 } from '../../scripts/release/publish.ts';
+import { stampRelease } from '../../scripts/release/stamp.ts';
 
 const root = join(import.meta.dirname, '..', '..');
 
@@ -284,5 +285,30 @@ describe('scripts/release/plan.ts, end to end', () => {
     git(clone, 'tag', 'v1.1.0');
     git(clone, 'remote', 'set-url', 'origin', 'https://github.com/owner/repo');
     expect(await planRelease({ cwd: clone, env: gitEnv })).toBeUndefined();
+  }, 60_000);
+});
+
+describe('scripts/release/stamp.ts', () => {
+  it('writes the planned version and notes into the working tree, committing nothing', async () => {
+    const { clone, head } = await releasedOnce();
+    git(clone, 'remote', 'set-url', 'origin', 'https://github.com/owner/repo');
+    expect(await stampRelease({ cwd: clone, env: gitEnv })).toBe('1.1.0');
+    const pkg = JSON.parse(await readFile(join(clone, 'package.json'), 'utf8')) as {
+      version: string;
+    };
+    expect(pkg.version).toBe('1.1.0');
+    const changelog = await readFile(join(clone, 'CHANGELOG.md'), 'utf8');
+    expect(changelog).toMatch(/^## \[Unreleased\]\n\n## \[?1\.1\.0/m);
+    expect(changelog).toContain('a wall clock');
+    expect(git(clone, 'rev-parse', 'HEAD')).toBe(head);
+    expect(git(clone, 'tag', '--list')).toBe('v1.0.0');
+  }, 60_000);
+
+  it('changes nothing when there is nothing to release', async () => {
+    const { clone } = await releasedOnce();
+    git(clone, 'tag', 'v1.1.0');
+    git(clone, 'remote', 'set-url', 'origin', 'https://github.com/owner/repo');
+    expect(await stampRelease({ cwd: clone, env: gitEnv })).toBeUndefined();
+    expect(git(clone, 'status', '--porcelain')).toBe('');
   }, 60_000);
 });
