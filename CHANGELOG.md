@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.3.1](https://github.com/adrianeyre/city-builder/compare/v1.3.0...v1.3.1) (2026-12-04)
+
+### Bug Fixes
+
+* **explore:** fix the four 3D tests failing on main's CI ([0d85dab](https://github.com/adrianeyre/city-builder/commit/0d85dab5d23ec1131b0f82016e295a7e648b58c9))
+
 ## [1.3.0](https://github.com/adrianeyre/city-builder/compare/v1.2.0...v1.3.0) (2026-12-03)
 
 ### Features
