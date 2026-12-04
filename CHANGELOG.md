@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.4.0](https://github.com/adrianeyre/city-builder/compare/v1.3.3...v1.4.0) (2026-12-04)
+
+### Features
+
+* **explore:** ride the racecourse horse off the course, sat properly ([ad50356](https://github.com/adrianeyre/city-builder/commit/ad50356ebf76a8c4a08f83ba2c0da438ec9e0364))
+
 ## [1.3.3](https://github.com/adrianeyre/city-builder/compare/v1.3.2...v1.3.3) (2026-12-04)
 
 ### Bug Fixes
