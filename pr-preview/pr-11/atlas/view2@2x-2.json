@@ -1,0 +1,374 @@
+{
+  "frames": {
+    "buildings/castle_l1_4x4_a_r2": {
+      "frame": {
+        "x": 2068,
+        "y": 2146,
+        "w": 1024,
+        "h": 656
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 656
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 656
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/clocktower_l1_2x2_a_r2": {
+      "frame": {
+        "x": 776,
+        "y": 2146,
+        "w": 512,
+        "h": 660
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 660
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 660
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/column_l1_2x2_a_r2": {
+      "frame": {
+        "x": 2316,
+        "y": 1448,
+        "w": 512,
+        "h": 666
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 666
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 666
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/flats_l1_3x3_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 2146,
+        "w": 768,
+        "h": 660
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 660
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 660
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/mosque_l1_3x3_a_r2": {
+      "frame": {
+        "x": 2060,
+        "y": 4,
+        "w": 768,
+        "h": 716
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 716
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 716
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/nuclear_l1_4x4_a_r2": {
+      "frame": {
+        "x": 1288,
+        "y": 1448,
+        "w": 1024,
+        "h": 688
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 688
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 688
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/obstower_l1_2x2_a_r2": {
+      "frame": {
+        "x": 1292,
+        "y": 2146,
+        "w": 512,
+        "h": 660
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 660
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 660
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l2_2x2_a_r2": {
+      "frame": {
+        "x": 2832,
+        "y": 1448,
+        "w": 512,
+        "h": 662
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 662
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 662
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l2_3x3_a_r2": {
+      "frame": {
+        "x": 2444,
+        "y": 732,
+        "w": 768,
+        "h": 698
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 698
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 698
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l3_1x1_a_r2": {
+      "frame": {
+        "x": 1808,
+        "y": 2146,
+        "w": 256,
+        "h": 658
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 658
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 658
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/university_l1_5x5_a_r2": {
+      "frame": {
+        "x": 776,
+        "y": 4,
+        "w": 1280,
+        "h": 716
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 716
+      },
+      "sourceSize": {
+        "w": 1280,
+        "h": 716
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/velodrome_l1_5x4_a_r2": {
+      "frame": {
+        "x": 1288,
+        "y": 732,
+        "w": 1152,
+        "h": 698
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1152,
+        "h": 698
+      },
+      "sourceSize": {
+        "w": 1152,
+        "h": 698
+      },
+      "anchor": {
+        "x": 0.5555555555555556,
+        "y": 1
+      }
+    },
+    "buildings/waterpark_l1_5x5_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 732,
+        "w": 1280,
+        "h": 712
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 712
+      },
+      "sourceSize": {
+        "w": 1280,
+        "h": 712
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/works_l3_3x3_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 768,
+        "h": 724
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 724
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 724
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/zoo_l1_5x5_a_r2": {
+      "frame": {
+        "x": 4,
+        "y": 1448,
+        "w": 1280,
+        "h": 694
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 694
+      },
+      "sourceSize": {
+        "w": 1280,
+        "h": 694
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "meta": {
+    "app": "city-builder/scripts/build-atlas.ts",
+    "image": "view2@2x-2.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3348,
+      "h": 2816
+    },
+    "scale": "2"
+  }
+}
