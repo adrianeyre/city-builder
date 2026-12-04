@@ -1,6 +1,7 @@
 /**
- * Saddle cloths for horses: a racehorse's white number cloth (the number painted on both flanks)
- * and a police horse's navy cloth with a hi-vis yellow and silver chequered border. Cloths are
+ * Saddle cloths for horses: a racehorse's white number cloth (the number painted on both flanks),
+ * a police horse's navy cloth with a hi-vis yellow and silver chequered border, and a plain
+ * burgundy numnah under a horse saddled for riding out. Cloths are
  * painted in their own uv space (across the back from the right flank to the left, back to front)
  * and cached by number, so a field of runners shares a handful of textures.
  */
@@ -17,13 +18,20 @@ export function numberCloth(
     vertexColors: true,
     map: texture,
     roughness: 0.85,
-    color: texture ? 0xffffff : kind === 'police' ? 0x1b2a4a : 0xf2f2ee,
+    color: texture
+      ? 0xffffff
+      : kind === 'police'
+        ? 0x1b2a4a
+        : kind === 'riding'
+          ? 0x6e1f2b
+          : 0xf2f2ee,
   });
   return { texture, material };
 }
 
 function paint(number: number, kind: HorseTack): Texture | null {
-  if (typeof document === 'undefined') return null;
+  // A plain numnah needs no painting: its colour is the material's.
+  if (kind === 'riding' || typeof document === 'undefined') return null;
   const c = document.createElement('canvas');
   c.width = 512;
   c.height = 256;

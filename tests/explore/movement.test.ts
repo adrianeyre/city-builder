@@ -8,8 +8,10 @@ import { City3D, waterDepthOver } from '../../src/explore/city';
 import {
   createWalker,
   FixedStep,
+  freeSpotNear,
   stepWalker,
   WALKER,
+  type MoveWorld,
   type WalkInput,
   type WalkerState,
 } from '../../src/explore/walker';
@@ -293,4 +295,54 @@ it('City3D reads the level of every tile', () => {
   const c = new City3D(world);
   expect(c.level(tileIndex(world, 1, 1))).toBeCloseTo(2 * STEP_METRES);
   expect(c.groundHeight(1.5 * M, 1.5 * M)).toBeCloseTo(2 * STEP_METRES);
+});
+
+describe('put where a body cannot be', () => {
+  // Flat ground with a rail along z = 10 (a racecourse's, by the stables).
+  const railed: MoveWorld = {
+    sizeX: 40,
+    sizeZ: 40,
+    surfaceAt: () => ({ kind: 'ground', y: 0, network: null }),
+    hits: (_x, z, _y, r) => Math.abs(z - 10) < r + 0.05,
+  };
+
+  it('is stuck there: up on a horse that stood against a rail, it cannot be ridden away', () => {
+    const w: WalkerState = {
+      x: 20,
+      z: 10.2,
+      y: 0,
+      vx: 0,
+      vz: 0,
+      vy: 0,
+      facing: 0,
+      surface: 'ground',
+    };
+    for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+      const clock = new FixedStep();
+      for (let f = 0; f < 60; f++)
+        clock.advance(1 / 60, (dt) =>
+          stepWalker(w, { forward: 1, right: 0, run: false, yaw, horse: true }, railed, dt),
+        );
+    }
+    expect(w.x).toBe(20);
+    expect(w.z).toBe(10.2);
+  });
+
+  it('finds the nearest spot clear of it, from where they can go anywhere', () => {
+    const free = freeSpotNear(railed, 20, 10.2, 0, 10)!;
+    expect(free).not.toBeNull();
+    expect(Math.abs(free.z - 10)).toBeGreaterThanOrEqual(WALKER.radius + 0.05);
+    expect(Math.hypot(free.x - 20, free.z - 10.2)).toBeLessThan(1.1);
+    // Somewhere already clear is left as it is.
+    expect(freeSpotNear(railed, 20, 15, 0, 10)).toEqual({ x: 20, z: 15, y: 0 });
+    // Ridden away from there, the horse goes.
+    const w: WalkerState = { ...free, vx: 0, vz: 0, vy: 0, facing: 0, surface: 'ground' };
+    const away = free.z > 10 ? 0 : Math.PI;
+    const clock = new FixedStep();
+    for (let f = 0; f < 60; f++)
+      clock.advance(1 / 60, (dt) =>
+        stepWalker(w, { forward: 1, right: 0, run: false, yaw: away, horse: true }, railed, dt),
+      );
+    expect(Math.abs(w.z - free.z)).toBeGreaterThan(1);
+  });
 });

@@ -36,7 +36,8 @@ import type { ModelEntry } from '../manifest';
 import { isSoftPlanting, surfaceClass } from './surfaces';
 import { cutBaked, mayHavePeople, type BakedFound } from './bakedCut';
 import { inSheets, levelSheets, waterSheets } from './waters';
-import { courseFromRing, type Course } from '../racing';
+import { courseFromRing, type Course, type RailGap } from '../racing';
+import { cutRailGap } from './railGap';
 import { cutGate, hasGate } from './gates';
 import type { ModelGate } from '../gates';
 import type { ModelWater } from '../waters';
@@ -529,6 +530,8 @@ export class ModelLibrary {
   private readonly waters = new Map<string, ModelWater[]>();
   /** The course round each racecourse's turf (`racing.ts`). */
   private readonly courses = new Map<string, Course>();
+  /** The gap cut in each racecourse's outer rail (`scene/railGap.ts`). */
+  private readonly railGaps = new Map<string, RailGap>();
   /** Bytes downloaded so far. */
   bytes = 0;
 
@@ -617,14 +620,21 @@ export class ModelLibrary {
           const sheets = waterSheets(gltf.scene, family);
           if (sheets.length > 0) this.waters.set(file, sheets);
           // A racecourse's turf: the horses race round it (`racing.ts`).
+          let course: Course | null = null;
           if (family === 'racecourse') {
             const turf = levelSheets(gltf.scene, (m) => /rc_turf/.test(m));
             const tris = turf.flatMap((t) => [...t.tris]);
-            const course = courseFromRing(tris, Math.max(0, ...turf.map((t) => t.y)));
+            course = courseFromRing(tris, Math.max(0, ...turf.map((t) => t.y)));
             if (course) this.courses.set(file, course);
           }
           const found = cutBaked(gltf.scene, (x, y, z) => inSheets(sheets, x, y, z));
           if (found) this.baked.set(file, found);
+          // A gap in the outer rail, to ride off the course (after the people are taken out, so
+          // none stands in the way).
+          if (course) {
+            const gap = cutRailGap(gltf.scene, course);
+            if (gap) this.railGaps.set(file, gap);
+          }
         }
         const model = prepareModel(gltf, url, keepApart, indexed);
         this.ready.set(file, model);
@@ -656,6 +666,11 @@ export class ModelLibrary {
   /** The racing course round a loaded racecourse's turf, if it has one. */
   courseOf(file: string): Course | undefined {
     return this.courses.get(file);
+  }
+
+  /** The gap cut in a loaded racecourse's outer rail, if it has one. */
+  railGapOf(file: string): RailGap | undefined {
+    return this.railGaps.get(file);
   }
 
   /** The water sheets of a loaded Building's file, if it has any. */

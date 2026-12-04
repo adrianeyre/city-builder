@@ -1,10 +1,11 @@
 /**
  * Draws the creatures (`wildlife.ts`) near the Explorer with the animal kit (`scene/fauna`):
  * each built as it comes within range and freed as it goes out of it, placed and animated every
- * frame. A jumping fish splashes out of the water and back in.
+ * frame. A jumping fish splashes out of the water and back in. A horse or pony the Explorer
+ * rides is saddled and bridled while they ride it.
  */
 import { Group } from 'three';
-import { createAnimal, type Animal, type Species } from './fauna';
+import { createAnimal, riddenVariant, type Animal, type Species } from './fauna';
 import type { Splashes } from './splashes';
 import { jumpPitch, type Creature } from '../wildlife';
 
@@ -17,6 +18,8 @@ const BUILDS_PER_FRAME = 4;
 export class WildlifeLayer {
   readonly root = new Group();
   private readonly animals = new Map<number, Animal>();
+  /** Whether each drawn animal was built saddled for riding. */
+  private readonly tacked = new Map<number, boolean>();
   private readonly creatures: readonly Creature[];
   private readonly splashes: Splashes | null;
   private readonly jumping = new Set<number>();
@@ -72,12 +75,27 @@ export class WildlifeLayer {
         a.dispose();
         a.root.removeFromParent();
         this.animals.delete(id);
+        this.tacked.delete(id);
       }
     for (const { c } of near) {
       let a = this.animals.get(c.id);
+      // Saddled while ridden: rebuilt as it is mounted, and back to its own coat when left.
+      const ridden = c.mounted;
+      if (a && this.tacked.get(c.id) !== ridden) {
+        a.dispose();
+        this.animals.delete(c.id);
+        a = undefined;
+      }
       if (!a) {
-        if (built >= BUILDS_PER_FRAME) continue;
-        a = createAnimal(c.species as Species, c.seed, c.variant);
+        // The one ridden is built at once, so it is never missing from under the Explorer.
+        if (built >= BUILDS_PER_FRAME && !ridden) continue;
+        const species = c.species as Species;
+        a = createAnimal(
+          species,
+          c.seed,
+          ridden ? riddenVariant(species, c.variant, c.seed) : c.variant,
+        );
+        this.tacked.set(c.id, ridden);
         // As big as the art draws them, so they show from the path.
         const grow = GROW[c.species];
         if (grow) a.root.scale.setScalar(grow);
@@ -115,6 +133,7 @@ export class WildlifeLayer {
     for (const a of this.warm) a.dispose();
     for (const a of this.animals.values()) a.dispose();
     this.animals.clear();
+    this.tacked.clear();
     this.root.removeFromParent();
   }
 }

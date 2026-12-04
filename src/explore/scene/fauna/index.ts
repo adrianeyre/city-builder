@@ -177,19 +177,27 @@ export const VARIANTS: Record<Species, readonly string[]> = {
 /** Where the water surface sits (model space y) when the animal floats, for 'swim'. */
 const WATERLINE: Partial<Record<Species, number>> = { duck: 0.15, penguin: 0.4, seal: 0.3 };
 
+const COATS: readonly HorseCoat[] = ['bay', 'black', 'grey', 'chestnut'];
+
 function resolveVariant(species: Species, variant: string | undefined, seed: number): string {
   const list = VARIANTS[species];
   const rng = makeRng(seed ^ 0x2f6b);
   if (!variant) return pick(rng, list);
+  // A pony saddled to ride: 'bay-tacked'.
+  if (species === 'pony') {
+    const [coat, tack] = variant.split('-');
+    if (tack === 'tacked' && COATS.includes(coat as HorseCoat)) return variant;
+  }
   if (species === 'horse') {
-    // Coat and tack in any order: 'bay', 'saddled', 'grey-saddled', 'police', 'black police'.
+    // Coat and tack in any order: 'bay', 'saddled', 'grey-saddled', 'police', 'black police',
+    // 'bay-tacked' (saddled to ride out).
     const tokens = variant.toLowerCase().split(/[-\s_,]+/);
-    const coats: HorseCoat[] = ['bay', 'black', 'grey', 'chestnut'];
     const coat =
-      coats.find((c) => tokens.includes(c)) ??
-      (tokens.includes('police') ? pick(rng, ['bay', 'black', 'grey'] as const) : pick(rng, coats));
+      COATS.find((c) => tokens.includes(c)) ??
+      (tokens.includes('police') ? pick(rng, ['bay', 'black', 'grey'] as const) : pick(rng, COATS));
     if (tokens.includes('police')) return `${coat}-police`;
     if (tokens.includes('saddled') || tokens.includes('race')) return `${coat}-saddled`;
+    if (tokens.includes('tacked') || tokens.includes('riding')) return `${coat}-tacked`;
     return coat;
   }
   return list.includes(variant) ? variant : pick(rng, list);
@@ -200,7 +208,14 @@ function build(species: Species, variant: string, seed: number): Built {
     case 'horse':
     case 'pony': {
       const [coat, tack] = variant.split('-') as [HorseCoat, string | undefined];
-      const t: HorseTack = tack === 'police' ? 'police' : tack === 'saddled' ? 'race' : 'none';
+      const t: HorseTack =
+        tack === 'police'
+          ? 'police'
+          : tack === 'saddled'
+            ? 'race'
+            : tack === 'tacked'
+              ? 'riding'
+              : 'none';
       return buildHorse({ coat, tack: t, pony: species === 'pony', number: 1 + (seed % 9) });
     }
     case 'koi':
@@ -254,6 +269,17 @@ function measure(built: Built): { length: number; height: number } {
     extents.set(built, e);
   }
   return e;
+}
+
+/**
+ * The variant of a horse or pony being ridden: its own coat, saddled and bridled to ride (one
+ * already in a race or police saddle keeps it). Other species are unchanged.
+ */
+export function riddenVariant(species: Species, variant: string | undefined, seed: number): string {
+  const v = resolveVariant(species, variant, seed);
+  if (species !== 'horse' && species !== 'pony') return v;
+  const [coat, tack] = v.split('-');
+  return tack || !COATS.includes(coat as HorseCoat) ? v : `${coat}-tacked`;
 }
 
 /** Builds one animal. `variant` names a coat, breed or kind (see VARIANTS); omitted, the seed picks. */

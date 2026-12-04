@@ -175,7 +175,7 @@ import { skateKit } from './scene/shows';
 import { RideRiders } from './scene/rideRiders';
 import { WildlifeLayer } from './scene/wildlife';
 import { gaitBob, horseSeat, RaceMeeting } from './scene/racing';
-import { placeCourse, Race } from './racing';
+import { courseAt, placeCourse, Race } from './racing';
 import { placeCreatures, stepCreatures, type Creature } from './wildlife';
 import { randomFrom } from './swimming';
 import { inSheets } from './scene/waters';
@@ -190,6 +190,7 @@ import { METRES_PER_TILE } from './units';
 import {
   createWalker,
   FixedStep,
+  freeSpotNear,
   moveWorldOf,
   standAt,
   stepWalker,
@@ -376,7 +377,16 @@ export interface ExploreDebug {
     creatures: number;
     drawn: number;
     species: Record<string, number>;
-    races: { phase: string; runners: number; lap: number; course: number; x: number; z: number }[];
+    races: {
+      phase: string;
+      runners: number;
+      lap: number;
+      course: number;
+      x: number;
+      z: number;
+      /** The gap in the outer rail: its middle on the course, and the way out through it (yaw). */
+      gap: { x: number; z: number; out: number } | null;
+    }[];
     mounted: string | null;
     /** The nearest few creatures: species, distance and height above the Explorer's feet. */
     near: string[];
@@ -1230,6 +1240,15 @@ export class ExploreSession {
           })),
           seed + p.tile,
         );
+        // The gap cut in its outer rail (`scene/railGap.ts`), from model to world metres.
+        const gap = entry ? this.library.railGapOf(entry.file) : undefined;
+        if (gap)
+          race.gap = {
+            s: gap.s * p.scale,
+            half: gap.half * p.scale,
+            from: gap.from * p.scale,
+            to: gap.to * p.scale,
+          };
         const meeting = new RaceMeeting(race, manifest.explorer, this.library, this.pedMaterials);
         this.meetings.push(meeting);
         this.world.add(meeting.root);
@@ -1351,18 +1370,11 @@ export class ExploreSession {
   /** If the start spot is inside something, steps out to the nearest free spot. */
   private nudgeFree(w: WalkerState): void {
     if (!this.walk || standAt(this.walk, w.x, w.z, w.y + 0.5)) return;
-    for (let r = 0.5; r < M * 1.5; r += 0.5)
-      for (let a = 0; a < Math.PI * 2; a += Math.PI / 8) {
-        const x = w.x + Math.cos(a) * r;
-        const z = w.z + Math.sin(a) * r;
-        const s = standAt(this.walk, x, z, w.y + 0.6);
-        if (s) {
-          w.x = x;
-          w.z = z;
-          w.y = s.y;
-          return;
-        }
-      }
+    const free = freeSpotNear(this.walk, w.x, w.z, w.y, M * 1.5);
+    if (!free) return;
+    w.x = free.x;
+    w.z = free.z;
+    w.y = free.y;
   }
 
   /**
@@ -3167,6 +3179,9 @@ export class ExploreSession {
     w.x = c.x;
     w.z = c.z;
     w.vx = w.vz = 0;
+    // A horse can stand closer to a rail or a stable wall than a rider may: out to where they can
+    // move, or they could never ride away. The horse follows the rider from the next frame.
+    this.nudgeFree(w);
     w.facing = c.yaw;
     this.yaw = c.yaw;
     this.distance = Math.max(this.distance, 6);
@@ -3721,6 +3736,12 @@ export class ExploreSession {
           ...((r) => (r ? { x: m.race.where(r).x, z: m.race.where(r).z } : { x: 0, z: 0 }))(
             m.race.runners[0],
           ),
+          gap: ((g) => {
+            if (!g) return null;
+            const a = courseAt(m.race.course, g.s, 0);
+            const b = courseAt(m.race.course, g.s, 1);
+            return { x: a.x, z: a.z, out: Math.atan2(b.x - a.x, b.z - a.z) };
+          })(m.race.gap),
         })),
         mounted: this.mounted?.species ?? null,
         near: this.creatures

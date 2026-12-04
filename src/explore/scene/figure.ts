@@ -619,6 +619,8 @@ export function poseJoints(
   };
   spread('hip_l', pose.spreadL ?? 0);
   spread('hip_r', -(pose.spreadR ?? 0));
+  spread('knee_l', -(pose.tuckL ?? 0));
+  spread('knee_r', pose.tuckR ?? 0);
   const pelvis = j('pelvis');
   const rest = build.joints['pelvis'] ?? DEFAULT_BUILD.joints['pelvis']!;
   if (pelvis) pelvis.position.y = rest[1] + pose.bob - 0.012 * Math.max(pose.kneeL, pose.kneeR);

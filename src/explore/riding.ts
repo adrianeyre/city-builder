@@ -29,6 +29,12 @@ export interface Ride {
   readonly crank?: number;
   /** Metres to the rider's right of the centre line (a buggy's driver sits to one side). */
   readonly side: number;
+  /**
+   * Astride something broad (a horse): each thigh out to its side round the barrel (radians), and
+   * each shin back in under the knee, so the legs hang down the flanks rather than through them.
+   */
+  readonly spread?: number;
+  readonly tuck?: number;
 }
 
 /**
@@ -234,9 +240,19 @@ export function ridePose(ride: Ride, build: BuildEntry, crank = 0): RidePose {
   const spineY = j['spine']?.[1] ?? 1.08;
   const shoulderY = j['shoulder_l']?.[1] ?? 1.44;
   const [hf, hz] = ride.hip;
+  const spread = ride.spread ?? 0;
+  const tuck = ride.tuck ?? 0;
 
   const leg = (ankle: SidePoint): { hip: number; knee: number } => {
-    const { first, bend } = twoBone(thigh, shin, ankle[0] - hf, ankle[1] - hz, true);
+    // Spread out to the side, each bone shows shorter in the side plane: the thigh by the spread,
+    // the shin by what is left of it once tucked back in.
+    const { first, bend } = twoBone(
+      thigh * Math.cos(spread),
+      shin * Math.cos(spread - tuck),
+      ankle[0] - hf,
+      ankle[1] - hz,
+      true,
+    );
     return { hip: first, knee: bend };
   };
   let left: { hip: number; knee: number };
@@ -276,6 +292,8 @@ export function ridePose(ride: Ride, build: BuildEntry, crank = 0): RidePose {
     elbowR: arm.bend,
     bob: 0,
     lean,
+    ...(spread ? { spreadL: spread, spreadR: spread } : {}),
+    ...(tuck ? { tuckL: tuck, tuckR: tuck } : {}),
   };
   return { pose, f: hf, z: hz - hipY, side: ride.side };
 }
