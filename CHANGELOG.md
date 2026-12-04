@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.3.2](https://github.com/adrianeyre/city-builder/compare/v1.3.1...v1.3.2) (2026-12-04)
+
+### Bug Fixes
+
+* **ci:** deploy the site with the version it is released as ([2036f6e](https://github.com/adrianeyre/city-builder/commit/2036f6eda5c50d7375385c837512a86a8aacf091))
+
 ## [1.3.1](https://github.com/adrianeyre/city-builder/compare/v1.3.0...v1.3.1) (2026-12-04)
 
 ### Bug Fixes
