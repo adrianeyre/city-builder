@@ -43,6 +43,10 @@ export interface Ride {
  * art itself seats on its moving models (`cycle-ebike-grey`, `moto-police`): the hip joints a
  * little above the saddle's top, the wrists at the grips, the ankles just above the pedals or pegs.
  */
+function astrideAt(hip: SidePoint, grips: SidePoint, feet: SidePoint): Ride {
+  return { style: 'astride', hip, grips, feet, side: 0 };
+}
+
 const RIDES: Partial<Record<ReturnType<typeof vehicleKind>, Ride>> = {
   // The everyday bicycle frame (`bicycle-red`, `-blue`, `-black`, `-green`, the e-bike): the
   // saddle's top at (-0.30, 1.08), grips at (0.235, 1.085), the bottom bracket (the crank node) at
@@ -71,6 +75,20 @@ const RIDES: Partial<Record<ReturnType<typeof vehicleKind>, Ride>> = {
   tractor: { style: 'seated', hip: [-0.45, 1.62], grips: [0.2, 1.78], feet: [0.15, 1.12], side: 0 },
   /** On a rowing boat's thwart, hands forward on the oars; a swan's seat is a little higher. */
   boat: { style: 'seated', hip: [-0.1, 0.5], grips: [0.35, 0.62], feet: [0.5, 0.18], side: 0 },
+  /** In a dodgem's tub, hands on its little wheel. */
+  dodgem: { style: 'seated', hip: [-0.35, 0.88], grips: [0.1, 1.0], feet: [0.5, 0.62], side: 0 },
+  /** Astride a quad bike's saddle, boots on its footboards. */
+  quad: astrideAt([-0.35, 1.08], [0.4, 1.12], [0.0, 0.36]),
+  /** Astride a jet ski (its waterline the road), feet in its footwells. */
+  jetski: astrideAt([-0.65, 0.8], [0.35, 0.83], [-0.4, 0.4]),
+  /** At a speedboat's helm, on the left of its cockpit. */
+  speedboat: {
+    style: 'seated',
+    hip: [-0.2, 0.8],
+    grips: [0.12, 0.9],
+    feet: [0.2, 0.36],
+    side: -0.45,
+  },
 };
 
 const astride = (hip: SidePoint, grips: SidePoint, feet: SidePoint): Ride => ({
@@ -87,6 +105,22 @@ const astride = (hip: SidePoint, grips: SidePoint, feet: SidePoint): Ride => ({
  * the wrists in the gloves, the ankles just above the boots' soles.
  */
 const MODEL_RIDES: readonly [string, Ride][] = [
+  // The road fleet's newer motorbikes (tools/attractions): the hips on each saddle, the wrists at
+  // its grips, the ankles over its pegs, as its own riders sit.
+  ['moto-superbike', astride([-0.22, 0.9], [0.38, 0.9], [-0.12, 0.44])],
+  ['moto-streetfighter', astride([-0.22, 0.88], [0.38, 1.05], [-0.05, 0.38])],
+  [
+    'moto-chopper',
+    { style: 'seated', hip: [-0.3, 0.72], grips: [0.5, 1.12], feet: [0.38, 0.34], side: 0 },
+  ],
+  [
+    'moto-moped',
+    { style: 'seated', hip: [-0.3, 0.84], grips: [0.36, 1.05], feet: [0.05, 0.32], side: 0 },
+  ],
+  ['moto-trail', astride([-0.22, 0.96], [0.4, 1.18], [-0.02, 0.44])],
+  ['moto-classic', astride([-0.22, 0.86], [0.4, 0.98], [-0.05, 0.38])],
+  ['moto-touring', astride([-0.22, 0.86], [0.42, 1.08], [-0.05, 0.4])],
+  ['moto-dirtbike', astride([-0.22, 1.01], [0.42, 1.2], [-0.05, 0.47])],
   ['moto-adventure', astride([-0.25, 1.23], [0.42, 1.225], [0.04, 0.6])],
   ['moto-cafe', astride([-0.25, 1.11], [0.38, 1.065], [0.0, 0.54])],
   ['moto-delivery', astride([-0.29, 1.1], [0.3, 1.105], [0.06, 0.5])],

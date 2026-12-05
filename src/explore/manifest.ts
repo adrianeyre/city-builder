@@ -107,6 +107,11 @@ export type RideSpec =
       readonly station: readonly [number, number];
       readonly lift: readonly [number, number];
       readonly board: Vec3;
+      /**
+       * A miniature railway's train runs round at this steady speed (m/s) for one lap, rather
+       * than rolling round a coaster's drops.
+       */
+      readonly pace?: number;
     }
   | {
       /** A helter-skelter: climb the tower from `tower` to `top`, then slide down `path`. */
@@ -116,7 +121,14 @@ export type RideSpec =
       readonly tower: Vec3;
       readonly top: Vec3;
       readonly board: Vec3;
+      /**
+       * What slides down it: a helter-skelter's rider on a mat (the default), a zip wire's rider
+       * hanging in a harness from the wire, or a water slide's rider down its flume.
+       */
+      readonly style?: SlideStyle;
     };
+
+export type SlideStyle = 'helter' | 'zip' | 'flume';
 
 /**
  * People or riders moving round a Building: `n` of them along a path (Building model space,
@@ -323,6 +335,8 @@ function model(v: unknown): ModelEntry | null {
   const wheelList = Array.isArray(v['wheels']) ? v['wheels'] : [];
   const wheels: string[] = [];
   const steering: string[] = [];
+  // Listed as objects, the wheels that steer are exactly those marked (a tank's steer none).
+  const marked = wheelList.some((w) => isObject(w));
   for (const w of wheelList) {
     const name = isString(w) ? w : isObject(w) && isString(w['node']) ? w['node'] : null;
     if (!name) continue;
@@ -342,7 +356,7 @@ function model(v: unknown): ModelEntry | null {
     triangles: isNumber(v['triangles']) ? v['triangles'] : 0,
     ...(anchor && { anchor }),
     ...(wheels.length > 0 && { wheels }),
-    ...(steering.length > 0 && { steering }),
+    ...((steering.length > 0 || marked) && { steering }),
     ...(trainCars && { cars: trainCars }),
     ...(props.length > 0 && { props }),
     ...(actors.length > 0 && { actors }),
@@ -433,13 +447,23 @@ function rides(v: unknown): RideSpec[] {
         station,
         lift,
         board,
+        ...(isNumber(r['pace']) && r['pace'] > 0 && { pace: Math.min(r['pace'], 15) }),
       });
     } else if (kind === 'slide') {
       const path = Array.isArray(r['path']) ? r['path'].map(vec3) : [];
       const tower = vec3(r['tower']);
       const top = vec3(r['top']);
       if (path.length < 2 || path.some((p) => !p) || !tower || !top) continue;
-      out.push({ kind, parts, path: path as Vec3[], tower, top, board });
+      const style = r['style'];
+      out.push({
+        kind,
+        parts,
+        path: path as Vec3[],
+        tower,
+        top,
+        board,
+        ...((style === 'zip' || style === 'flume') && { style }),
+      });
     }
   }
   return out;

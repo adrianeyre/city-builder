@@ -27,7 +27,7 @@ const unlockHomes = (id: keyof typeof LEISURE_TYPES): number =>
 describe('leisure venue data (#40, #41)', () => {
   it('defines footprint, unlock population, effects, cost and upkeep', () => {
     expect(LEISURE_IDS.slice(0, 2)).toEqual(['footballStadium', 'iceRink']);
-    expect(LEISURE_IDS).toHaveLength(27);
+    expect(LEISURE_IDS).toHaveLength(37);
     expect(LEISURE_TYPES.footballStadium.footprint).toEqual({ w: 8, h: 10 });
     expect(validateLeisureTypes()).toEqual([]);
     const { footballStadium: stadium, iceRink: rink } = LEISURE_TYPES;

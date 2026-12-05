@@ -26,12 +26,14 @@ powered, watered, safe and happy, and keep the budget in the black.
 - **Power and water networks** with capacity: 14 power plants from a diesel generator to a fusion
   reactor, 9 ways to supply water, power lines, and underground water pipes and power cables.
 - **Services and venues**: 29 fire, police, health and education buildings with range and capacity,
-  and 27 leisure venues that unlock as the city grows.
+  and 37 leisure venues that unlock as the city grows, ten of them attractions to play in.
 - **57 parks and landmarks** that raise land value and happiness.
 - **Explore your city in 3D**: drop the Explorer pin anywhere on the map and walk the streets you
   built at street level. Drive any parked car, bus, bike or fire engine (blue lights and siren
   included), take a train along your railway, fly an airliner, the light aircraft or a helicopter
-  over the rooftops, and ride the observation wheel and the funfair. Everything you built is there,
+  over the rooftops, and ride the observation wheel and the funfair. The attraction venues add
+  tanks to drive and fire, a rocket and balloons to fly, monster trucks, quads, dodgems, jet skis,
+  biplanes, a zip wire and a miniature railway. Everything you built is there,
   from the same 3D models as the map; [more below](#explore-in-3d).
 - **Streets full of people**: pedestrians walk the pavements on the map and in Explore, each one
   dressed differently, more of them where the shops and flats are.
@@ -80,13 +82,16 @@ the map. The city pauses while you explore, and nothing you do there changes it.
   parks, the Velodrome and the Amphitheatre ruins.
 - **Drive** any parked car, van, bus, bike, kart, tractor or fire engine, or anything in the
   traffic; police cars, ambulances and fire engines have blue lights and British sirens, and every
-  vehicle has a horn. Speed cameras flash you above 30 mph.
+  vehicle has a horn. At the attractions drive any of eight tanks (the turret follows your view and
+  `H` fires), monster trucks, quads, dirt bikes, dodgems, jet skis and speedboats, and the
+  racecourse's motorhomes and horse van. Speed cameras flash you above 30 mph.
 - **Drive a train** from any Station along your railway, choosing the branch at the points, while
   level crossing barriers come down for you.
 - **Fly** an airliner or the light aircraft from the Airport, or a helicopter from an Air ambulance
-  base, the Airport or the rooftop helipad of a Police headquarters or Hospital.
-- **Ride** the Observation wheel, and the Funfair's roller coaster, drop tower, carousel and
-  helter-skelter.
+  base, the Airport or the rooftop helipad of a Police headquarters or Hospital; or the rocket from
+  the Rocket pad, a hot-air balloon from the Balloon field or a biplane from the Aerodrome.
+- **Ride** the Observation wheel, the Funfair's roller coaster, drop tower, carousel and
+  helter-skelter, the Miniature railway, the Zip wire and the Water park's slides.
 - **See the city live**: traffic that keeps left and stops at lights and crossings, smoke from the
   chimneys, and any fire, flood or monster under way.
 - **Dress your Explorer**: twelve Figures, any skin and hair colour, 22 hairstyles, faces, outfits,

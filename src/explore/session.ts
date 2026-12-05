@@ -29,6 +29,7 @@ import {
   fits,
   stepVehicle,
   vehicleKind,
+  afloat,
   type VehicleSpec,
   type VehicleState,
 } from './driving';
@@ -237,6 +238,9 @@ const GRASS: readonly (GrassSettings | null)[] = [
   null,
 ];
 
+/** A tank's gun: how fast its turret turns (radians a second) and how long it takes to reload. */
+const TANK_GUN = { traverse: 0.9, reload: 2.5 } as const;
+
 export type ExploreMode = 'walking' | 'driving' | 'flying' | 'train' | 'ride';
 
 /** The world's up, the camera's but over a coaster's loop. */
@@ -261,6 +265,10 @@ export interface ExploreStatus {
   readonly running: boolean;
   /** The vehicle being driven has blue lights and a siren (a police car, ambulance or fire engine). */
   readonly lightBar: boolean;
+  /** Driving a tank: H fires its gun rather than sounding a horn. */
+  readonly gun: boolean;
+  /** Flying: the model flown, else null. */
+  readonly craft: string | null;
   /** Its blue lights and siren are on. */
   readonly lights: boolean;
   readonly siren: boolean;
@@ -616,6 +624,9 @@ export class ExploreSession {
   /** Every train car's place this frame (for collisions), refreshed as the trains move. */
   private carBoxes: { x: number; y: number; z: number; yaw: number; length: number }[] = [];
   private nextLoose = 1;
+  /** A tank's turret: its turn from straight ahead, and seconds until its gun has reloaded. */
+  private turretYaw = 0;
+  private gunCooldown = 0;
   private driving: {
     model: string;
     spec: VehicleSpec;
@@ -696,6 +707,8 @@ export class ExploreSession {
     pointerLocked: false,
     running: false,
     lightBar: false,
+    gun: false,
+    craft: null,
     lights: false,
     siren: false,
     sirenTone: null,
@@ -806,10 +819,10 @@ export class ExploreSession {
     for (const [file, vehicles] of bakedVehiclesByFile(manifest)) {
       this.library.addSplit(
         file,
-        vehicles.map((v) => bakedVehicleFile(v.model)),
+        vehicles.filter((v) => !v.replaced).map((v) => bakedVehicleFile(v.model)),
         (root) => {
           // A lake's water (where its boats float) is kept before the model is merged.
-          if (vehicles.some((v) => vehicleKind(v.model) === 'boat'))
+          if (vehicles.some((v) => afloat(vehicleKind(v.model))))
             this.lakeModels.set(file, lakeTriangles(root));
           return splitBakedVehicles(root, vehicles);
         },
@@ -817,6 +830,17 @@ export class ExploreSession {
       const lod = [...manifest.models.values()].find((e) => e.file === file)?.lod;
       if (lod) this.library.addSplit(lod, [], (root) => splitBakedVehicles(root, vehicles, false));
     }
+    // A venue whose boats stand at it (the watersports lake's jet skis and speedboats) keeps its
+    // lake's water for them to float on, as the boating lake does.
+    const baked = bakedVehiclesByFile(manifest);
+    for (const entry of manifest.models.values())
+      if (!baked.has(entry.file) && entry.props?.some((p) => afloat(vehicleKind(p.model)))) {
+        const file = entry.file;
+        this.library.addSplit(file, [], (root) => {
+          this.lakeModels.set(file, lakeTriangles(root));
+          return new Map();
+        });
+      }
 
     const city = new City3D(tiles);
     this.city = city;
@@ -1697,7 +1721,7 @@ export class ExploreSession {
 
   /** The world a vehicle moves in: a boat's lake, or the city. */
   private worldFor(model: string): MoveWorld | null {
-    return vehicleKind(model) === 'boat' ? this.lakeWorld : this.move;
+    return afloat(vehicleKind(model)) ? this.lakeWorld : this.move;
   }
 
   /**
@@ -2331,6 +2355,8 @@ export class ExploreSession {
       this.driving.rig.lights(this.beacons.lights, this.elapsed, reduced);
       const f = this.driving.flight;
       if (f) this.driving.rig.spin(f.rotorTurn, f.rotor);
+      if (this.driving.rig.hasTurret) this.gunnery(dt, intents);
+      if (f) this.engineFlame(f, dt, intents);
     }
     // An emergency vehicle left with its lights on keeps them flashing.
     for (const l of this.loose) {
@@ -2456,6 +2482,8 @@ export class ExploreSession {
         pointerLocked: this.input.locked,
         running: this.input.runLock,
         lightBar: !!this.driving?.rig.hasLights,
+        gun: !!this.driving?.rig.hasTurret,
+        craft: this.mode === 'flying' ? (this.driving?.model ?? null) : null,
         lights: this.beacons.lights,
         siren: this.beacons.siren !== null,
         sirenTone: this.beacons.siren,
@@ -2607,6 +2635,47 @@ export class ExploreSession {
       this.lastBranch = intents.branch !== 0 ? intents.branch : this.lastBranch;
       this.riding.step({ drive, branch: this.lastBranch }, h, this.trains);
       if (this.riding.atEnd) this.lastBranch = 0;
+    }
+  }
+
+  /**
+   * A tank's turret follows where the camera looks (turning at its traverse rate), and its gun
+   * fires on the horn key: a blast of flame and smoke from the muzzle, the turret kicking back.
+   */
+  private gunnery(dt: number, intents: Intents): void {
+    const d = this.driving;
+    if (!d) return;
+    let want = this.yaw - d.state.yaw;
+    while (want > Math.PI) want -= Math.PI * 2;
+    while (want < -Math.PI) want += Math.PI * 2;
+    let diff = want - this.turretYaw;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    this.turretYaw += Math.sign(diff) * Math.min(Math.abs(diff), TANK_GUN.traverse * dt);
+    this.gunCooldown = Math.max(0, this.gunCooldown - dt);
+    if (intents.horn && this.gunCooldown === 0) {
+      this.gunCooldown = TANK_GUN.reload;
+      const m = d.rig.muzzle();
+      if (m) this.effects?.blast(m.at.x, m.at.y, m.at.z, m.dir.x, m.dir.y, m.dir.z);
+      this.flashedText = 'Bang! (H fires again when reloaded)';
+      this.flashedUntil = this.elapsed + 1.5;
+    }
+    const since = TANK_GUN.reload - this.gunCooldown;
+    const recoil = this.gunCooldown > 0 ? Math.max(0, 0.18 * (1 - since / 0.5)) : 0;
+    d.rig.aim(this.turretYaw, recoil);
+  }
+
+  /** A rocket's engines and a balloon's burner: flame (and a rocket's smoke) as it is flown. */
+  private engineFlame(f: FlightState, dt: number, intents: Intents): void {
+    const d = this.driving;
+    if (!d || !this.effects) return;
+    if (d.model.startsWith('rocket-')) {
+      const lifting = intents.heliLift > 0 || (f.airborne && f.vy > 0.5);
+      const power = f.rotor * (lifting ? 1 : f.airborne ? 0.55 : 0.25);
+      this.effects.exhaust(f.x, f.y + 0.6, f.z, power, dt);
+    } else if (d.model.startsWith('balloon-')) {
+      const power = intents.heliLift > 0 ? 1 : 0;
+      this.effects.exhaust(f.x, f.y + 3.1, f.z, power, dt, true);
     }
   }
 
@@ -2921,7 +2990,7 @@ export class ExploreSession {
         this.walker.y + 1,
       );
       // A boat floats on its lake's water; one pulled up on the bank is pushed off into it.
-      if (vehicleKind(model) === 'boat') {
+      if (afloat(vehicleKind(model))) {
         const lake = this.lakeAt(v.x, v.z) ?? this.lakes[0];
         if (lake) {
           state.y = lake.y;
@@ -2937,7 +3006,9 @@ export class ExploreSession {
       const v = this.traffic?.take(target.id);
       if (!v) return;
       this.dropTrafficRig(v.id);
-      model = v.model;
+      // A motorbike in the traffic has its rider modelled on; the Explorer takes it riderless.
+      const riderless = `${v.model}-parked`;
+      model = this.manifest?.models.has(vehicleFrame(riderless)) ? riderless : v.model;
       state = createVehicle(v.x, v.z, v.yaw, this.move, v.y + 0.5);
     } else {
       const k = this.loose.findIndex((l) => l.id === target.id);
@@ -2969,6 +3040,8 @@ export class ExploreSession {
     const rig = this.makeRig(model);
     if (!rig) return;
     rig.setStand(true);
+    this.turretYaw = 0;
+    this.gunCooldown = 0;
     this.driving = { model, spec, state, rig, flight: null, aircraft: null };
     this.beacons = { lights, siren: null };
     this.mode = 'driving';
@@ -3076,7 +3149,7 @@ export class ExploreSession {
     this.loose.push(loose);
     d.rig.setStand(false);
     // Out of a boat only onto the bank or the jetty: never into the water.
-    const boat = vehicleKind(d.model) === 'boat';
+    const boat = afloat(vehicleKind(d.model));
     if (boat)
       for (let r = 1.2; r <= 3.2; r += 0.4)
         for (let a = 0; a < Math.PI * 2; a += Math.PI / 8)
@@ -3529,7 +3602,9 @@ export class ExploreSession {
       audio.engine(engineNote('train', this.riding.speed, drive, 0));
     } else audio.engine(null);
     // The horn while held: the vehicle's own, or the train's.
-    this.horning = intents.horn && ((!!this.driving && !this.driving.flight) || !!this.riding);
+    this.horning =
+      intents.horn &&
+      ((!!this.driving && !this.driving.flight && !this.driving.rig.hasTurret) || !!this.riding);
     audio.horn(!this.horning ? null : this.driving ? engineKind(this.driving.model) : 'train');
     audio.siren(this.driving ? this.beacons.siren : null);
 

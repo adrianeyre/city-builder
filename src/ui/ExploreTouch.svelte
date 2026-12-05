@@ -168,10 +168,10 @@
       class="round"
       use:hold={'horn'}
       data-testid="touch-horn"
-      aria-label="Horn (hold)"
+      aria-label={ui.gun ? 'Fire' : 'Horn (hold)'}
     >
       <Icon name="horn" size={22} />
-      <span class="label">Horn</span>
+      <span class="label">{ui.gun ? 'Fire' : 'Horn'}</span>
     </button>
   {:else if ui.mode === 'flying'}
     <button

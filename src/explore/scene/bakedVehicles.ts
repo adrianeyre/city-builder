@@ -44,6 +44,11 @@ export interface BakedVehicle {
   readonly top: number;
   /** A boat's keel, under its waterline (the box reaches down to it); else its tyres' ground. */
   readonly bottom?: number;
+  /**
+   * Cut out and not brought back: the Building has a better model of it as one of its props
+   * (the racecourse's motorhomes and horse van), so the art's own is only removed.
+   */
+  readonly replaced?: true;
 }
 
 /** The boating lake, and the height of its water in its model. */
@@ -113,6 +118,24 @@ export const BAKED_VEHICLES: readonly BakedVehicle[] = [
     ground: 0,
     top: 4.15,
   },
+  // The racecourse's two motorhomes and horse van in its car park, replaced by detailed, drivable
+  // models of their own (its props `van-motorhome-racecourse`, `motorhome-coachbuilt-gold` and
+  // `truck-horsebox-racecourse`).
+  ...[
+    ['motorhome-racecourse-art-1', 73.0],
+    ['motorhome-racecourse-art-2', 83.6],
+    ['horsebox-racecourse-art', 94.6],
+  ].map(([model, x]): BakedVehicle => ({
+    frame: 'buildings/racecourse_l1_8x6_a',
+    model: model as string,
+    centre: [x as number, 74.4],
+    forward: 0,
+    length: 7.6,
+    width: 2.75,
+    ground: 0.22,
+    top: 3.1,
+    replaced: true,
+  })),
   // The farm trailers behind the tractors: towed (`FARM_TOWS`), never driven.
   {
     frame: 'buildings/cityfarm_l1_3x3_a',
@@ -260,7 +283,7 @@ export function withBakedVehicles(manifest: Manifest): Manifest {
   let changed = false;
   for (const v of BAKED_VEHICLES) {
     const building = models.get(v.frame);
-    if (!building) continue;
+    if (!building || v.replaced) continue;
     changed = true;
     const half = { l: v.length / 2, w: v.width / 2 };
     const entry: ModelEntry = {
@@ -341,8 +364,8 @@ export function splitBakedVehicles(
         continue;
       }
       removed = true;
-      if (!keep || person) continue;
       const v = vehicles[k]!;
+      if (!keep || person || v.replaced) continue;
       let bucket = buckets.get(k);
       if (!bucket) {
         bucket = { material, positions: [], normals: [] };

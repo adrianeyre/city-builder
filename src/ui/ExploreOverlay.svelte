@@ -177,7 +177,10 @@
             <kbd>E</kbd> get in and out, <kbd>W</kbd>/<kbd>S</kbd> drive and brake, <kbd>Space</kbd> handbrake
           </dd>
           <dt>Horn</dt>
-          <dd>Hold <kbd>H</kbd> in any vehicle or train</dd>
+          <dd>
+            Hold <kbd>H</kbd> in any vehicle or train; in a tank <kbd>H</kbd> fires the gun, which turns
+            to where you look
+          </dd>
           <dt>Blue lights</dt>
           <dd>
             <kbd>L</kbd> blue lights on and off; <kbd>N</kbd> steps the siren through wail, yelp, two-tone,
@@ -282,11 +285,11 @@
         class="flight-keys panel"
         data-testid="explore-flight-keys"
         data-aircraft={ui.aircraft}
-        aria-label={flightKeysTitle(ui.aircraft)}
+        aria-label={flightKeysTitle(ui.aircraft, ui.craft)}
       >
-        <h2>{flightKeysTitle(ui.aircraft)}</h2>
+        <h2>{flightKeysTitle(ui.aircraft, ui.craft)}</h2>
         <dl>
-          {#each flightKeys(ui.aircraft) as row (row.action)}
+          {#each flightKeys(ui.aircraft, ui.craft) as row (row.action)}
             <dt>
               {#each row.keys as key (key)}<kbd>{key}</kbd>{/each}
             </dt>
@@ -334,7 +337,9 @@
             {ui.airborne ? 'Flying' : 'On the ground'}
           </span>
         {:else if !touchMode}
-          <span class="branch" data-testid="explore-horn">Horn <kbd>H</kbd></span>
+          <span class="branch" data-testid="explore-horn">
+            {ui.gun ? 'Fire' : 'Horn'} <kbd>H</kbd>
+          </span>
         {/if}
         {#if ui.mode === 'driving' && ui.lightBar}
           <div class="beacons" role="group" aria-label="Blue lights and siren">

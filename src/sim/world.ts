@@ -166,6 +166,11 @@ export const BuildingKind = {
   CricketGround: 152,
   GoKartTrack: 153,
   CircusTent: 154,
+  TankMuseum: 155,
+  RocketPad: 156,
+  BalloonField: 157,
+  WatersportsLake: 158,
+  Dodgems: 159,
   Fountain: 160,
   JapaneseGarden: 161,
   SculptureGarden: 162,
@@ -211,6 +216,11 @@ export const BuildingKind = {
   PumpingStation: 225,
   DesalinationPlant: 226,
   TreatmentWorks: 227,
+  Motocross: 228,
+  MiniatureRailway: 229,
+  ZipWire: 230,
+  Aerodrome: 231,
+  MonsterTruckArena: 232,
 } as const;
 export type BuildingKind = (typeof BuildingKind)[keyof typeof BuildingKind];
 

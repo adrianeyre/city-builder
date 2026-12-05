@@ -41,8 +41,8 @@ describe('tool menu', () => {
     for (const name of Object.keys(PLACEABLE_KINDS)) expect(tools, name).toContain(name);
   });
 
-  it('has the 50 Buildings added with the 3D menu, the 50 added after, and 21 power plants and pumps', () => {
-    expect(Object.keys(PLACEABLE_KINDS)).toHaveLength(18 + 50 + 50 + 21);
+  it('has the 50 Buildings added with the 3D menu, the 50 added after, 21 power plants and pumps and the 10 attractions', () => {
+    expect(Object.keys(PLACEABLE_KINDS)).toHaveLength(18 + 50 + 50 + 21 + 10);
   });
 
   it('has a distinct name for every Building in the menu', () => {

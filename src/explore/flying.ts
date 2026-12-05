@@ -104,6 +104,63 @@ export const AIRCRAFT_SPECS = {
     bodyWidth: 2.2,
     seat: [3.7, 1.75],
   },
+  /**
+   * The rocket on its pad: flown as a helicopter is (straight up off the pad, hovering, turning,
+   * flying where it leans), only far faster up, on its engines' thrust; it lands on its legs.
+   */
+  rocket: {
+    kind: 'helicopter',
+    length: 12,
+    span: 6,
+    rotate: 0,
+    stall: 0,
+    top: 70,
+    thrust: 9,
+    wheelbase: 3,
+    rollRate: 0,
+    pitchRate: 0,
+    climb: 45,
+    yawRate: 0.9,
+    wingHeight: 23,
+    bodyWidth: 2.4,
+    seat: [0, 18.6],
+  },
+  /** A hot-air balloon: up on the burner, drifting slowly where it is steered, gently down. */
+  balloon: {
+    kind: 'helicopter',
+    length: 16,
+    span: 16,
+    rotate: 0,
+    stall: 0,
+    top: 7,
+    thrust: 0.8,
+    wheelbase: 1.5,
+    rollRate: 0,
+    pitchRate: 0,
+    climb: 3.5,
+    yawRate: 0.35,
+    wingHeight: 24,
+    bodyWidth: 1.6,
+    seat: [0, 2.0],
+  },
+  /** A biplane: slow and nimble, off a grass strip in a few lengths. */
+  biplane: {
+    kind: 'plane',
+    length: 7.6,
+    span: 9,
+    rotate: 18,
+    stall: 15,
+    top: 48,
+    thrust: 4.8,
+    wheelbase: 4.8,
+    rollRate: 2.1,
+    pitchRate: 1.1,
+    climb: 0,
+    yawRate: 0,
+    wingHeight: 1.1,
+    bodyWidth: 1.0,
+    seat: [-0.6, 2.4],
+  },
 } as const satisfies Record<string, AircraftSpec>;
 
 export type AircraftType = keyof typeof AIRCRAFT_SPECS;
@@ -111,6 +168,9 @@ export type AircraftType = keyof typeof AIRCRAFT_SPECS;
 /** The aircraft type of a fleet model id, or null for anything that drives. */
 export function aircraftType(model: string): AircraftType | null {
   if (model.startsWith('heli-')) return 'helicopter';
+  if (model.startsWith('rocket-')) return 'rocket';
+  if (model.startsWith('balloon-')) return 'balloon';
+  if (model.startsWith('aircraft-biplane')) return 'biplane';
   if (model.startsWith('airliner-')) return 'airliner';
   if (model.startsWith('aircraft-')) return 'light';
   return null;

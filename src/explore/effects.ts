@@ -314,6 +314,85 @@ export class ParticleSim {
     }
   }
 
+  /** A gun's blast: a tongue of flame out of the muzzle along (dx, dy, dz) and a cloud of smoke. */
+  blast(x: number, y: number, z: number, dx: number, dy: number, dz: number): void {
+    const r = this.random;
+    for (let n = 0; n < 10; n++) {
+      const v = 6 + r() * 10;
+      this.spawn({
+        kind: 'flame',
+        x,
+        y,
+        z,
+        vx: dx * v + (r() - 0.5) * 2,
+        vy: dy * v + (r() - 0.5) * 2,
+        vz: dz * v + (r() - 0.5) * 2,
+        life: 0.12 + r() * 0.12,
+        size0: 1.6 + r(),
+        size1: 0.4,
+        spin: 0,
+      });
+    }
+    for (let n = 0; n < 16; n++) {
+      const v = 2 + r() * 7;
+      this.spawn({
+        kind: 'smoke',
+        x: x + dx * 0.5,
+        y,
+        z: z + dz * 0.5,
+        vx: dx * v + (r() - 0.5) * 2.5,
+        vy: dy * v + 0.3 + r() * 0.8,
+        vz: dz * v + (r() - 0.5) * 2.5,
+        life: 2.5 + r() * 2,
+        size0: 0.8 + r() * 0.6,
+        size1: 4 + r() * 2.5,
+        spin: (r() - 0.5) * 0.5,
+      });
+    }
+  }
+
+  /**
+   * An engine's exhaust for `dt` seconds at `power` (0 to 1): a rocket's flame and smoke pouring
+   * down from (x, y, z), or (`up`) a balloon burner's flame roaring up into its envelope.
+   */
+  exhaust(x: number, y: number, z: number, power: number, dt: number, up = false): void {
+    if (power <= 0.02) return;
+    const r = this.random;
+    const flames = (up ? 40 : 70) * power * dt;
+    const n = Math.floor(flames) + (r() < flames % 1 ? 1 : 0);
+    for (let k = 0; k < n; k++)
+      this.spawn({
+        kind: 'flame',
+        x: x + (r() - 0.5) * (up ? 0.2 : 0.8),
+        y,
+        z: z + (r() - 0.5) * (up ? 0.2 : 0.8),
+        vx: (r() - 0.5) * 1.2,
+        vy: up ? 4 + r() * 3 : -(14 + r() * 10) * (0.5 + power * 0.5),
+        vz: (r() - 0.5) * 1.2,
+        life: up ? 0.35 + r() * 0.2 : 0.25 + r() * 0.2,
+        size0: up ? 0.7 + r() * 0.4 : 1.6 + r() * 1.2,
+        size1: up ? 0.25 : 0.6,
+        spin: 0,
+      });
+    if (up) return;
+    const puffs = 30 * power * dt;
+    const m = Math.floor(puffs) + (r() < puffs % 1 ? 1 : 0);
+    for (let k = 0; k < m; k++)
+      this.spawn({
+        kind: 'smoke',
+        x: x + (r() - 0.5),
+        y: y - 2,
+        z: z + (r() - 0.5),
+        vx: (r() - 0.5) * 6,
+        vy: -2 - r() * 3,
+        vz: (r() - 0.5) * 6,
+        life: 4 + r() * 3,
+        size0: 2 + r(),
+        size1: 9 + r() * 5,
+        spin: (r() - 0.5) * 0.4,
+      });
+  }
+
   /**
    * Advances `dt` seconds: emits from each source in range of `view` and moves every particle.
    * `range` is in metres.

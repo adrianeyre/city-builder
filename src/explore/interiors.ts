@@ -237,6 +237,13 @@ const NAMES: Readonly<Record<string, string>> = {
   wasteplant: 'Waste plant',
   watertower: 'Water tower',
   tower: 'Tower block',
+  tankmuseum: 'Tank museum',
+  rocketpad: 'Rocket pad',
+  balloonfield: 'Balloon field',
+  watersports: 'Watersports lake',
+  minirailway: 'Miniature railway',
+  zipwire: 'Zip wire',
+  monsterarena: 'Monster truck arena',
 };
 
 /** The family of a Building's frame (`buildings/nightclub_l1_2x2_a` is `nightclub`). */

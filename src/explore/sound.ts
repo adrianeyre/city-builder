@@ -177,19 +177,27 @@ export function engineKind(model: string): EngineKind | null {
   if (model.startsWith('heli-')) return 'rotor';
   if (model.startsWith('airliner-')) return 'jet';
   if (model.startsWith('aircraft-')) return 'prop';
+  // The rocket roars as a jet does; a balloon only hisses when its burner fires (no engine).
+  if (model.startsWith('rocket-')) return 'jet';
+  if (model.startsWith('balloon-')) return null;
   switch (vehicleKind(model)) {
     case 'bicycle':
     case 'buggy':
     case 'boat':
+    case 'dodgem':
       return null;
     case 'motorbike':
     case 'kart':
+    case 'quad':
+    case 'jetski':
       return 'motorbike';
     case 'van':
     case 'tractor':
       return 'van';
     case 'bus':
     case 'truck':
+    case 'tank':
+    case 'monster':
       return 'bus';
     default:
       return 'car';

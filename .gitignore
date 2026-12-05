@@ -20,4 +20,6 @@ bench-results/
 # The people generator's downloaded MakeHuman data, scratch output and Python caches.
 tools/people/.cache/
 tools/people/out/
+# The attractions generator's intermediate build output (raw GLBs, renders, meta).
+tools/attractions/out/
 __pycache__/
