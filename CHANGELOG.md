@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.5.1](https://github.com/adrianeyre/city-builder/compare/v1.5.0...v1.5.1) (2026-12-05)
+
+### Bug Fixes
+
+* a left drag with the Query tool moves the map ([67cf9df](https://github.com/adrianeyre/city-builder/commit/67cf9df92ad3149aaf934e89703756394c8036c4))
+
 ## [1.5.0](https://github.com/adrianeyre/city-builder/compare/v1.4.0...v1.5.0) (2026-12-05)
 
 ### Features
