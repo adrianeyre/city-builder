@@ -143,7 +143,7 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
         label: 'Query',
         icon: '🔍',
         action: 'toolQuery',
-        hint: 'Click a tile to see its details: power, water, road access and why it is (or is not) growing',
+        hint: 'Click a tile to see its details: power, water, road access and why it is (or is not) growing. Drag to move the view',
       },
       {
         tool: 'bulldoze',

@@ -56,6 +56,34 @@ test.describe('Create City', () => {
     await expect(page.getByTestId('undo')).toBeDisabled();
   });
 
+  test('opens on a map that a left drag moves, and a click still inspects', async ({ page }) => {
+    await page.goto('./?seed=77&size=64&planned=1');
+    await waitForGame(page);
+    // A city opens on the Query tool: a drag with it must look around the laid-out city.
+    expect(await page.evaluate(() => window.__cityBuilder!.state.tool)).toBe('query');
+    const centre = await page.evaluate(() => {
+      const { width, height } = window.__cityBuilder!.mapSize;
+      return { x: width >> 1, y: height >> 1 };
+    });
+    await page.evaluate(({ x, y }) => window.__cityBuilder!.centreOn(x, y), centre);
+    const at = () =>
+      page.evaluate(({ x, y }) => window.__cityBuilder!.tileToViewport(x, y), centre);
+    const before = await at();
+    await page.mouse.move(before.px, before.py);
+    await page.mouse.down();
+    await page.mouse.move(before.px + 120, before.py + 60, { steps: 6 });
+    await page.mouse.up();
+    const after = await at();
+    expect(after.px - before.px).toBeCloseTo(120, 0);
+    expect(after.py - before.py).toBeCloseTo(60, 0);
+    // A drag is not a click: nothing was inspected.
+    expect(await page.evaluate(() => window.__cityBuilder!.state.queried)).toBeNull();
+    await page.mouse.click(after.px, after.py);
+    await expect
+      .poll(() => page.evaluate(() => window.__cityBuilder!.state.queried))
+      .toEqual(centre);
+  });
+
   test('is not offered for Scenarios', async ({ page }) => {
     await page.goto('./?seed=1665&size=64');
     await waitForGame(page);

@@ -119,6 +119,8 @@ type Drag =
       lastPx: number;
       lastPy: number;
       moved: boolean;
+      /** With the Query tool: the tile to inspect if the press ends without moving the map. */
+      readonly query?: TilePos | null;
     }
   | {
       readonly kind: 'tool';
@@ -714,9 +716,16 @@ export class InputController {
         moved: false,
       };
     } else if (e.button === 0 && tool === 'query') {
-      const tile = this.target.view.pick(this.pointer.px, this.pointer.py);
-      if (tile) this.target.query(tile);
-      return;
+      // The tool a city opens with: a drag moves the map (as the guide says, and as a finger
+      // expects), and a press that ends where it began inspects the tile, on release.
+      this.drag = {
+        kind: 'pan',
+        pointerId: e.pointerId,
+        lastPx: this.pointer.px,
+        lastPy: this.pointer.py,
+        moved: false,
+        query: this.target.view.pick(this.pointer.px, this.pointer.py),
+      };
     } else if (e.button === 0 && tool !== 'pan' && tool !== 'query') {
       const start = this.toolTile(tool, this.target.view.pick(this.pointer.px, this.pointer.py));
       if (!start) return;
@@ -749,7 +758,9 @@ export class InputController {
     this.drag = null;
     if (this.element.hasPointerCapture(e.pointerId))
       this.element.releasePointerCapture(e.pointerId);
-    if (drag.kind === 'tool') {
+    if (drag.kind === 'pan') {
+      if (drag.query && !drag.moved) this.target.query(drag.query);
+    } else {
       const end =
         this.toolTile(drag.tool, this.target.view.pick(this.pointer.px, this.pointer.py)) ??
         this.toolTile(drag.tool, this.lastTile) ??
