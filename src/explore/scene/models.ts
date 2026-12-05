@@ -310,7 +310,7 @@ export type KeepApart = (name: string) => boolean;
  * propeller and engine fans (left in the body, these could never turn).
  */
 export const VEHICLE_NODES: KeepApart = (name) =>
-  /^(wheel_|car_\d|crank$|stand$|gate$|rotor$|tail_rotor$|prop$|fan_)/.test(name);
+  /^(wheel_|car_\d|crank$|stand$|gate$|rotor$|tail_rotor$|prop$|fan_|turret$)/.test(name);
 
 /**
  * Turns a loaded GLB into a prepared model. `indexed` keeps the GLB's indexing (each vertex once,

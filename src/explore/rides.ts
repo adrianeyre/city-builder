@@ -100,8 +100,16 @@ export function boardText(spec: RideSpec): string {
     wheel: 'E: ride the observation wheel',
     carousel: 'E: ride the carousel',
     drop: 'E: ride the drop tower',
-    coaster: 'E: ride the roller coaster',
-    slide: 'E: go down the helter-skelter',
+    coaster:
+      spec.kind === 'coaster' && spec.pace
+        ? 'E: ride the miniature railway'
+        : 'E: ride the roller coaster',
+    slide:
+      spec.kind === 'slide' && spec.style === 'zip'
+        ? 'E: ride the zip wire'
+        : spec.kind === 'slide' && spec.style === 'flume'
+          ? 'E: go down the water slide'
+          : 'E: go down the helter-skelter',
   }[spec.kind];
 }
 
@@ -605,6 +613,25 @@ export class CoasterRide implements RideState {
       return;
     }
     const { t } = this.track.frame(this.s);
+    const pace = this.spec.pace;
+    if (pace) {
+      // A miniature railway: away at a steady pace for one lap, braking into the station.
+      const left = this.lap > this.track.length * 0.5 ? this.toStop() : Infinity;
+      const v = Math.sqrt(2 * 0.8 * Math.max(0, left));
+      this.speed = Math.min(this.speed + 0.8 * dt, pace, Math.max(v, 0.3));
+      if (left < 0.05) {
+        this.s = this.stop;
+        this.speed = 0;
+        this.phase = 'wait';
+        this.t = 0;
+        if (this.on) this.done = true;
+        return;
+      }
+      const step = this.speed * dt;
+      this.s = this.track.wrap(this.s + Math.min(step, left));
+      this.lap += step;
+      return;
+    }
     if (this.onChain() && this.lap > 5) {
       // Back in the station after the lap: brake to the stopping point.
       const left = this.toStop();
@@ -728,7 +755,8 @@ export class CoasterRide implements RideState {
 
   get label(): string {
     if (this.queued) return 'Waiting for the train · E: leave the queue';
-    return this.canLeave() ? 'E: get off' : 'Riding the roller coaster';
+    if (this.canLeave()) return 'E: get off';
+    return this.spec.pace ? 'Riding the miniature railway' : 'Riding the roller coaster';
   }
 }
 
@@ -820,6 +848,15 @@ export class SlideRide implements RideState {
    */
   pose(s: number, speed: number): { at: Vector3; turn: Quaternion; bank: number } {
     const { p, t } = this.frame(s);
+    if (this.spec.style === 'zip') {
+      // Hanging in the harness under the wire: upright, facing down the line, swinging a little.
+      const yaw = Math.atan2(t.x, t.z);
+      const swing = Math.sin(s * 0.9) * 0.08 * Math.min(1, speed / 4);
+      const turn = yawTurn(yaw).multiply(
+        new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), swing),
+      );
+      return { at: p.clone(), turn, bank: 0 };
+    }
     const ahead = this.frame(s + 0.6).t;
     // The horizontal turn per metre, signed (positive turning left).
     const h0 = new Vector3(t.x, 0, t.z).normalize();
@@ -925,6 +962,8 @@ export class SlideRide implements RideState {
         ),
       });
     };
+    // A zip wire's riders hang from it in harnesses: no mats.
+    if (this.spec.style === 'zip') return out;
     for (const o of this.others) if (o.phase === 'slide') mat(o.s);
     if (this.phase === 'slide') mat(this.s);
     return out;
@@ -953,7 +992,7 @@ export class SlideRide implements RideState {
       return { at, turn: yawTurn(yaw), seat: null, eye: 1.6, hidden: true };
     }
     const { at, turn } = this.pose(this.s, this.speed);
-    return { at, turn, seat: SEATS.mat, eye: 0.75, hidden: false };
+    return { at, turn, seat: this.seatShape, eye: 0.75, hidden: false };
   }
 
   canLeave(): boolean {
@@ -971,7 +1010,17 @@ export class SlideRide implements RideState {
     this.done = false;
   }
 
+  /** How a rider sits: on a mat, or in a zip wire's harness. */
+  get seatShape(): SeatShape {
+    return this.spec.style === 'zip' ? SEATS.harness : SEATS.mat;
+  }
+
   get label(): string {
-    return this.phase === 'climb' ? 'Climbing the helter-skelter' : 'Wheee!';
+    if (this.phase !== 'climb') return this.spec.style === 'flume' ? 'Splash!' : 'Wheee!';
+    return this.spec.style === 'zip'
+      ? 'Climbing the zip wire tower'
+      : this.spec.style === 'flume'
+        ? 'Climbing to the water slide'
+        : 'Climbing the helter-skelter';
   }
 }

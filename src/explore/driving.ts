@@ -19,6 +19,13 @@ export interface VehicleSpec {
   /** Acceleration (m/s²) and top-speed factor (buses are slower). */
   readonly accel: number;
   readonly topFactor: number;
+  /**
+   * Tracked (a tank): it turns on the spot by running its tracks against each other, at this
+   * many radians a second, rather than steering its front wheels.
+   */
+  readonly skid?: number;
+  /** Top speed the same on any ground (m/s), not the road's limit: fairground and water craft. */
+  readonly fixedTop?: number;
 }
 
 /** Vehicle sizes by kind; a model's own bounds refine length and width when known. */
@@ -37,12 +44,31 @@ export const VEHICLE_SPECS = {
   truck: { length: 8.2, width: 2.5, wheelbase: 4.6, accel: 2.4, topFactor: 0.85 },
   /** A rowing boat or a swan pedalo on a park's lake: walking pace, slow to get going. */
   boat: { length: 2.9, width: 1.3, wheelbase: 1.5, accel: 0.9, topFactor: 0.2 },
+  /** A jet ski: quick off the mark, about 60 km/h flat out. */
+  jetski: { length: 3.2, width: 1.2, wheelbase: 1.6, accel: 5, topFactor: 1, fixedTop: 16 },
+  /** A speedboat with an outboard: about 70 km/h. */
+  speedboat: { length: 6.2, width: 2.3, wheelbase: 3.2, accel: 3.5, topFactor: 1, fixedTop: 19 },
+  /** A tank: heavy, about 40 km/h on a road, turning on the spot. */
+  tank: { length: 7, width: 3.5, wheelbase: 4, accel: 1.8, topFactor: 0.75, skid: 0.75 },
+  /** A dodgem: electric, about 12 km/h anywhere, tight turning. */
+  dodgem: { length: 2.1, width: 1.4, wheelbase: 1.2, accel: 3.5, topFactor: 1, fixedTop: 3.4 },
+  /** A quad bike: nippy off-road as on it. */
+  quad: { length: 2.1, width: 1.2, wheelbase: 1.3, accel: 5.5, topFactor: 0.9 },
+  /** A monster truck: huge tyres, quick and as happy on the dirt as the road. */
+  monster: { length: 5.4, width: 3.4, wheelbase: 3.4, accel: 4.5, topFactor: 1 },
 } as const satisfies Record<string, VehicleSpec>;
 
 /** What kind of vehicle a fleet model is, from its id (`car-hatch-red`, `bicycle-hire`...). */
 export type VehicleKind = keyof typeof VEHICLE_SPECS;
 
 export function vehicleKind(model: string): VehicleKind {
+  if (model.startsWith('tank-')) return 'tank';
+  if (model.startsWith('dodgem-')) return 'dodgem';
+  if (model.startsWith('quad-')) return 'quad';
+  if (model.startsWith('monster-truck')) return 'monster';
+  if (model.startsWith('boat-jetski')) return 'jetski';
+  if (model.startsWith('boat-speedboat')) return 'speedboat';
+  if (model.startsWith('motorhome-')) return 'van';
   if (model.startsWith('bicycle-') || model.startsWith('cycle-')) return 'bicycle';
   if (model.startsWith('moto-')) return 'motorbike';
   if (model.startsWith('gokart-')) return 'kart';
@@ -53,6 +79,11 @@ export function vehicleKind(model: string): VehicleKind {
   if (model.startsWith('bus-minibus') || model.startsWith('van-')) return 'van';
   if (model.startsWith('bus')) return 'bus';
   return 'car';
+}
+
+/** Whether a kind floats (a lake's boats, jet skis and speedboats), moving only on the water. */
+export function afloat(kind: VehicleKind): boolean {
+  return kind === 'boat' || kind === 'jetski' || kind === 'speedboat';
 }
 
 export interface DriveInput {
@@ -128,6 +159,7 @@ export function createVehicle(
 
 /** The top speed on a surface: by its network, slower off-road. */
 export function topSpeed(surface: Surface | null, spec: VehicleSpec): number {
+  if (spec.fixedTop) return spec.fixedTop;
   const base =
     surface?.network === 'motorway'
       ? MOTORWAY_SPEED
@@ -259,8 +291,11 @@ export function stepVehicle(
   const ds = want - v.steer;
   v.steer += Math.sign(ds) * Math.min(Math.abs(ds), DRIVE.steerRate * dt);
 
-  // Turn about the rear axle (positive steer turns right, which lowers the yaw).
-  const yawRate = (v.speed / spec.wheelbase) * Math.tan(v.steer);
+  // Turn about the rear axle (positive steer turns right, which lowers the yaw); a tank turns
+  // about its middle at the rate its tracks allow, moving or not (reversing, the other way).
+  const yawRate = spec.skid
+    ? input.steer * spec.skid * (v.speed < -0.3 ? -1 : 1)
+    : (v.speed / spec.wheelbase) * Math.tan(v.steer);
   const yaw = v.yaw - yawRate * dt;
   const dx = Math.sin(yaw) * v.speed * dt;
   const dz = Math.cos(yaw) * v.speed * dt;

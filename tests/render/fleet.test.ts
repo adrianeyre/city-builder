@@ -58,9 +58,9 @@ describe('the UK fleet', () => {
     expect(TRAIN_MODELS.slice(0, 5)).toEqual([...UK_TRAINS]);
   });
 
-  it('has 155 distinct road vehicles: cars, vans, buses, motorbikes, cyclists, tractors and fire engines', () => {
-    expect(ROAD_VEHICLES).toHaveLength(155);
-    expect(new Set(ROAD_VEHICLES.map((v) => v.id)).size).toBe(155);
+  it('has 260 distinct road vehicles: cars, vans, motorhomes, buses, motorbikes, cyclists, tractors and fire engines', () => {
+    expect(ROAD_VEHICLES).toHaveLength(260);
+    expect(new Set(ROAD_VEHICLES.map((v) => v.id)).size).toBe(260);
     // The emergency services: nine police cars, nine ambulances and six fire engines among them.
     const ids = ROAD_VEHICLES.map((v) => v.id);
     expect(ids.filter((id) => id.startsWith('car-police'))).toHaveLength(9);
@@ -71,10 +71,10 @@ describe('the UK fleet', () => {
     const kinds = new Map<string, number>();
     for (const v of ROAD_VEHICLES) kinds.set(v.kind, (kinds.get(v.kind) ?? 0) + 1);
     expect(Object.fromEntries(kinds)).toEqual({
-      car: 71,
-      van: 29,
+      car: 126,
+      van: 57,
       bus: 24,
-      motorbike: 18,
+      motorbike: 40,
       cycle: 10,
       tractor: 3,
     });
@@ -93,8 +93,8 @@ describe('the UK fleet', () => {
     for (const id of ROUTE_BUSES) expect(ROAD_VEHICLES.some((v) => v.id === id)).toBe(true);
   });
 
-  it('takes traffic models in a shuffle of all 155', () => {
-    expect(TRAFFIC_ORDER).toHaveLength(155);
+  it('takes traffic models in a shuffle of all 260', () => {
+    expect(TRAFFIC_ORDER).toHaveLength(260);
     expect(new Set(TRAFFIC_ORDER.map((v) => v.id))).toEqual(
       new Set(ROAD_VEHICLES.map((v) => v.id)),
     );
@@ -104,7 +104,7 @@ describe('the UK fleet', () => {
 
   it('has a sprite for every model facing all four ways', () => {
     const names = new Set(sprites());
-    expect(allFleetFrames()).toHaveLength((5 + 155) * 4);
+    expect(allFleetFrames()).toHaveLength((5 + 260) * 4);
     for (const frame of allFleetFrames()) expect(names.has(frame), frame).toBe(true);
     expect(fleetFrame('train-steam', 'yn')).toBe('vehicles/train-steam_l1_1x1_yn');
   });
@@ -220,7 +220,7 @@ describe('road traffic', () => {
   it('runs a different model in every vehicle round a busy town, every kind among them', () => {
     const world = grid(48, 40);
     const plans = planTraffic(world);
-    // As many as the map draws at once, fewer than the 155 models, so no two are the same.
+    // As many as the map draws at once, fewer than the 260 models, so no two are the same.
     expect(plans.length).toBe(MAX_TRAFFIC);
     expect(new Set(plans.map((p) => p.model.id)).size).toBe(plans.length);
     expect(new Set(plans.map((p) => p.model.kind))).toEqual(

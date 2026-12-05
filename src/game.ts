@@ -1504,6 +1504,8 @@ export class Game implements InputTarget {
         pointerLocked: false,
         running: false,
         lightBar: false,
+        gun: false,
+        craft: null,
         lights: false,
         siren: false,
         sirenTone: null,

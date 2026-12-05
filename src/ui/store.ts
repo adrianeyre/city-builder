@@ -172,6 +172,10 @@ export interface ExploreUi {
   readonly running: boolean;
   /** The vehicle being driven has blue lights and a siren (a police car, ambulance or fire engine). */
   readonly lightBar: boolean;
+  /** Driving a tank: H fires the gun rather than sounding a horn. */
+  readonly gun: boolean;
+  /** Flying: the model flown (a rocket or balloon has its own keys card), else null. */
+  readonly craft: string | null;
   /** Its blue lights and siren are on. */
   readonly lights: boolean;
   readonly siren: boolean;

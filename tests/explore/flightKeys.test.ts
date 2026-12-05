@@ -31,4 +31,17 @@ describe('flight key card', () => {
       ]);
     }
   });
+
+  it('names a rocket and a balloon, with their own words for climbing', () => {
+    expect(flightKeysTitle('helicopter', 'rocket-pad-white')).toBe('Flying the rocket');
+    expect(flightKeysTitle('helicopter', 'balloon-hot-union')).toBe('Flying the balloon');
+    expect(flightKeysTitle('helicopter', 'heli-police')).toBe('Flying the helicopter');
+    expect(flightKeys('helicopter', 'rocket-pad-white')[0]!.action).toMatch(/engines/);
+    expect(flightKeys('helicopter', 'balloon-hot-union')[0]!.action).toMatch(/burner/);
+    expect(
+      flightKeys('helicopter', 'balloon-hot-union')
+        .slice(-3)
+        .map((r) => r.action),
+    ).toEqual(['Get out (on the ground)', 'First or third person', 'Back to the map']);
+  });
 });

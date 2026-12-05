@@ -41,7 +41,7 @@
  * Everything comes from the Seed through its own random stream, in a fixed order, with integer
  * maths only (ADR-0002), so the same Seed always founds the same city.
  */
-import { LEISURE_IDS, type LeisureId } from '../data/leisure';
+import { ATTRACTION_IDS, LEISURE_IDS, type LeisureId } from '../data/leisure';
 import { PARK_IDS, PARK_TYPES, type ParkId } from '../data/parks';
 import { SERVICE_IDS, type ServiceCategory, type ServiceId, SERVICE_TYPES } from '../data/services';
 import { BRIDGE_TYPES, bridgeIdsFor, type BridgeId, type NetworkId } from '../data/transport';
@@ -1665,7 +1665,7 @@ class Planner {
     this.placeSome<ParkId>(parks, this.extraCount(PLANNED.parks), homes, false);
     this.placeSome<ParkId>(landmarks, this.extraCount(PLANNED.landmarks), core, true);
     this.placeSome<LeisureId>(
-      LEISURE_IDS.filter(small),
+      LEISURE_IDS.filter((id) => !ATTRACTION_IDS.has(id) && small(id)),
       this.extraCount(PLANNED.leisure),
       core,
       true,

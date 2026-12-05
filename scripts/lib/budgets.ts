@@ -8,18 +8,20 @@ import { gzipSync } from 'node:zlib';
  * them put another 2.8 MB in, and it was raised again, to 9.5 MB. The 21 more power plants and
  * water pumps put 1 MB more in, and it was raised to 10.5 MB. The hundred more road vehicles
  * (`uk_fleet_more`), each drawn heading four ways, put about 0.7 MB more in, and it was raised to
- * 11 MB.
+ * 11 MB. The ten attraction venues and the 105 more road vehicles (100 plus five hypercars), each
+ * drawn four ways, put about 1.2 MB more in (12.18 MB), and it was raised to 12.5 MB.
  */
-export const FIRST_LOAD_BUDGET = 11 * 1024 * 1024;
+export const FIRST_LOAD_BUDGET = 12.5 * 1024 * 1024;
 /**
  * Every file the site ships. PRD §6.4 set about 50 MB; camera rotation (ADR-0010) adds an atlas per
  * turned view, at 1x and 2x and in both formats, which roughly doubles it. No player downloads all
  * of it: one format only, and a view's atlas only when they turn to it (see the performance budget).
  * The 50 Buildings added with the 3D tool menu, rendered from all four sides at 1x and 2x, took it
  * from 110 MB to 170 MB, the 50 more after them from 170 MB to 260 MB, and the 21 power plants and
- * water pumps after those from 260 MB to 290 MB.
+ * water pumps after those from 260 MB to 290 MB. The ten attraction venues and 105 more road
+ * vehicles took it to 313.5 MB, and it was raised to 320 MB.
  */
-export const TOTAL_BUDGET = 290 * 1024 * 1024;
+export const TOTAL_BUDGET = 320 * 1024 * 1024;
 
 /**
  * Explore (ADR-0014) downloads its own code (Three.js and the 3D scene, the `explore-*` chunks), the
@@ -38,8 +40,12 @@ export const TOTAL_BUDGET = 290 * 1024 * 1024;
  * mesh (ADR-0019) and 100 more things to wear: skinned bodies with detailed faces, hair grown on
  * each Figure's scalp (with its cut-down copy for under hats) and clothes fitted to each build
  * (about 87 MB, 325 MB in all); a visit still fetches only the Figure, hair and Outfit worn.
+ * Then to 375 MB for the ten attraction venues (tanks, rocket, balloons, boats, dodgems, quads,
+ * biplanes, monster trucks, ride cars), the racecourse's drivable motorhomes and horse van, and the
+ * 105 more road vehicles with their distance copies (about 37 MB, 362 MB in all); a visit still
+ * fetches only the models its city uses.
  */
-export const EXPLORE_BUDGET = 335 * 1024 * 1024;
+export const EXPLORE_BUDGET = 375 * 1024 * 1024;
 
 /** Files that only Explore downloads. */
 export function isExplore(path: string): boolean {

@@ -228,6 +228,8 @@ export class Crowd {
         a.rig.pose(p.x, p.y, p.z, p.yaw, p.pitch, 0, a.wheelTurn, 0);
         a.rig.setDetail(this.eye);
         const ride = rideFor(m.model!);
+        // A driver shut in a cab (a monster truck's) is not drawn.
+        a.figure.root.visible = ride !== null;
         if (ride) {
           const r = ridePose(ride, a.figure.buildEntry, a.wheelTurn / GEAR);
           // On the seat, pitched with the vehicle over the jumps as its rig is.

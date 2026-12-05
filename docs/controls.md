@@ -44,13 +44,17 @@ explore. With a gamepad (standard layout) everything also works from the pad.
 | Get in / out of a vehicle      | `E` beside it                                                        | `A`                              |
 | Drive                          | `W` accelerate, `S` brake and reverse, `A` `D` or `←` `→` steer, `Space` handbrake | Right trigger, left trigger, left stick, `B` handbrake |
 | Horn                           | Hold `H` while driving (a train too)                                 | Click the right stick            |
+| Drive a tank (the tank museum) | `E` beside any of the eight tanks; drive as any vehicle (it turns on the spot with `A` `D`). The turret turns to wherever you look, and `H` fires the gun (smoke and a recoil; it reloads in a couple of seconds) | As driving; click the right stick to fire |
 | Row a boat (a boating lake)    | `E` beside a rowing boat at the jetty or a swan pedalo on the bank (a swan is pushed off into the water); `W` `S` row forward and back, `A` `D` steer. Boats stay on the water; get out with `E` at the bank or the jetty | As driving |
+| Jet skis and speedboats (the watersports lake) | `E` beside one at the jetty or on the water; drive as any vehicle. They stay on the water; get out with `E` at the bank or the jetty | As driving |
 | Tow a trailer (a farm)         | Drive the farm's tractor: the trailer parked behind it comes along in tow | As driving |
 | Blue lights and siren (police car, ambulance, fire engine) | `L` lights on and off, `N` steps the siren through the British tones (wail, yelp, two-tone, phaser, rumbler) and then off; the siren brings the lights on and lights off stops it. Or use the **Lights** and **Siren** buttons by the speedometer (**Siren** steps the same way and names the tone) | D-pad up for the lights, down steps the siren |
 | Fly a plane (at the airport)   | `E` beside it; `W` / `S` throttle up and down, `↑` / `↓` nose up and down, `A` `D` or `←` `→` bank (steer on the ground), `Space` wheel brakes. Roll fast enough, raise the nose to take off; touch down gently to land. From idle on the ground, `S` eases it backwards | Triggers throttle, left stick pitch and bank, `B` brakes |
 | Fly a helicopter               | `E` beside it (an Air ambulance base's pad, or the airport's police helicopter), or on the pavement beside a Police headquarters or Hospital for the one on its roof (**up to the helicopter on the roof**); getting out on a roof brings you down to the ground beside the Building; when the rotor is up to speed `↑` / `↓` climb and descend, `W` / `S` fly forwards and back, `A` `D` or `←` `→` turn | Triggers climb and descend, left stick forwards and turn |
+| Fly the rocket or a balloon (the rocket pad, the balloon field) | `E` beside it; they fly as a helicopter does: `↑` fires the rocket's engines or the balloon's burner to climb, `↓` to come down, `W` / `S` forwards and back, `A` `D` turn. The rocket roars out flame and smoke. Biplanes at the aerodrome fly as the airport's plane does | Triggers climb and descend, left stick forwards and turn |
 | Drive a train                  | `E` beside it, `W` forward, `S` back, hold `Q` / `Z` for the left or right branch at the next points | Triggers, bumpers for the branch |
 | Go on a ride                   | `E` at an observation wheel's boarding platform, or by a funfair's carousel, roller coaster, drop tower or helter-skelter; look round as it carries you (`V` for the view from your seat), and `E` to get off once it stops (the carousel any time). If the coaster's train is out, you wait on the platform for it (`E` leaves the queue) | `A`, right stick to look |
+| Ride the miniature railway, the zip wire or a water slide | `E` on the railway's platform to wait for the train and ride a lap; `E` at the foot of the zip wire's tower or the water park's slide tower to climb up and go down (hanging from the zip line, or on your back down the flume into the pool) | `A` |
 | Swim (a lido or water park pool) | Walk into the pool and you swim: `W A S D` swim the crawl, hold `Shift` to swim flat out, stop to tread water. `E` gets into a rubber ring to float about in (`E` again to get out of it). Ponds and streams are shallow: you wade through them with a splash | Left stick, hold `B` to swim fast, `A` |
 | Ride a horse                   | `E` beside a horse or pony (two wait by the racecourse) to get on; `W A S D` walk on, hold `Shift` to gallop, anywhere in the city; `E` to get off, and it waits there | Left stick, hold `B` to gallop, `A` |
 | Go inside a Building           | Walk up to its wall, facing it, and `E` (**go into the Nightclub**). Inside, `E` by a seat sits down, on a dance floor dances, at a bar, till or desk buys or asks, by an exhibit or a screen looks; `E` again or a move key stops; `E` at the door goes back out | `A` |
@@ -58,13 +62,13 @@ explore. With a gamepad (standard layout) everything also works from the pad.
 | Ice skate (the ice rink)       | Go in, walk through the gate onto the ice and the skates go on: `W A S D` push off the way you want to go and carve round towards it, let go to glide, push the other way to stop, hold `Shift` to sprint. The boards bounce you off; walk off through the gate | Left stick, hold `B` to sprint |
 | Skate, skateboard or scoot (a skate park) | `E` by the skateboard, kick scooter or rollerskates lying at the park to take them; `W A S D` push off and carve round, let go to roll on, push the other way to brake, hold `Shift` to push hard. Ramps speed you up going down and slow you going up. `E` puts them down where you stand | Left stick, hold `B` to push hard, `A` |
 | Open a gate (the dog park)     | `E` at the dog park's inner gate opens it (and `E` again shuts it); people walking through open it and it swings shut behind them | `A` |
-| Go-karts                       | `E` beside a kart in the pits; the karts going round bump off yours and queue behind one another rather than drive through | As driving |
+| Go-karts, dodgems, quads and monster trucks | `E` beside a kart in the pits, a dodgem on its track, a quad or dirt bike in the motocross pits or a monster truck in its arena; the karts going round bump off yours and queue behind one another rather than drive through | As driving |
 | Chat to someone                | `E` beside a Visitor standing or sitting at a Building (**chat**): they answer | `A`                              |
 | Explorer panel                 | `O`                                                                  | `Start`                          |
 | Back to the map                | `Esc` (press twice when the mouse is captured), or **Back to the map** | `Back`                         |
 | Speed in km/h or mph           | Click the speedometer                                                | —                                |
 
-While you fly a plane or helicopter, a card in the bottom-right corner lists the keys that fly it
+While you fly a plane, helicopter, rocket or balloon, a card in the bottom-right corner lists the keys that fly it
 (hidden on narrow screens and with touch controls; **Controls** has the full list).
 
 ### Touch
@@ -82,7 +86,7 @@ pixels across.
 | Camera: behind or first-person | **1st** / **3rd** button                                                              |
 | Get in / out of a vehicle      | The big button, which says what it will do (**Get in**, **Get out**, **Drive the train**, **Get off**) |
 | Drive                          | Left stick: up accelerates, down brakes and reverses, sideways steers; hold **Brake** for the handbrake |
-| Horn                           | Hold **Horn** while driving                                                           |
+| Horn                           | Hold **Horn** while driving (in a tank the button says **Fire** and fires the gun)    |
 | Blue lights and siren (police car, ambulance, fire engine) | **Lights** and **Siren** buttons, beside the others while driving one; **Siren** steps through the tones, then off |
 | Fly                            | Left stick: up and down raise and lower a plane's nose (or fly a helicopter forwards and back), sideways banks or turns; hold **Faster** / **Slower** for a plane's throttle (**Brake** on the ground), or **Up** / **Down** to climb and descend in a helicopter |
 | Drive a train                  | Left stick up and down; hold **Left** or **Right** for the branch at the next points  |

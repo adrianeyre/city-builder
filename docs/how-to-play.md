@@ -270,6 +270,13 @@ entrance** and come out at the other end.
   baggage tug, which tows its three baggage carts behind it. A bicycle is pedalled at about 20 km/h and has no engine to hear; on a bicycle,
   motorbike, kart, buggy or tractor you see your Explorer riding it. One you drive away stays gone
   for the rest of the visit.
+- **The attraction venues.** The ten attractions on the **Leisure** menu are for playing in. At
+  the **Tank museum** any of its eight tanks, from a First World War Mark IV to an M1 Abrams, can
+  be driven: it turns on the spot, its turret follows wherever you look, and `H` fires the gun. At
+  the **Watersports lake** ride the jet skis and drive the speedboats; at the **Dodgems** bump round
+  the track; at the **Motocross track** take a quad or a dirt bike round the jumps; and at the
+  **Monster truck arena** drive a monster truck over the crushed cars. At the **Racecourse** the
+  horse van in the car park and the two motorhomes on the infield can be driven too.
 - **Horn.** Hold `H` to sound the horn of whatever you drive: a car's beep, a deeper van or bus
   horn, a motorbike's high one, a train's air horn.
 - **Blue lights and siren.** In a police car, ambulance or fire engine (and the police motorbike),
@@ -302,6 +309,10 @@ for every moving train, with their red lamps flashing, and the traffic waits unt
   enough, raise the nose and you are away. Touch down gently on open ground (the runway, a road or a
   field) to land. Pulling the throttle back from idle on the ground eases the plane backwards, out
   of its stand.
+- **Rocket, balloons and biplanes.** At the **Rocket pad** board the rocket and fire its engines
+  (`↑`) to climb on a column of flame and smoke; at the **Balloon field** climb into a basket and
+  fire the burner to rise and drift over the city. Both fly as a helicopter does. The
+  **Aerodrome**'s biplanes take off from its grass strip and fly as the airport's plane does.
 - **Helicopters.** The air ambulance on the pad at every **Air ambulance base**, the police
   helicopter by the Airport's hangar, and the helicopters on the rooftop helipads of the **Police
   headquarters** and the **Hospital**. For a rooftop one, press `E` on the Building's grounds or the
@@ -330,6 +341,10 @@ for every moving train, with their red lamps flashing, and the traffic waits unt
   camelback, and back to the station), the **drop tower** (hauled up the mast, held, then dropped),
   the **carousel** (on a horse; get off whenever you like) and the **helter-skelter** (up the tower
   and round and round down the slide).
+- **Miniature railway, zip wire and water slides.** Wait on the **Miniature railway**'s platform
+  for the little train and ride a lap past the pond and through the tunnel. At the **Zip wire**
+  climb the tower and zip down to the landing platform, hanging from the trolley. At the **Water
+  park** climb the slide tower and go down any of its four flumes, on your back, into the pool.
 - Look round as a ride carries you; `V` gives the view from your seat. Press `E` to get off once it
   stops. The wheels, carousel, gondola and coaster train move all the time, ridden or not.
 - **Ways in.** The **Velodrome**'s pavilion has a passage through to the concourse and a gate in

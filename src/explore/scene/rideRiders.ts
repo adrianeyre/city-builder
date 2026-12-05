@@ -94,7 +94,7 @@ export class RideRiders {
         out.push({
           key: `s${k}-${o.id}`,
           seed: h,
-          shape: SEATS.mat,
+          shape: st.seatShape,
           place: () => {
             if (o.phase !== 'slide' || o.s >= st.track.length) return null;
             const { at, turn } = st.pose(o.s, o.speed);

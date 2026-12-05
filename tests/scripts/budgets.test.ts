@@ -173,19 +173,19 @@ describe('budgets', () => {
     expect(
       budgetFailures({
         ...base,
-        firstLoadBytes: 11.5 * 1024 * 1024,
-        totalBytes: 300 * 1024 * 1024,
+        firstLoadBytes: 13 * 1024 * 1024,
+        totalBytes: 330 * 1024 * 1024,
       }),
     ).toEqual([
-      'First load is 11.50 MB, over the 11.00 MB budget',
-      'Total assets are 300.00 MB, over the 290.00 MB budget',
+      'First load is 13.00 MB, over the 12.50 MB budget',
+      'Total assets are 330.00 MB, over the 320.00 MB budget',
     ]);
   });
 
   it('prints a table with the budgets', () => {
     const report = formatReport(measure([{ path: 'index.html', bytes: new Uint8Array(10) }]));
     expect(report).toMatch(/^Measure\s+Size\s+Budget/);
-    expect(report).toContain('11.00 MB');
-    expect(report).toContain('290.00 MB');
+    expect(report).toContain('12.50 MB');
+    expect(report).toContain('320.00 MB');
   });
 });

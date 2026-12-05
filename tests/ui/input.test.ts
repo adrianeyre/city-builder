@@ -32,7 +32,7 @@ describe('keymap', () => {
     // water pumps, and the six crossings, start unbound (there are not enough keys); players bind
     // them in the settings.
     const unbound = new Set(UNBOUND_TOOL_ACTIONS);
-    expect(unbound.size).toBe(127);
+    expect(unbound.size).toBe(137);
     for (const action of ACTIONS) {
       if (unbound.has(action)) {
         expect(DEFAULT_KEYMAP[action], action).toEqual([]);

@@ -202,6 +202,11 @@ describe('baked vehicles', () => {
 
   it('makes each vehicle modelled into a Building drivable: a model entry and a parked prop', () => {
     for (const v of BAKED_VEHICLES) {
+      // Replaced by a detailed model among the Building's props: cut out, never driven.
+      if (v.replaced) {
+        expect(manifest.models.get(`vehicles/${v.model}_l1_1x1_xp`), v.model).toBeUndefined();
+        continue;
+      }
       expect(manifest.models.get(`vehicles/${v.model}_l1_1x1_xp`), v.model).toBeDefined();
       const props = manifest.models.get(v.frame)?.props ?? [];
       expect(
@@ -209,6 +214,22 @@ describe('baked vehicles', () => {
         v.model,
       ).toBe(true);
     }
+  });
+
+  it("swaps the racecourse's motorhomes and horse van for detailed, drivable ones", () => {
+    const props = manifest.models.get('buildings/racecourse_l1_8x6_a')?.props ?? [];
+    for (const model of [
+      'van-motorhome-racecourse',
+      'motorhome-coachbuilt-gold',
+      'truck-horsebox-racecourse',
+    ]) {
+      expect(
+        props.some((p) => p.model === model),
+        model,
+      ).toBe(true);
+      expect(manifest.models.get(`vehicles/${model}_l1_1x1_xp`), model).toBeDefined();
+    }
+    expect(BAKED_VEHICLES.filter((v) => v.replaced)).toHaveLength(3);
   });
 
   it('turns a vehicle to face +x about the tile centre, and knows what is inside its box', () => {

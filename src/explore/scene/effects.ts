@@ -83,6 +83,16 @@ export class EffectsRig {
     } else this.monster = null;
   }
 
+  /** A gun's muzzle blast at (x, y, z), firing along the unit (dx, dy, dz). */
+  blast(x: number, y: number, z: number, dx: number, dy: number, dz: number): void {
+    this.sim.blast(x, y, z, dx, dy, dz);
+  }
+
+  /** A rocket's exhaust (or, `up`, a balloon's burner) for `dt` seconds at `power` (0 to 1). */
+  exhaust(x: number, y: number, z: number, power: number, dt: number, up = false): void {
+    this.sim.exhaust(x, y, z, power, dt, up);
+  }
+
   /** Particles alive, sources and whether the monster is out (for the debug hooks). */
   get stats(): { particles: number; sources: number; fires: number; monster: boolean } {
     return {

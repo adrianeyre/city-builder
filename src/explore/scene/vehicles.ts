@@ -100,10 +100,17 @@ function spinAxis(name: string): 'x' | 'y' | 'z' | null {
   return null;
 }
 
+/** A tank's turret: it turns about its ring (the node's origin), its gun pointing along +x. */
+export const TURRET_NODE = 'turret';
+
 /** Nodes that stay with the body when a vehicle is drawn whole (parked). */
 function movingPart(name: string): boolean {
   return (
-    name.startsWith('wheel_') || name === 'crank' || name === STAND_NODE || spinAxis(name) !== null
+    name.startsWith('wheel_') ||
+    name === 'crank' ||
+    name === STAND_NODE ||
+    name === TURRET_NODE ||
+    spinAxis(name) !== null
   );
 }
 
@@ -150,6 +157,8 @@ class RigDetail {
   readonly stand: { pivot: Object3D; up: Quaternion } | null = null;
   /** An aircraft's rotors, propeller or engine fans. */
   readonly spinners: Spinner[] = [];
+  /** A tank's turret, and its gun's muzzle in the turret's own frame. */
+  readonly turret: { pivot: Object3D; muzzle: Vector3 } | null = null;
 
   constructor(
     model: PreparedModel,
@@ -199,6 +208,24 @@ class RigDetail {
         if (p.lengthSq() > tip.lengthSq()) tip.copy(p);
       }
       this.stand = { pivot, up: foldTurn(tip) };
+    }
+    const turret = model.nodes.get(TURRET_NODE);
+    if (turret) {
+      const pivot = new Group();
+      pivot.position.copy(turret.origin);
+      for (const mesh of meshesOf(turret.part, material, clear)) pivot.add(mesh);
+      inner.add(pivot);
+      // The muzzle: the point of the turret furthest along the gun.
+      const muzzle = new Vector3(-Infinity, 0, 0);
+      const pos = turret.part.solid?.getAttribute('position');
+      const p = new Vector3();
+      if (pos)
+        for (let k = 0; k < pos.count; k++) {
+          p.fromBufferAttribute(pos, k);
+          if (p.x > muzzle.x) muzzle.copy(p);
+        }
+      if (!Number.isFinite(muzzle.x)) muzzle.set(0, 0, 0);
+      this.turret = { pivot, muzzle };
     }
     for (const [name, { part, origin }] of model.nodes) {
       const axis = spinAxis(name);
@@ -316,6 +343,34 @@ export class VehicleRig {
       if (up) s.pivot.quaternion.copy(s.up);
       else s.pivot.quaternion.identity();
     }
+  }
+
+  /** Whether the vehicle has a turret to turn (a tank). */
+  get hasTurret(): boolean {
+    return this.full.turret !== null;
+  }
+
+  /**
+   * Turns a tank's turret `yaw` radians from straight ahead (positive to the left) and pushes its
+   * gun `recoil` metres back.
+   */
+  aim(yaw: number, recoil = 0): void {
+    for (const detail of this.far ? [this.full, this.far] : [this.full]) {
+      const t = detail.turret;
+      if (!t) continue;
+      t.pivot.rotation.y = yaw;
+      t.pivot.children.forEach((c) => (c.position.x = -recoil));
+    }
+  }
+
+  /** Where a tank's gun's muzzle is in the world, and the way it points (unit), or null. */
+  muzzle(): { at: Vector3; dir: Vector3 } | null {
+    const t = this.full.turret;
+    if (!t) return null;
+    this.root.updateMatrixWorld(true);
+    const at = t.pivot.localToWorld(t.muzzle.clone());
+    const back = t.pivot.localToWorld(t.muzzle.clone().setX(t.muzzle.x - 1));
+    return { at, dir: at.clone().sub(back).normalize() };
   }
 
   /** Whether the vehicle has rotors, a propeller or fans to turn (it is an aircraft). */
