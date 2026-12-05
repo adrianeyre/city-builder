@@ -96,7 +96,9 @@ pixels across.
 
 - **Left click** uses the current tool; **drag** lays roads, rail, pipes and power lines, and
   paints zones in a rectangle.
-- **Right or middle drag** pans the map; the **wheel** zooms.
+- With the **Pan** or **Query** tool (the one a city opens with), a **left drag** pans the map; a
+  Query click that does not move the map shows the tile's details.
+- **Right or middle drag** pans the map with any tool; the **wheel** zooms.
 - When a tool cannot build where the cursor is, the reason and how to fix it follow the cursor.
 
 ## Panels
