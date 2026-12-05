@@ -1,9 +1,57 @@
 {
   "frames": {
-    "buildings/arch_l1_2x2_a_r2": {
+    "buildings/abbeyruins_l1_3x3_a_r2": {
+      "frame": {
+        "x": 2068,
+        "y": 4,
+        "w": 768,
+        "h": 488
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 488
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 488
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/arboretum_l1_3x3_a_r2": {
       "frame": {
         "x": 4,
-        "y": 1888,
+        "y": 516,
+        "w": 768,
+        "h": 484
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 484
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 484
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/arch_l1_2x2_a_r2": {
+      "frame": {
+        "x": 1808,
+        "y": 2422,
         "w": 512,
         "h": 444
       },
@@ -26,8 +74,8 @@
     },
     "buildings/boatinglake_l1_3x3_a_r2": {
       "frame": {
-        "x": 3224,
-        "y": 488,
+        "x": 1552,
+        "y": 1484,
         "w": 768,
         "h": 462
       },
@@ -50,8 +98,8 @@
     },
     "buildings/bowlingalley_l1_2x2_a_r2": {
       "frame": {
-        "x": 776,
-        "y": 1428,
+        "x": 2708,
+        "y": 1958,
         "w": 512,
         "h": 456
       },
@@ -72,10 +120,34 @@
         "y": 1
       }
     },
+    "buildings/church_l1_2x2_a_r2": {
+      "frame": {
+        "x": 3484,
+        "y": 4,
+        "w": 512,
+        "h": 486
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 486
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 486
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
     "buildings/cinema_l1_2x2_a_r2": {
       "frame": {
-        "x": 2192,
-        "y": 962,
+        "x": 648,
+        "y": 1958,
         "w": 512,
         "h": 460
       },
@@ -98,8 +170,8 @@
     },
     "buildings/circus_l1_3x3_a_r2": {
       "frame": {
-        "x": 2452,
-        "y": 488,
+        "x": 780,
+        "y": 1484,
         "w": 768,
         "h": 466
       },
@@ -122,8 +194,8 @@
     },
     "buildings/cityfarm_l1_3x3_a_r2": {
       "frame": {
-        "x": 2324,
-        "y": 1428,
+        "x": 520,
+        "y": 2422,
         "w": 768,
         "h": 450
       },
@@ -144,12 +216,36 @@
         "y": 1
       }
     },
-    "buildings/conservatoire_l1_3x2_a_r2": {
+    "buildings/concerthall_l1_3x3_a_r2": {
       "frame": {
-        "x": 4,
-        "y": 2336,
+        "x": 264,
+        "y": 4,
+        "w": 768,
+        "h": 504
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 504
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 504
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/courthouse_l1_3x2_a_r2": {
+      "frame": {
+        "x": 2840,
+        "y": 4,
         "w": 640,
-        "h": 428
+        "h": 486
       },
       "rotated": false,
       "trimmed": false,
@@ -157,11 +253,11 @@
         "x": 0,
         "y": 0,
         "w": 640,
-        "h": 428
+        "h": 486
       },
       "sourceSize": {
         "w": 640,
-        "h": 428
+        "h": 486
       },
       "anchor": {
         "x": 0.6,
@@ -170,8 +266,8 @@
     },
     "buildings/factory_l1_3x3_a_r2": {
       "frame": {
-        "x": 2708,
-        "y": 962,
+        "x": 1164,
+        "y": 1958,
         "w": 768,
         "h": 456
       },
@@ -194,8 +290,8 @@
     },
     "buildings/factory_l2_2x2_a_r2": {
       "frame": {
-        "x": 1676,
-        "y": 488,
+        "x": 4,
+        "y": 1484,
         "w": 512,
         "h": 470
       },
@@ -216,24 +312,24 @@
         "y": 1
       }
     },
-    "buildings/firewatch_l1_1x1_a_r2": {
+    "buildings/factory_l3_3x3_a_r2": {
       "frame": {
-        "x": 2064,
-        "y": 1888,
-        "w": 256,
-        "h": 440
+        "x": 776,
+        "y": 516,
+        "w": 768,
+        "h": 484
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 256,
-        "h": 440
+        "w": 768,
+        "h": 484
       },
       "sourceSize": {
-        "w": 256,
-        "h": 440
+        "w": 768,
+        "h": 484
       },
       "anchor": {
         "x": 0.5,
@@ -242,8 +338,8 @@
     },
     "buildings/flats_l1_2x2_a_r2": {
       "frame": {
-        "x": 1292,
-        "y": 1428,
+        "x": 3224,
+        "y": 1958,
         "w": 512,
         "h": 454
       },
@@ -266,8 +362,8 @@
     },
     "buildings/flats_l3_1x1_a_r2": {
       "frame": {
-        "x": 776,
-        "y": 4,
+        "x": 3608,
+        "y": 516,
         "w": 256,
         "h": 478
       },
@@ -290,8 +386,8 @@
     },
     "buildings/gasplant_l1_3x2_a_r2": {
       "frame": {
-        "x": 1548,
-        "y": 962,
+        "x": 4,
+        "y": 1958,
         "w": 640,
         "h": 460
       },
@@ -314,34 +410,10 @@
     },
     "buildings/hedgemaze_l1_3x3_a_r2": {
       "frame": {
-        "x": 520,
-        "y": 1888,
-        "w": 768,
-        "h": 442
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 768,
-        "h": 442
-      },
-      "sourceSize": {
-        "w": 768,
-        "h": 442
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
-    "buildings/house_l2_3x3_a_r2": {
-      "frame": {
         "x": 2324,
-        "y": 1888,
+        "y": 2422,
         "w": 768,
-        "h": 436
+        "h": 442
       },
       "rotated": false,
       "trimmed": false,
@@ -349,23 +421,23 @@
         "x": 0,
         "y": 0,
         "w": 768,
-        "h": 436
+        "h": 442
       },
       "sourceSize": {
         "w": 768,
-        "h": 436
+        "h": 442
       },
       "anchor": {
         "x": 0.5,
         "y": 1
       }
     },
-    "buildings/japanesegarden_l1_3x3_a_r2": {
+    "buildings/house_l3_3x3_a_r2": {
       "frame": {
-        "x": 648,
-        "y": 2336,
+        "x": 2064,
+        "y": 516,
         "w": 768,
-        "h": 426
+        "h": 480
       },
       "rotated": false,
       "trimmed": false,
@@ -373,11 +445,11 @@
         "x": 0,
         "y": 0,
         "w": 768,
-        "h": 426
+        "h": 480
       },
       "sourceSize": {
         "w": 768,
-        "h": 426
+        "h": 480
       },
       "anchor": {
         "x": 0.5,
@@ -386,8 +458,8 @@
     },
     "buildings/largepark_l1_3x3_a_r2": {
       "frame": {
-        "x": 4,
-        "y": 962,
+        "x": 2324,
+        "y": 1484,
         "w": 768,
         "h": 462
       },
@@ -410,8 +482,8 @@
     },
     "buildings/lido_l1_3x3_a_r2": {
       "frame": {
-        "x": 4,
-        "y": 1428,
+        "x": 1936,
+        "y": 1958,
         "w": 768,
         "h": 456
       },
@@ -434,8 +506,8 @@
     },
     "buildings/monument_l1_2x2_a_r2": {
       "frame": {
-        "x": 3096,
-        "y": 1428,
+        "x": 1292,
+        "y": 2422,
         "w": 512,
         "h": 450
       },
@@ -458,8 +530,8 @@
     },
     "buildings/museum_l1_3x3_a_r2": {
       "frame": {
-        "x": 776,
-        "y": 962,
+        "x": 3096,
+        "y": 1484,
         "w": 768,
         "h": 462
       },
@@ -482,8 +554,8 @@
     },
     "buildings/office_l2_2x2_a_r2": {
       "frame": {
-        "x": 1808,
-        "y": 1428,
+        "x": 4,
+        "y": 2422,
         "w": 512,
         "h": 452
       },
@@ -498,30 +570,6 @@
       "sourceSize": {
         "w": 512,
         "h": 452
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
-    "buildings/offices_l1_1x1_a_r2": {
-      "frame": {
-        "x": 3740,
-        "y": 2336,
-        "w": 256,
-        "h": 412
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 412
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 412
       },
       "anchor": {
         "x": 0.5,
@@ -530,8 +578,8 @@
     },
     "buildings/planetarium_l1_3x3_a_r2": {
       "frame": {
-        "x": 1292,
-        "y": 1888,
+        "x": 3096,
+        "y": 2422,
         "w": 768,
         "h": 440
       },
@@ -552,24 +600,24 @@
         "y": 1
       }
     },
-    "buildings/policecollege_l1_3x3_a_r2": {
+    "buildings/powerplant_l1_2x2_a_r2": {
       "frame": {
-        "x": 2968,
-        "y": 2336,
-        "w": 768,
-        "h": 412
+        "x": 1036,
+        "y": 4,
+        "w": 512,
+        "h": 504
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 768,
-        "h": 412
+        "w": 512,
+        "h": 504
       },
       "sourceSize": {
-        "w": 768,
-        "h": 412
+        "w": 512,
+        "h": 504
       },
       "anchor": {
         "x": 0.5,
@@ -578,8 +626,8 @@
     },
     "buildings/research_l1_3x3_a_r2": {
       "frame": {
-        "x": 1936,
-        "y": 4,
+        "x": 904,
+        "y": 1004,
         "w": 768,
         "h": 476
       },
@@ -602,8 +650,8 @@
     },
     "buildings/school_l1_3x3_a_r2": {
       "frame": {
-        "x": 904,
-        "y": 488,
+        "x": 3092,
+        "y": 1004,
         "w": 768,
         "h": 470
       },
@@ -626,8 +674,8 @@
     },
     "buildings/secondaryschool_l1_4x3_a_r2": {
       "frame": {
-        "x": 4,
-        "y": 488,
+        "x": 2192,
+        "y": 1004,
         "w": 896,
         "h": 470
       },
@@ -650,8 +698,8 @@
     },
     "buildings/shop_l2_3x3_a_r2": {
       "frame": {
-        "x": 4,
-        "y": 4,
+        "x": 2836,
+        "y": 516,
         "w": 768,
         "h": 480
       },
@@ -674,8 +722,8 @@
     },
     "buildings/shop_l3_2x2_a_r2": {
       "frame": {
-        "x": 2708,
-        "y": 4,
+        "x": 1676,
+        "y": 1004,
         "w": 512,
         "h": 472
       },
@@ -690,30 +738,6 @@
       "sourceSize": {
         "w": 512,
         "h": 472
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
-    "buildings/solarfarm_l1_3x3_a_r2": {
-      "frame": {
-        "x": 1936,
-        "y": 2336,
-        "w": 768,
-        "h": 420
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 768,
-        "h": 420
-      },
-      "sourceSize": {
-        "w": 768,
-        "h": 420
       },
       "anchor": {
         "x": 0.5,
@@ -722,8 +746,8 @@
     },
     "buildings/statelyhome_l1_4x3_a_r2": {
       "frame": {
-        "x": 1036,
-        "y": 4,
+        "x": 4,
+        "y": 1004,
         "w": 896,
         "h": 476
       },
@@ -744,72 +768,48 @@
         "y": 1
       }
     },
-    "buildings/synagogue_l1_2x2_a_r2": {
+    "buildings/watertower_l1_1x1_a_r2": {
       "frame": {
-        "x": 1420,
-        "y": 2336,
-        "w": 512,
-        "h": 422
+        "x": 4,
+        "y": 4,
+        "w": 256,
+        "h": 508
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 512,
-        "h": 422
+        "w": 256,
+        "h": 508
       },
       "sourceSize": {
-        "w": 512,
-        "h": 422
+        "w": 256,
+        "h": 508
       },
       "anchor": {
         "x": 0.5,
         "y": 1
       }
     },
-    "buildings/tower_l3_1x1_a_r2": {
+    "buildings/windmill_l1_2x2_a_r2": {
       "frame": {
-        "x": 3356,
-        "y": 1888,
-        "w": 256,
-        "h": 430
+        "x": 1552,
+        "y": 4,
+        "w": 512,
+        "h": 500
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 256,
-        "h": 430
+        "w": 512,
+        "h": 500
       },
       "sourceSize": {
-        "w": 256,
-        "h": 430
-      },
-      "anchor": {
-        "x": 0.5,
-        "y": 1
-      }
-    },
-    "buildings/windpump_l1_1x1_a_r2": {
-      "frame": {
-        "x": 2708,
-        "y": 2336,
-        "w": 256,
-        "h": 414
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 256,
-        "h": 414
-      },
-      "sourceSize": {
-        "w": 256,
-        "h": 414
+        "w": 512,
+        "h": 500
       },
       "anchor": {
         "x": 0.5,
@@ -818,8 +818,8 @@
     },
     "buildings/windturbine_l1_1x1_a_r2": {
       "frame": {
-        "x": 2192,
-        "y": 488,
+        "x": 520,
+        "y": 1484,
         "w": 256,
         "h": 470
       },
@@ -840,24 +840,24 @@
         "y": 1
       }
     },
-    "buildings/works_l3_1x1_a_r2": {
+    "buildings/works_l1_2x2_a_r2": {
       "frame": {
-        "x": 3096,
-        "y": 1888,
-        "w": 256,
-        "h": 432
+        "x": 1548,
+        "y": 516,
+        "w": 512,
+        "h": 484
       },
       "rotated": false,
       "trimmed": false,
       "spriteSourceSize": {
         "x": 0,
         "y": 0,
-        "w": 256,
-        "h": 432
+        "w": 512,
+        "h": 484
       },
       "sourceSize": {
-        "w": 256,
-        "h": 432
+        "w": 512,
+        "h": 484
       },
       "anchor": {
         "x": 0.5,
@@ -871,7 +871,7 @@
     "format": "RGBA8888",
     "size": {
       "w": 4000,
-      "h": 2772
+      "h": 2884
     },
     "scale": "2"
   }
