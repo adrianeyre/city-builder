@@ -6,6 +6,12 @@ Every notable change to City Builder. The format follows
 
 ## [Unreleased]
 
+## [1.5.0](https://github.com/adrianeyre/city-builder/compare/v1.4.0...v1.5.0) (2026-12-05)
+
+### Features
+
+* ten attraction venues, drivable racecourse vehicles, water slides and 105 new road vehicles ([c7657ed](https://github.com/adrianeyre/city-builder/commit/c7657ed44ceb236da57c7a6b317d7437c1e5ef83))
+
 ## [1.4.0](https://github.com/adrianeyre/city-builder/compare/v1.3.3...v1.4.0) (2026-12-04)
 
 ### Features
