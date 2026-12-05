@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /pr-preview/
-
-Sitemap: https://city-builder.adrianeyre.co.uk/sitemap.xml
