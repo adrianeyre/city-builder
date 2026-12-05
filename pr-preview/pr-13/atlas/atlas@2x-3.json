@@ -1,0 +1,470 @@
+{
+  "frames": {
+    "buildings/biomass_l1_3x3_a": {
+      "frame": {
+        "x": 4,
+        "y": 4,
+        "w": 768,
+        "h": 684
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 684
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 684
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/castle_l1_4x4_a": {
+      "frame": {
+        "x": 4,
+        "y": 2024,
+        "w": 1024,
+        "h": 642
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 642
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 642
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/cathedral_l1_3x4_a": {
+      "frame": {
+        "x": 4,
+        "y": 692,
+        "w": 896,
+        "h": 664
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 896,
+        "h": 664
+      },
+      "sourceSize": {
+        "w": 896,
+        "h": 664
+      },
+      "anchor": {
+        "x": 0.42857142857142855,
+        "y": 1
+      }
+    },
+    "buildings/clocktower_l1_2x2_a": {
+      "frame": {
+        "x": 776,
+        "y": 1360,
+        "w": 512,
+        "h": 660
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 660
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 660
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/column_l1_2x2_a": {
+      "frame": {
+        "x": 1676,
+        "y": 692,
+        "w": 512,
+        "h": 664
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 664
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 664
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/firetraining_l1_3x3_a": {
+      "frame": {
+        "x": 1936,
+        "y": 1360,
+        "w": 768,
+        "h": 644
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 644
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 644
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/flats_l1_3x3_a": {
+      "frame": {
+        "x": 4,
+        "y": 1360,
+        "w": 768,
+        "h": 660
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 660
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 660
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/flats_l3_2x2_a": {
+      "frame": {
+        "x": 2192,
+        "y": 692,
+        "w": 512,
+        "h": 664
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 664
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 664
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/gasplant_l1_3x2_a": {
+      "frame": {
+        "x": 1292,
+        "y": 1360,
+        "w": 640,
+        "h": 646
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 640,
+        "h": 646
+      },
+      "sourceSize": {
+        "w": 640,
+        "h": 646
+      },
+      "anchor": {
+        "x": 0.6,
+        "y": 1
+      }
+    },
+    "buildings/mandir_l1_3x3_a": {
+      "frame": {
+        "x": 2320,
+        "y": 2024,
+        "w": 768,
+        "h": 636
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 636
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 636
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/obstower_l1_2x2_a": {
+      "frame": {
+        "x": 2708,
+        "y": 692,
+        "w": 512,
+        "h": 662
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 662
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 662
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/offices_l3_1x1_a": {
+      "frame": {
+        "x": 3224,
+        "y": 692,
+        "w": 256,
+        "h": 662
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 256,
+        "h": 662
+      },
+      "sourceSize": {
+        "w": 256,
+        "h": 662
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/pagoda_l1_2x2_a": {
+      "frame": {
+        "x": 1032,
+        "y": 2024,
+        "w": 512,
+        "h": 642
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 512,
+        "h": 642
+      },
+      "sourceSize": {
+        "w": 512,
+        "h": 642
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/policehq_l1_3x3_a": {
+      "frame": {
+        "x": 2708,
+        "y": 1360,
+        "w": 768,
+        "h": 644
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 644
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 644
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/prison_l1_4x4_a": {
+      "frame": {
+        "x": 776,
+        "y": 4,
+        "w": 1024,
+        "h": 680
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1024,
+        "h": 680
+      },
+      "sourceSize": {
+        "w": 1024,
+        "h": 680
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/shop_l3_3x3_a": {
+      "frame": {
+        "x": 904,
+        "y": 692,
+        "w": 768,
+        "h": 664
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 664
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 664
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/wasteplant_l1_3x3_a": {
+      "frame": {
+        "x": 1548,
+        "y": 2024,
+        "w": 768,
+        "h": 640
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 640
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 640
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/windfarm_l1_3x3_a": {
+      "frame": {
+        "x": 1804,
+        "y": 4,
+        "w": 768,
+        "h": 672
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 768,
+        "h": 672
+      },
+      "sourceSize": {
+        "w": 768,
+        "h": 672
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "buildings/zoo_l1_5x5_a": {
+      "frame": {
+        "x": 2576,
+        "y": 4,
+        "w": 1280,
+        "h": 666
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 1280,
+        "h": 666
+      },
+      "sourceSize": {
+        "w": 1280,
+        "h": 666
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    }
+  },
+  "meta": {
+    "app": "city-builder/scripts/build-atlas.ts",
+    "image": "atlas@2x-3.webp",
+    "format": "RGBA8888",
+    "size": {
+      "w": 3860,
+      "h": 2676
+    },
+    "scale": "2"
+  }
+}
